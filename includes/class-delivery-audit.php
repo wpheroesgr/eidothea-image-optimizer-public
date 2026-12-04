@@ -1,0 +1,355 @@
+<?php
+namespace WPHeroes\Helios;
+\defined('ABSPATH') || exit;
+
+/** Administrator-selected browser samples, separate from anonymous HTTP probes and traffic analytics. */
+class Delivery_Audit
+{
+    const KEY='helios_page_audit_';
+    const MAX_PAGES=3;
+    const MAX_IMAGES=12;
+    const MAX_BYTES=2097152;
+
+    public function register(): void
+    {
+        \add_action('wp_ajax_helios_audit_start',[$this,'start']);
+        \add_action('wp_ajax_helios_audit_record',[$this,'record']);
+        \add_action('wp_ajax_helios_audit_size', [$this, 'create_size']);
+        \add_action('admin_enqueue_scripts',[$this,'assets']);
+    }
+    public function assets(): void
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin screen selection, no mutation.
+        if (!\current_user_can('manage_options') || \sanitize_key(\wp_unslash($_GET['page']??''))!==Settings::PAGE_SLUG) return;
+        \wp_enqueue_script('helios-audit',HELIOS_IMAGES_URL.'assets/js/delivery-audit.js',[],HELIOS_IMAGES_VERSION,true);
+        \wp_localize_script('helios-audit','HeliosAudit',['url'=>\admin_url('admin-ajax.php'),'nonce'=>\wp_create_nonce('helios_audit'),'frameTitle'=>__('Helios delivery sample','helios-images'),'working'=>__('Checking selected pages…','helios-images'),'failed'=>__('Check stopped. Review the error and try again.','helios-images')]);
+    }
+
+
+    public function create_size(): void
+    {
+        if (!\current_user_can('manage_options')) \wp_send_json_error(['message'=>'Forbidden'],403);
+        \check_ajax_referer('helios_audit', 'nonce');
+        $id = \absint(\wp_unslash($_POST['attachment'] ?? 0));
+        $width = \absint(\wp_unslash($_POST['width'] ?? 0));
+        if (!$id || !\in_array($width, Responsive_Cleanup::WIDTHS, true) || !\current_user_can('edit_post', $id)) {
+            \wp_send_json_error(['message' => __('This image or size is not available.', 'helios-images')], 400);
+        }
+        if (!(new Converter())->create_responsive_size($id, $width)) {
+            \wp_send_json_error(['message' => __('Could not add this size. Check for an existing size, a pending image action or a server limit.', 'helios-images')], 409);
+        }
+        \wp_send_json_success(['message' => __('Responsive size ready. Run the page check again to see what the browser selects.', 'helios-images')]);
+    }
+
+    private static function preview(int $id, int $need): string
+    {
+        if (!$id || !\current_user_can('edit_post', $id)) return '';
+        $metadata = \wp_get_attachment_metadata($id);
+        if (!\is_array($metadata) || empty($metadata['width'])) return '';
+        foreach (Responsive_Cleanup::WIDTHS as $width) {
+            if ($width < $need || $width >= ((int) $metadata['width']) * 0.8 ||
+                \get_post_meta($id, Responsive_Cleanup::key($width), true)) continue;
+            if (\in_array($width, \array_map('intval', \array_column((array) ($metadata['sizes'] ?? []), 'width')), true)) return '';
+            /* translators: %d: optional new responsive size width in pixels. */
+            $label = \sprintf(__('Add %d px size to this image', 'helios-images'), $width);
+            return '<p><button class="button" type="button" data-helios-size="' . (int) $width . '" data-helios-attachment="' . (int) $id . '">' . \esc_html($label) . '</button> <span role="status"></span></p>';
+        }
+        return '';
+    }
+
+    /** Canonical public pages only. No arbitrary endpoint, credentials, query, draft or password page. */
+    public static function page(string $url): string
+    {
+        if (!Page_Cache::public_url($url)) return '';
+        $home=\home_url('/');
+        if (\untrailingslashit($url)===\untrailingslashit($home)) return $home;
+        $id=(int)\url_to_postid($url); $post=$id?\get_post($id):null;
+        if (!$post || 'publish'!==$post->post_status || !empty($post->post_password) || !\is_post_type_viewable($post->post_type)) return '';
+        $canonical=(string)\get_permalink($id);
+        return \untrailingslashit($url)===\untrailingslashit($canonical)?$canonical:'';
+    }
+    public function start(): void
+    {
+        if (!\current_user_can('manage_options')) \wp_send_json_error(['message'=>'Forbidden'],403);
+        \check_ajax_referer('helios_audit','nonce');
+        $input=\sanitize_textarea_field(\wp_unslash($_POST['pages']??''));
+        if (!\is_string($input)||\strlen($input)>6000) \wp_send_json_error(['message'=>__('Enter up to three published page URLs.','helios-images')],400);
+        $lines=\array_values(\array_unique(\array_filter(\array_map('trim',\preg_split('/\R/',$input)))));
+        if (!$lines||\count($lines)>self::MAX_PAGES) \wp_send_json_error(['message'=>__('Enter one to three published page URLs.','helios-images')],400);
+        $pages=[]; foreach ($lines as $line) { $page=self::page($line); if (''===$page) \wp_send_json_error(['message'=>__('Use canonical published page URLs on this site, without queries or passwords.','helios-images')],400); $pages[]=$page; }
+        $run=['token'=>\wp_generate_password(24,false),'pages'=>$pages,'done'=>[],'started'=>\time()];
+        \set_transient(self::KEY.'run_'.\get_current_user_id(),$run,300);
+        \wp_send_json_success($run);
+    }
+
+    /** Reject private networks even when WordPress would exempt its own host. */
+    public static function public_host(string $host): bool
+    {
+        if (\filter_var($host,FILTER_VALIDATE_IP)) return false!==\filter_var($host,FILTER_VALIDATE_IP,FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE);
+        if (!\preg_match('/^[a-z0-9.-]+$/iD',$host)||false===\strpos($host,'.')) return false;
+        $ips=@\gethostbynamel($host)?:[];
+        if (\function_exists('dns_get_record')) foreach ((array)@\dns_get_record($host,DNS_AAAA) as $record) if (isset($record['ipv6'])) $ips[]=$record['ipv6'];
+        if (!$ips) return false;
+        foreach ($ips as $ip) if (!\filter_var($ip,FILTER_VALIDATE_IP,FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE)) return false;
+        return true;
+    }
+
+    public static function asset(string $url): string
+    {
+        if (!Page_Cache::public_url($url)) return '';
+        $u=\wp_get_upload_dir(); $base=\rtrim($u['baseurl'],'/').'/';
+        if (0!==\strpos($url,$base) || !\preg_match('/\.(?:png|jpe?g|gif|webp|avif)$/iD',$url)) return '';
+        $path=$u['basedir'].'/'.\rawurldecode(\substr($url,\strlen($base)));
+        $root=\realpath($u['basedir']); $real=\realpath($path);
+        // Missing sidecars can still be probed (404/stale-cache evidence), but a symlink cannot escape uploads.
+        if ($real && (!$root || 0!==\strpos($real,$root.DIRECTORY_SEPARATOR))) return '';
+        return $url;
+    }
+
+    public function probe(string $url): array
+    {
+        $r=\wp_safe_remote_get($url,['timeout'=>2,'redirection'=>0,'reject_unsafe_urls'=>true,'limit_response_size'=>self::MAX_BYTES,'headers'=>['Accept'=>'image/avif,image/webp,image/*;q=0.8']]);
+        if (\is_wp_error($r)) return ['state'=>'unavailable','reason'=>__('Public HTTP probe failed or was blocked.','helios-images')];
+        $body=\wp_remote_retrieve_body($r); $length=\strlen($body); $complete=$length<self::MAX_BYTES;
+        $format=Delivery_Diagnostics::format($body); $mime=\strtolower((string)\wp_remote_retrieve_header($r,'content-type'));
+        $dimensions=@\getimagesizefromstring($body);
+        $status=(int)\wp_remote_retrieve_response_code($r);
+        return ['state'=>$complete&&$status===200&&$format!=='unknown'&&0===\strpos($mime,'image/'.$format)?'sample_verified':'unverified','status'=>$status,'format'=>$format,'mime'=>$mime,'body_bytes'=>$length,'complete'=>$complete,'dimensions'=>$dimensions?[(int)$dimensions[0],(int)$dimensions[1]]:null,'sha256'=>$complete?\hash('sha256',$body):null,'cache'=>(string)\wp_remote_retrieve_header($r,'cf-cache-status'),'age'=>(string)\wp_remote_retrieve_header($r,'age')];
+    }
+
+    public function record(): void
+    {
+        if (!\current_user_can('manage_options')) \wp_send_json_error(['message'=>'Forbidden'],403);
+        \check_ajax_referer('helios_audit','nonce');
+        $run=\get_transient(self::KEY.'run_'.\get_current_user_id());
+        $token=\is_string($_POST['token']??null)?\sanitize_text_field(\wp_unslash($_POST['token'])):'';
+        $page=\is_string($_POST['page']??null)?self::page(\esc_url_raw(\wp_unslash($_POST['page']))):'';
+        if (!\is_array($run)||!\hash_equals($run['token'],$token)||''===$page||!\in_array($page,$run['pages'],true)||isset($run['done'][$page])||\time()-$run['started']>300) \wp_send_json_error(['message'=>__('Expired or invalid page sample.','helios-images')],400);
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Bounded JSON decoded below; each field is allowlisted before network or escaped output.
+        $raw=\wp_unslash($_POST['observations']??'');
+        if (!\is_string($raw)||\strlen($raw)>49152) \wp_send_json_error(['message'=>__('Sample too large.','helios-images')],400);
+        $input=\json_decode($raw,true);
+        if (!\is_array($input)||\count($input)>2) \wp_send_json_error(['message'=>__('At most 12 image observations per page.','helios-images')],400);
+        // Consume before network work. Replays cannot trigger further probes.
+        $run['done'][$page]=true; \set_transient(self::KEY.'run_'.\get_current_user_id(),$run,300);
+        $started=\microtime(true); $deadline=$started+12; $probes=[]; $rows=[]; $ids=[];
+        $host=(string)\wp_parse_url(\home_url('/'),PHP_URL_HOST);
+        $public=self::public_host($host);
+        $delivery=new Delivery();
+        $viewports = [];
+        foreach ($input as $sample) {
+            if (!\is_array($sample) || !\is_array($sample['rows'] ?? null)) continue;
+            $width = (int) self::number($sample['width'] ?? null, 1366);
+            if (!\in_array($width, [390, 1366], true) || isset($viewports[$width])) continue;
+            $dpr = \max(1.0, self::number($sample['dpr'] ?? null, 8));
+            $target = \max($dpr, $width === 390 ? 2 : 1);
+            $lcp = \is_array($sample['lcp'] ?? null) ? $sample['lcp'] : [];
+            $kind = $lcp['kind'] ?? '';
+            $viewports[$width] = ['width' => $width, 'dpr' => $dpr, 'target_dpr' => $target,
+                'lcp' => \in_array($kind, ['image', 'text'], true) ? $kind : 'unknown', 'time' => self::number($lcp['time'] ?? null, 10000)];
+            $filenames = \array_slice((array) ($sample['responsiveFiles'] ?? []), 0, 80);
+            $viewports[$width]['responsive_files'] = \array_values(\array_filter($filenames, static function ($file): bool {
+                return \is_string($file) && \strlen($file) <= 255 && \wp_basename($file) === $file &&
+                    1 === \preg_match('/-helios-responsive-(?:480|768|960|1280|1600)\.(?:jpe?g|png|webp)$/iD', $file);
+            }));
+            $viewports[$width]['reference_scan_complete'] = !empty($sample['referenceScanComplete']) &&
+                \count($filenames) === \count($viewports[$width]['responsive_files']);
+            foreach (\array_slice($sample['rows'], 0, 6) as $observation) {
+                if (!\is_array($observation)) continue;
+                $url=\is_string($observation['selected']??null)?$observation['selected']:'';
+                $safe=self::asset($url);
+                $original=\preg_replace('/\.helios\.(?:avif|webp)$/i','',$safe);
+                $disk=[];
+                if ($original) foreach (['webp','avif'] as $f) { $variant=$delivery->disk_variant_url($original,$f); if (''!==$variant) $disk[$f]=$variant; }
+                $candidates=[];
+                foreach (\array_slice((array)($observation['candidates']??[]),0,8) as $candidate) if (\is_string($candidate)&&\strlen($candidate)<=2048&&Page_Cache::public_url($candidate)) $candidates[]=$candidate;
+                if ($safe && !isset($probes[$safe])) $probes[$safe]=!$public?['state'=>'unavailable','reason'=>__('Private/local destination; public probe blocked.','helios-images')]:(\microtime(true)>$deadline-2?['state'=>'untested','reason'=>__('Page probe time budget reached.','helios-images')]:$this->probe($safe));
+                $http=$safe?$probes[$safe]:['state'=>'untested','reason'=>__('Outside same-site public uploads scope.','helios-images')];
+                if ($safe && isset($http['sha256']) && !empty($http['complete'])) {
+                    $uploads=\wp_get_upload_dir(); $base=\rtrim($uploads['baseurl'],'/').'/';
+                    $path=$uploads['basedir'].'/'.\rawurldecode(\substr($safe,\strlen($base)));
+                    $expected=\is_file($path) && \filesize($path)<=self::MAX_BYTES ? \hash_file('sha256',$path) : null;
+                    $http['matches_current_disk']=$expected===null?null:\hash_equals($expected,$http['sha256']);
+                    $http['freshness']=$expected===null?'unknown':($http['matches_current_disk']?'verified_current_bytes':'stale_or_negotiated_bytes');
+                }
+                $modern=(bool)\preg_match('/\.helios\.(?:avif|webp)$/i',$url);
+                $reason=!$safe?__('Selection unknown or outside same-site uploads scope; untested.','helios-images'):($modern?__('Browser selected a modern URL.','helios-images'):(!$url?__('No unambiguous browser selection observed.','helios-images'):($disk?__('Original selected; modern copy exists. Check candidates, browser support and delivery policy.','helios-images'):__('Original selected; no eligible on-disk modern copy found for this URL.','helios-images'))));
+                $row=['kind'=>($observation['kind']??'')==='background'?'inline_background':'img','browser_url'=>\substr($safe,0,2048),'candidates'=>$candidates,'disk'=>$disk,'browser_requested'=>!empty($observation['requested']),'browser_encoded_bytes'=>isset($observation['encodedBytes'])&&\is_numeric($observation['encodedBytes'])&&$observation['encodedBytes']>0?\min(1073741824,(int)$observation['encodedBytes']):null,'intrinsic'=>self::pair($observation['intrinsic']??[]),'rendered'=>self::pair($observation['rendered']??[]),'fallback'=>$safe?!$modern:null,'reason'=>$reason,'http'=>$http];
+                $id = $original ? self::attachment($original) : 0;
+                if ($id) $ids[] = $id;
+                $row['attachment'] = $id;
+                $row['viewport'] = $width;
+                $row['sizing'] = self::sizing($observation, self::dimensions($safe), $target, $row['browser_encoded_bytes']);
+                if ($viewports[$width]['lcp'] === 'image' && !empty($observation['lcp'])) {
+                    $row['lcp'] = [
+                        'measured' => isset($observation['download']) && \is_numeric($observation['download']),
+                        'lazy' => !empty($observation['lazy']),
+                        'high' => ($observation['priority'] ?? '') === 'high',
+                        'discovery' => self::number($observation['discovery'] ?? null, 10000),
+                        'download' => self::number($observation['download'] ?? null, 10000),
+                        'render_delay' => self::number($observation['renderDelay'] ?? null, 10000),
+                    ];
+                }
+                $rows[] = $row;
+            }
+        }
+        Page_Cache::remember($page,$ids);
+        $report=['page'=>$page,'time'=>\time(),'scope'=>__('Administrator signed-in browser; anonymous HTTP probes are separate samples. Up to six images per viewport, first 1000 elements, one page at a time. External CSS, arbitrary dynamic states and unloaded images are untested. Zero/unavailable Resource Timing bytes are unknown, not zero-byte downloads.','helios-images'),'elapsed_seconds'=>\round(\microtime(true)-$started,2),'rows'=>$rows,'viewports'=>$viewports];
+        $reports=\get_transient(self::KEY.\get_current_user_id()); $reports=\is_array($reports)?$reports:[];
+        $reports[$page]=$report; $reports=\array_slice($reports,-3,null,true);
+        \set_transient(self::KEY.\get_current_user_id(),$reports,HOUR_IN_SECONDS);
+        Responsive_Cleanup::record_page($page, $report['time'], $viewports);
+        \do_action('helios_images_delivery_sample', $report);
+        \wp_send_json_success(['html'=>self::html($report)]);
+    }
+    private static function number($value, int $max): float
+    {
+        return \is_numeric($value) ? \min($max, \max(0, (float) $value)) : 0.0;
+    }
+
+    private static function attachment(string $url): int
+    {
+        $id = (int) \attachment_url_to_postid($url);
+        if (!$id) {
+            $full = \preg_replace('/(?:-helios-responsive-\d+|-\d+x\d+)(?=\.[^.]+$)/', '', $url);
+            $id = $full !== $url ? (int) \attachment_url_to_postid($full) : 0;
+            if ($id) {
+                $meta = \wp_get_attachment_metadata($id);
+                $files = \array_column((array) ($meta['sizes'] ?? []), 'file');
+                if (!\in_array(\rawurldecode(\wp_basename($url)), $files, true)) return 0;
+            }
+        }
+        return $id;
+    }
+
+    /** Read actual selected-file dimensions. Browser naturalWidth may be density corrected. */
+    private static function dimensions(string $url): array
+    {
+        if ('' === $url) return [];
+        $uploads = \wp_get_upload_dir();
+        $relative = \rawurldecode(\substr($url, \strlen(\rtrim($uploads['baseurl'], '/')) + 1));
+        $file = $uploads['basedir'] . '/' . $relative;
+        if (!\is_file($file) || \is_link($file)) return [];
+        $dimensions = \wp_getimagesize($file);
+        return $dimensions ? [(int) $dimensions[0], (int) $dimensions[1]] : [];
+    }
+
+    /** Treat recommendations as estimates; preserve crops, zoom assets and unknown geometry. */
+    public static function sizing(array $observation, array $pixelSize, float $dpr, ?int $bytes): array
+    {
+        [$displayWidth, $displayHeight] = self::pair($observation['rendered'] ?? []);
+        [$width, $height] = self::pair($pixelSize);
+        $fit = $observation['backgroundFit'] ?? '';
+        $isBackground = ($observation['kind'] ?? '') === 'background';
+        if (!$displayWidth || !$displayHeight || !$width || !$height || !empty($observation['zoom']) || !empty($observation['artDirected'])) return [];
+        if ($isBackground && !\in_array($fit, ['cover', 'contain'], true)) return [];
+        $scaleX = $displayWidth / $width;
+        $scaleY = $displayHeight / $height;
+        if (!$isBackground && \abs($scaleX / $scaleY - 1) > 0.08) return [];
+        $scale = ($fit === 'contain' ? \min($scaleX, $scaleY) : \max($scaleX, $scaleY)) * $dpr;
+        $scale = \min(1.0, $scale);
+        if ($scale > 0.8) return [];
+        $need = (int) \ceil(\round($width * $scale, 6));
+        $candidate = 0;
+        foreach (\array_slice((array) ($observation['candidateWidths'] ?? []), 0, 32) as $value) {
+            $value = (int) self::number($value, 100000);
+            if ($value >= $need && $value < $width && (!$candidate || $value < $candidate)) $candidate = $value;
+        }
+        return ['pixels' => [(int) $width, (int) $height], 'target' => [$need, (int) \ceil(\round($height * $scale, 6))],
+            'estimate' => $bytes === null ? null : (int) \round($bytes * (1 - $scale * $scale)), 'candidate' => $candidate,
+            'sizes' => \is_string($observation['sizes'] ?? null) ? \substr(\sanitize_text_field($observation['sizes']), 0, 256) : ''];
+    }
+
+    private static function pair($pair): array
+    {
+        return \array_map(static function($n){return \is_numeric($n)?\max(0,\min(100000,(float)$n)):0;},\array_pad(\array_slice(\is_array($pair)?$pair:[],0,2),2,0));
+    }
+    private static function html(array $report): string
+    {
+        $html='<details open><summary>'.\esc_html($report['page'].' · '.\wp_date('Y-m-d H:i:s',$report['time'])).'</summary><p>'.\esc_html($report['scope']).'</p>';
+        foreach (($report['viewports'] ?? [0 => []]) as $viewport => $sample) {
+            if ($sample) {
+                /* translators: 1: sample viewport width in CSS pixels, 2: pixel density used for the size recommendation. */
+                $html .= '<h4>' . \esc_html(\sprintf(__('Viewport: %1$d px · sizing at %2$s× density', 'helios-images'), $viewport, \number_format_i18n($sample['target_dpr'], 1))) . '</h4>';
+                $html .= '<p>' . self::lcp_html($sample) . '</p>';
+            }
+            foreach ($report['rows'] as $row) {
+                if ((int) ($row['viewport'] ?? 0) !== $viewport) continue;
+                $http=$row['http'];
+                $bytes=$row['browser_encoded_bytes']===null?__('unknown','helios-images'):\size_format($row['browser_encoded_bytes']);
+                $response=isset($http['body_bytes'])?\size_format($http['body_bytes']):__('untested','helios-images');
+                $labels=['img'=>__('Image','helios-images'),'inline_background'=>__('Inline background','helios-images'),'sample_verified'=>__('Sample verified','helios-images'),'untested'=>__('Untested','helios-images'),'unavailable'=>__('Unavailable','helios-images'),'unverified'=>__('Unverified','helios-images')];
+                $format=isset($http['format'])?\strtoupper($http['format']):__('unknown','helios-images');
+                $disk=$row['disk']?\strtoupper(\implode(' / ',\array_keys($row['disk']))):__('none found','helios-images');
+                /* translators: 1: browser response bytes or unknown, 2: available modern formats; second sentence: public probe format, size and result. */
+                $html.='<div class="helios-audit-image"><p><strong>'.\esc_html($labels[$row['kind']]??$row['kind']).'</strong> <code>'.\esc_html($row['browser_url']?:__('Selection unknown or outside scope','helios-images')).'</code><br>'.\esc_html($row['reason']).'</p><p>'.\esc_html(\sprintf(__('Browser response bytes: %1$s. Modern files on disk: %2$s.','helios-images'),$bytes,$disk)).'<br>'.\esc_html(\sprintf(__('Separate public probe: %1$s · %2$s · %3$s.','helios-images'),$format,$response,$labels[$http['state']]??$http['state'])).'</p>'.self::recommendations($row).'<details><summary>'.\esc_html__('Detailed request evidence','helios-images').'</summary><pre>'.\esc_html(\wp_json_encode($row,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)).'</pre></details></div>';
+            }
+        }
+        if (!$report['rows']) $html.='<p>'.\esc_html__('No images observed within this sample. Content is untested.','helios-images').'</p>';
+        return $html.'</details>';
+    }
+    private static function lcp_html(array $sample): string
+    {
+        if ($sample['lcp'] === 'unknown') return \esc_html__('LCP was not observed in this browser sample.', 'helios-images');
+        /* translators: %s: lab observation time, in seconds. */
+        $message = $sample['lcp'] === 'text' ? __('Observed LCP: text at %s s.', 'helios-images') : __('Observed LCP: image at %s s.', 'helios-images');
+        return \esc_html(\sprintf($message, \number_format_i18n($sample['time'] / 1000, 2)));
+    }
+
+    private static function recommendations(array $row): string
+    {
+        $html = '';
+        $size = $row['sizing'] ?? [];
+        if ($size) {
+            /* translators: 1 and 2: selected file width and height; 3 and 4: suggested width and height. */
+            $html .= '<p>' . \esc_html(\sprintf(__('Oversized image: %1$d × %2$d px. Aim for %3$d × %4$d px here.', 'helios-images'), ...\array_merge($size['pixels'], $size['target']))) . '</p>';
+            if ($size['estimate'] !== null) {
+                /* translators: %s: approximate byte savings based on a pixel-area estimate. */
+                $html .= '<p>' . \esc_html(\sprintf(__('Potential saving: about %s. Actual savings depend on encoding.', 'helios-images'), \size_format($size['estimate']))) . '</p>';
+            }
+            if ($size['candidate']) {
+                /* translators: %d: existing smaller responsive image candidate width in pixels. */
+                $html .= '<p>' . \esc_html(\sprintf(__('A %d px candidate is already listed. Check whether sizes matches the displayed width.', 'helios-images'), $size['candidate'])) . '</p>';
+            } elseif ($row['kind'] === 'img') {
+                $html .= '<p>' . \esc_html__('No smaller suitable candidate was observed. Review responsive sizes for this image.', 'helios-images') . '</p>';
+                $html .= self::preview((int) $row['attachment'], $size['target'][0]);
+            }
+        }
+        if (!empty($row['lcp'])) {
+            $lcp = $row['lcp'];
+            if ($lcp['lazy']) $html .= '<p>' . \esc_html__('This LCP image uses lazy loading. Test eager loading on this image only.', 'helios-images') . '</p>';
+            if ($lcp['discovery'] >= 250 && !$lcp['high']) $html .= '<p>' . \esc_html__('This LCP image was requested late. Check how it is discovered before testing fetchpriority or preload. Check for an existing preload first.', 'helios-images') . '</p>';
+            /* translators: 1: discovery delay, 2: request duration, 3: render delay, in milliseconds. */
+            if ($lcp['measured']) $html .= '<details><summary>' . \esc_html__('LCP timing details', 'helios-images') . '</summary><p>' . \esc_html(\sprintf(__('Discovery: %1$d ms · request: %2$d ms · render delay: %3$d ms', 'helios-images'), $lcp['discovery'], $lcp['download'], $lcp['render_delay'])) . '</p></details>';
+        }
+        return $html;
+    }
+
+    public static function render(): void
+    {
+        if (!\current_user_can('manage_options')) return;
+        ?>
+        <details class="helios-note helios-help helios-delivery-diagnostics" id="helios-page-audit">
+            <summary><?php \esc_html_e('Check delivery on selected pages', 'helios-images'); ?></summary>
+            <p><?php \esc_html_e('See which images this browser selects and compare them with a separate public check. Review image sizes and LCP at mobile and desktop widths.', 'helios-images'); ?></p>
+            <ol class="helios-steps">
+                <li><?php \esc_html_e('Enter up to 3 published page URLs from this site, one per line.', 'helios-images'); ?></li>
+                <li><?php \esc_html_e('Click Check selected pages and wait for the results.', 'helios-images'); ?></li>
+                <li><?php \esc_html_e('Review any original-format images. If you change delivery or clear caches, run the check again.', 'helios-images'); ?></li>
+            </ol>
+            <p class="helios-description"><?php \esc_html_e('Pages load normally while you are signed in, including their third-party assets. Choose pages you trust.', 'helios-images'); ?></p>
+            <details class="helios-help"><summary><?php \esc_html_e('How the page check works', 'helios-images'); ?></summary>
+                <p><?php \esc_html_e('Each viewport loads in a same-site frame for up to 10 seconds. LCP is a lab observation. The separate public check allows 12 uploads URLs, 2 MB per response and 12 seconds per page.', 'helios-images'); ?></p>
+            </details>
+            <label class="screen-reader-text" for="helios-audit-pages"><?php \esc_html_e('Published page URLs', 'helios-images'); ?></label>
+            <textarea id="helios-audit-pages" rows="3" class="large-text"><?php echo \esc_textarea(\home_url('/')); ?></textarea>
+            <p><button type="button" class="button" id="helios-audit-start"><?php \esc_html_e('Check selected pages', 'helios-images'); ?></button> <span id="helios-audit-status" role="status" aria-live="polite"></span></p>
+            <div id="helios-audit-results">
+                <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- html() builds escaped HTML, including every stored field. ?>
+                <?php foreach ((array)\get_transient(self::KEY.\get_current_user_id()) as $report) if (\is_array($report)) echo self::html($report); // Escaped by html(). ?>
+            </div>
+            <div id="helios-audit-frame"></div>
+        </details>
+        <?php
+    }
+}

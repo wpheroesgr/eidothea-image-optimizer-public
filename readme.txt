@@ -1,0 +1,214 @@
+=== Helios Image Optimizer ===
+Contributors: johnpapast
+Tags: image optimization, webp, avif, compress images, performance
+Requires at least: 6.8
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: 1.9.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Compress images and serve WebP and AVIF from your own server. No account, no limits, and every original can be restored.
+
+== Description ==
+
+Helios makes the images on your site smaller without sending them anywhere. Everything runs on your own server, so there is no account, no API key, no monthly quota and no size limit set by a subscription.
+
+= What it does =
+
+* Compresses JPEG, PNG and WebP files. A file is replaced only when the result is smaller.
+* Creates WebP and AVIF copies and shows visitors the smallest one their browser supports.
+* Works with WordPress images, WooCommerce galleries and variations, and page builders such as Elementor.
+* Optimizes new uploads in the background and existing images in bulk. You can close the page.
+* Keeps a verified original and restores it byte for byte.
+* Keeps wide-gamut colours, such as photos from an iPhone, when Imagick is available.
+* Removes its backups and copies when you delete an image.
+
+= Control =
+
+* Lossless, balanced, maximum or custom quality.
+* Before and after comparison for every image.
+* Exclude thumbnail sizes, folders or single files.
+* Picture tags, Apache rules, nginx rules, or file creation only.
+* Bulk actions in the Media Library, Site Health checks and WP-CLI commands.
+
+= What it does not do =
+
+Helios has no CDN and no cloud service. Animated images, CMYK images and JPEGs that depend on an EXIF rotation flag are left unchanged, with the reason shown in the Media Library. Network filesystems and plugins that move media to remote storage are not supported.
+
+Heavy images can be replaced while keeping the attachment ID and existing source/thumbnail URLs. Replacement files must have the same MIME type and fit 10 MB / 10 megapixels. Every size is staged first; previous files remain private and interrupted commits can be recovered. External CDN/browser image caches may need invalidation.
+
+== Installation ==
+
+1. Install and activate the plugin.
+2. Open Stoa, then Helios Image Optimizer. The recommended settings are already selected.
+3. Select Start bulk optimization.
+
+Make an independent backup of your site before optimizing a large library.
+
+== Frequently Asked Questions ==
+
+= Are my images sent to another server? =
+
+No. Helios makes no requests to other servers. It only requests two small test files from your own site to check that originals are private. All processing happens on your server.
+
+= Can I undo everything? =
+
+Yes, as long as Keep original backup is on and you have not deleted the backups. You can revert one image, several images, or all of them with WP-CLI.
+
+= How much disk space do backups use? =
+
+A backup is kept for every file Helios processes. The settings page shows the total. You can delete old backups there, but those images can then no longer be reverted.
+
+= Can visitors open the original files? =
+
+Not on Apache and LiteSpeed, where Helios blocks them and checks that the block works. On nginx, add the rule shown on the settings page. Site Health warns you if originals are exposed.
+
+= What happens when I remove the plugin? =
+
+Settings are removed. Your images, originals and copies stay on disk. WordPress goes back to serving the normal files.
+
+= Why was an image left unchanged? =
+
+The Media Library shows the reason for each image. The most common one is that the file was already as small as possible.
+
+= Does it work with a CDN? =
+
+Picture tags need no special CDN support. With server rules, the CDN must respect the Vary: Accept header.
+
+= Does it need Imagick? =
+
+No, GD also works. Imagick compresses PNG better and is required for wide-gamut photos.
+
+== Changelog ==
+
+= 1.9.0 =
+* Rank optimization opportunities using recorded sizes, sampled delivery, dimensions, format gaps and actionable failures.
+* Inventory attachment files and retained versions in bounded batches with shared paths counted once. Review an exact verified file plan before deleting a withdrawn Helios size.
+* Review exact byte duplicates and known WordPress usage clues without merging references or removing images.
+* Record image optimization, restoration, replacement and recovery actions with bounded retention. Show the new screens in English and Greek.
+
+= 1.8.0 =
+* Save or reset compression presets and quality values per image, including its eligible thumbnails. Reprocessing uses verified originals.
+* Compare original, current, WebP and AVIF files with synchronized zoom and pan. Request a private sample to review an explained preset recommendation before applying it.
+* Opt into an encoding policy that balances WebP and AVIF savings against processing cost, with compatible Picture-tag fallbacks and updated download estimates.
+* Provide the new administrator controls in English and Greek.
+
+= 1.7.2 =
+* Replace the separate setup guide with three steps built into Settings, in English and Greek.
+* Show recommendations next to the relevant choices and offer an expandable review before saving on desktop and mobile.
+
+= 1.7.1 =
+* Record ownership when creating a responsive size, allow reversible withdrawal from WordPress candidate lists, and require recent page checks plus administrator confirmation before deleting verified unused files.
+* Keep older sizes without creation evidence and files with changed bytes or existing references protected. Show the cleanup workflow in English and Greek.
+
+= 1.7.0 =
+* Compare selected image dimensions at mobile and desktop widths with density-aware sizing recommendations and estimated savings.
+* Diagnose responsive candidate gaps and add individual opt-in sizes through the bounded image worker.
+* Report observed image or text LCP with loading recommendations, in English and Greek.
+
+= 1.6.3 =
+* Shorten interface copy across Overview, Settings, backups, image replacement, Media Library, dashboard widget and plugin details in English and Greek.
+* Add numbered setup and recovery guidance, with expandable delivery, cache, queue, statistics and thumbnail-use details.
+* Keep primary actions, privacy warnings, file limits and irreversible-deletion warnings visible while reducing technical clutter.
+
+= 1.6.2 =
+* Present server limitations with a short impact explanation and expandable technical details.
+* Guide site owners through three numbered steps, with a ready-to-send support message and separate cPanel, Plesk and shared-hosting instructions.
+* Update Greek translations and reduce spacing and line length in the server checks panel.
+
+= 1.6.1 =
+* Resolve Plugin Check findings with a fixed prepared statistics query, sanitized attachment inputs, ordered translation placeholders and narrowly documented native transaction/worker exceptions.
+* Bootstrap the isolated worker through fixed shell-free CLI arguments, guard its entry point and keep job variables out of global scope.
+* Update Greek translations for current Helios screens, queue controls, delivery/cache diagnostics, image replacement and dashboard statistics; bundle the Greek fallback in both build targets.
+* Require a clean pinned Plugin Check run on the packaged WordPress.org target in CI.
+
+= 1.6.0 =
+* Add administrator-selected browser delivery samples for published pages, distinguishing on-disk variants, HTML candidates, browser selection and bounded anonymous HTTP evidence.
+* Invalidate only changed image URLs and known affected pages through scoped Super Page Cache, WP Super Cache, W3 Total Cache, LiteSpeed and owner-configured URL adapters, with bounded retries and honest dispatch status.
+* Add optional site-timezone queue windows, overnight/DST handling, inter-image deferral, bounded batches and latest per-image active-work outcomes without weakening encoder limits.
+* Establish reproducible real WordPress, builder, WooCommerce and cache integration release gates alongside the existing PHP safety matrix.
+
+= 1.5.1 =
+* Lower shared widget style specificity so the Helios Overview four/two/one-column layout overrides apply correctly, preserving the widget layout.
+* Display-only correction; download calculations and image files are unchanged.
+
+= 1.5.0 =
+* Show the same estimated WebP/AVIF download statistics in Helios Overview and the WordPress dashboard widget using one shared rendered component.
+* Refresh download statistics with existing AJAX media/bulk responses and adapt the Overview card to narrow layouts.
+* Preserve the distinction between recorded download estimates and measured visitor traffic; no image reoptimization or settings migration.
+
+= 1.4.0 =
+* Show estimated visitor download reduction, download bytes avoided and additional WebP/AVIF savings alongside original-file compression.
+* Apply enabled AVIF preference and WebP/original fallback per recorded file, including thumbnails; count each file once and respect disabled delivery.
+* Index existing reports in bounded batches without encoding or scanning files; refresh derived totals when reports change and remove them on uninstall.
+* Clearly distinguish the recorded library estimate from measured visitor traffic and verified page/cache delivery.
+
+= 1.3.0 =
+* Add an administrator dashboard widget with original-file reduction, space saved, recorded sizes before/after compression and library completion.
+* Show pending images and images needing attention, with links to Helios and the Media Library.
+* Handle empty and not-yet-optimized libraries without presenting missing results as measured savings; load scoped styles only on the main dashboard.
+
+= 1.2.0 =
+* Show the recorded total size before compression alongside library count, space saved and average reduction, including recorded image thumbnails.
+* Refresh the metric after media actions and bulk progress; use a two-column metric grid on narrow screens.
+
+= 1.1.0 =
+* Promote the tested rc.8 feature set to the owner-requested 1.1 release line; runtime image-processing behavior is unchanged from rc.8.
+* Configurable cumulative per-image time budget with isolated workers, safe interruption and continued bulk processing.
+* Replace heavy images while preserving attachment IDs, original URLs and existing thumbnail paths, with private previous versions and interrupted-commit recovery.
+* Actionable server capability checks, opt-in inline background AVIF/WebP delivery and correct modern-format MIME types.
+* Reconcile released changelog history, archive shipped fragments and validate consistent version metadata during packaging.
+
+= 1.0.0-rc.8 =
+* Isolated image workers with a configurable 20-second cumulative attachment budget, independent watchdog and one active encoder per site.
+* Stop and quarantine heavy/interrupted images, continue bulk work, and offer same-ID/same-URL replacement including existing thumbnail filenames.
+* Stage replacement files before commit, retain verified private previous versions and recover interrupted transactions.
+* Opt-in inline CSS background image-set delivery, explicit-format MIME rules and bounded public delivery/cache diagnostics.
+
+= 1.0.0-rc.7 =
+* Detect missing image engines, media PHP extensions and per-engine WebP/AVIF codec limitations.
+* Show administrator notices, shared Site Health results, hosting instructions, a support message and a protected manual recheck.
+
+= 1.0.0-rc.6 =
+* Skip formats that cannot preserve a source colour profile with the installed Imagick codecs.
+* Report real failures before another size can yield and mask them.
+
+= 1.0.0-rc.5 =
+* Extend Apache/nginx private-backup rules to GIF originals and previous-original copies.
+* Correct GIF format labels and AVIF skip explanations.
+
+= 1.0.0-rc.4 =
+* One encoding operation per web/cron step, server-side presets and legacy backup recovery in bulk.
+* Authenticated REST automation, CLI aliases/settings, theme-aware size observations and static GIF conversion.
+* Conditional picture recovery script, safe JPEG normalization and AVIF size-policy updates.
+
+= 1.0.0-rc.3 =
+* Redesigned overview/settings/backups views, safer backup deletion and preserved exclusions.
+* Explicit legacy-original selection, per-format comparison, working media panels in editors and WebP fallback when a size has no AVIF.
+* Validated WordPress upgrades, restore, galleries and delivery workflows; public-distribution gates remain separate.
+
+= 1.0.0-rc.2 =
+* Protect original backups and state files on Apache/LiteSpeed; provide nginx rules and verify protection through HTTP probes.
+* Authenticated original comparison and fallback for cached markup after modern copies are removed.
+
+= 1.0.0-rc.1 =
+* Handle image swaps and whole-page builder markup without duplicate wrapping.
+* Recover killed backup creation, pause on low disk space and quarantine repeated process failures.
+* Path exclusions, explicit old-backup cleanup, neutral-artwork directory build and verified nginx rules.
+
+= 0.3.0-beta.1 =
+* Smaller-only optimization, colour-profile protection, presets, static WebP uploads and safe modern-format probes.
+* Responsive picture sources, optional server rules, WP-Cron queue, WP-CLI commands and media cleanup.
+
+= 0.2.0-beta.1 =
+* Verified backup ownership, upload containment, local locks and resumable per-item queue checkpoints.
+* Explicit interrupted-restore recovery and deduplication of shared thumbnail paths.
+* Scoped STOA navigation, approved internal artwork and maintained product documentation.
+
+= 0.1 =
+* Bootstrapped the plugin entry point and activation defaults.
+* Added a converter pipeline for upload compression and WebP/AVIF sidecar generation with Imagick/GD detection.
+* Added a Helios-themed settings screen with WebP, AVIF, quality, original backup, and bulk optimization controls.
+* Added a future-ready optimization action hook for reporting.
+

@@ -1,0 +1,272 @@
+.wph-stoa {
+	--stoa-ink: #23282d;
+	--stoa-green: #c8193d;
+	--stoa-green-dark: #a81434;
+	--stoa-gold: #ec284f;
+	--stoa-paper: #fff8f1;
+	--stoa-line: #e8ddd5;
+	--stoa-panel-radius: 6px;
+	--stoa-control-radius: 4px;
+	max-width: none;
+	width: auto;
+	box-sizing: border-box;
+	color: var(--stoa-ink);
+}
+
+.wph-stoa__header {
+	display: grid;
+	grid-template-columns: minmax(0, 1.5fr) minmax(260px, .7fr);
+	gap: 32px;
+	align-items: center;
+	margin: 24px 0 16px;
+	padding: 28px 30px;
+	border: 1px solid #e8ddd5;
+	border-radius: var(--stoa-panel-radius);
+	background: var(--stoa-paper);
+	box-shadow: 0 8px 24px rgba(23, 57, 52, .09);
+	color: #fff;
+}
+
+.wph-stoa__brand {
+	display: flex;
+	gap: 22px;
+	align-items: center;
+	min-width: 0;
+}
+
+.wph-stoa__logo {
+	width: 104px;
+	height: auto;
+	flex: 0 0 104px;
+	filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .16));
+}
+
+.wph-stoa__eyebrow,
+.wph-stoa__status,
+.wph-stoa__principle > span {
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: .11em;
+	text-transform: uppercase;
+}
+
+.wph-stoa__header .wph-stoa__eyebrow {
+	margin: 0 0 5px;
+	color: #c8193d;
+}
+
+.wph-stoa__title {
+	display: block;
+	margin: 0;
+	color: #fff;
+	font: 600 42px/1.08 Georgia, "Times New Roman", serif;
+	letter-spacing: -.02em;
+}
+
+.wph-stoa__lede {
+	max-width: 590px;
+	margin: 8px 0 0;
+	color: #444950;
+	font-size: 15px;
+	line-height: 1.55;
+}
+
+.wph-stoa__principle {
+	padding-left: 24px;
+	border-left: 1px solid rgba(213, 182, 111, .45);
+}
+
+.wph-stoa__principle > span {
+	display: block;
+	margin-bottom: 7px;
+	color: #c8193d;
+}
+
+.wph-stoa__principle p {
+	margin: 0;
+	color: #444950;
+	line-height: 1.55;
+}
+
+.wph-stoa__intro {
+	display: flex;
+	gap: 24px;
+	align-items: center;
+	justify-content: space-between;
+	margin: 0 0 16px;
+	padding: 18px 20px;
+	border: 1px solid var(--stoa-line);
+	border-radius: var(--stoa-panel-radius);
+	background: var(--stoa-paper);
+}
+
+.wph-stoa__intro .wph-stoa__eyebrow {
+	margin: 0 0 3px;
+	color: #65756f;
+}
+
+.wph-stoa__intro h2 {
+	margin: 0 0 4px;
+	font-size: 20px;
+}
+
+.wph-stoa__intro p {
+	margin: 0;
+	color: #52605d;
+}
+
+.wph-stoa__count {
+	flex: 0 0 auto;
+	padding: 6px 10px;
+	border: 1px solid #b9c9c4;
+	border-radius: 999px;
+	background: #fff;
+	color: #355b55;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.wph-stoa__grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.wph-stoa__card {
+	display: flex;
+	min-height: 210px;
+	box-sizing: border-box;
+	flex-direction: column;
+	gap: 16px;
+	padding: 22px;
+	border: 1px solid var(--stoa-line);
+	border-top: 3px solid #ec284f;
+	border-radius: var(--stoa-panel-radius);
+	background: #fff;
+	box-shadow: 0 3px 12px rgba(29, 48, 46, .04);
+}
+
+.wph-stoa__card--inactive {
+	border-top-color: #9a9a94;
+	background: #fbfbf9;
+}
+
+.wph-stoa__card--inactive .wph-stoa__status {
+	color: #686868;
+}
+
+.wph-stoa__card--inactive .wph-stoa__status > span {
+	background: #777;
+	box-shadow: 0 0 0 3px #e7e7e4;
+}
+
+.wph-stoa__card-head {
+	display: flex;
+	gap: 14px;
+	align-items: center;
+}
+
+.wph-stoa__module-icon {
+	width: 56px;
+	height: 56px;
+	flex: 0 0 56px;
+	border: 1px solid #dedbd2;
+	border-radius: 6px;
+	background: #f4f3ef;
+	object-fit: cover;
+}
+
+.wph-stoa__status {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+	color: #57716b;
+}
+
+.wph-stoa__status > span {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #3a8b6d;
+	box-shadow: 0 0 0 3px #e5f2ec;
+}
+
+.wph-stoa__card h3 {
+	margin: 4px 0 0;
+	font-size: 18px;
+	line-height: 1.25;
+}
+
+.wph-stoa__description {
+	flex: 1 1 auto;
+	margin: 0;
+	color: #4f5d5a;
+	font-size: 14px;
+	line-height: 1.55;
+}
+
+.wph-stoa__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.wph-stoa .button {
+	border-radius: var(--stoa-control-radius);
+}
+
+.wph-stoa .button-primary {
+	border-color: #c8193d;
+	background: #c8193d;
+}
+
+.wph-stoa .button-primary:hover,
+.wph-stoa .button-primary:focus {
+	border-color: #a81434;
+	background: #a81434;
+}
+
+.wph-stoa a:focus,
+.wph-stoa .button:focus {
+	box-shadow: 0 0 0 2px #f0f0f1, 0 0 0 4px #3266e3;
+	outline: 2px solid transparent;
+}
+
+@media (max-width: 900px) {
+	.wph-stoa__header { grid-template-columns: 1fr; gap: 20px; }
+	.wph-stoa__principle { padding: 16px 0 0; border-top: 1px solid rgba(213, 182, 111, .45); border-left: 0; }
+	.wph-stoa__grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+	.wph-stoa__header { padding: 20px; }
+	.wph-stoa__brand { align-items: flex-start; gap: 14px; }
+	.wph-stoa__logo { width: 72px; flex-basis: 72px; }
+	.wph-stoa__title { font-size: 34px; }
+	.wph-stoa__intro { align-items: flex-start; flex-direction: column; gap: 12px; }
+	.wph-stoa__card { min-height: 0; padding: 18px; }
+}
+
+/* Approved WP Heroes character identity, scoped to the suite dashboard. */
+@font-face { font-family: "Stoa Londrina"; src: url("../fonts/LondrinaSolid-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+.wph-stoa__header { position: relative; grid-template-columns: minmax(0, 1fr) minmax(240px, .85fr); grid-template-rows: auto auto; gap: 18px 30px; overflow: hidden; color: #23282d; }
+.wph-stoa__brand { grid-column: 1; grid-row: 1; }
+.wph-stoa__title { font: 400 clamp(42px, 5vw, 64px)/1 "Stoa Londrina", sans-serif; color: #23282d; }
+.wph-stoa__principle { grid-column: 1; grid-row: 2; padding-left: 0; border-left: 0; }
+.wph-stoa__art { grid-column: 2; grid-row: 1 / 3; width: 100%; height: auto; min-width: 0; border-radius: 6px; }
+.wph-stoa__card h3, .wph-stoa__intro h2 { font-family: "Stoa Londrina", sans-serif; font-weight: 400; font-size: 26px; }
+.wph-stoa__module-icon { width: 96px; height: 96px; flex-basis: 96px; object-fit: contain; background: #fff8f1; }
+.wph-stoa .button { transition: background-color .18s ease, border-color .18s ease; }
+@media (max-width: 700px) {
+ .wph-stoa__header { grid-template-columns: 1fr; }
+ .wph-stoa__brand, .wph-stoa__principle, .wph-stoa__art { grid-column: 1; grid-row: auto; }
+ .wph-stoa__art { max-width: 420px; justify-self: center; }
+ .wph-stoa__module-icon { width: 80px; height: 80px; flex-basis: 80px; }
+}
+@media (prefers-reduced-motion: reduce) { .wph-stoa .button { transition: none; } }
+
+.wph-stoa__art { max-height: 280px; object-fit: contain; }
+.wph-stoa__brand { align-self: end; }
+.wph-stoa__principle { align-self: start; }
+.wph-stoa__card-head > div { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .wph-stoa__brand, .wph-stoa__principle { align-self: auto; } }

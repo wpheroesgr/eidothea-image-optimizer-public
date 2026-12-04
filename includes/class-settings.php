@@ -1,0 +1,2109 @@
+<?php
+
+namespace WPHeroes\Helios;
+
+\defined('ABSPATH') || exit;
+require_once __DIR__ . '/class-queue-policy.php';
+
+class Settings
+{
+    public const OPTION_NAME = 'helios_images_settings';
+    public const QUALITY_META = '_helios_quality_override';
+    public const PAGE_SLUG   = 'helios-images';
+    public const BULK_HOOK = 'helios_images_bulk_tick';
+    private const BULK_STATE_OPTION = 'helios_images_bulk_state';
+    private const BULK_QUEUE_OPTION = 'helios_images_bulk_queue';
+    private const BULK_PAUSE_OPTION = 'helios_images_bulk_pause';
+    private const BULK_BATCH_SIZE   = 15;
+    private const BULK_SECONDS      = 15;
+
+    private const PRESETS = [
+        'lossless' => ['jpeg' => 100, 'webp' => 90, 'avif' => 80],
+        'balanced' => ['jpeg' => 82, 'webp' => 80, 'avif' => 60],
+        'maximum'  => ['jpeg' => 72, 'webp' => 70, 'avif' => 48],
+    ];
+    private const BULK_ERROR_LIMIT  = 8;
+    private const MIN_DIMENSION     = 320;
+    private const ATTENTION_LIMIT   = 12;
+
+    private Converter $converter;
+
+    public function __construct(Converter $converter)
+    {
+        $this->converter = $converter;
+    }
+
+    public function register_hooks(): void
+    {
+        \add_action('admin_init', [$this, 'register_settings']);
+        \add_action('admin_menu', [$this, 'register_menu']);
+        \add_action('admin_enqueue_scripts', [$this, 'enqueue_assets']);
+        \add_action('wp_enqueue_media', [$this, 'enqueue_media_assets']);
+        \add_action('admin_notices', [$this, 'render_notices']);
+        \add_action('wp_ajax_helios_bulk_start', [$this, 'ajax_bulk_start']);
+        \add_action('wp_ajax_helios_bulk_process', [$this, 'ajax_bulk_process']);
+        \add_action('wp_ajax_helios_bulk_pause', [$this, 'ajax_bulk_pause']);
+        \add_action('wp_ajax_helios_bulk_resume', [$this, 'ajax_bulk_resume']);
+        \add_action('wp_ajax_helios_bulk_status', [$this, 'ajax_bulk_status']);
+        \add_action('wp_ajax_helios_optimize_attachment', [$this, 'ajax_optimize_attachment']);
+        \add_action('wp_ajax_helios_image_comparison', [$this, 'ajax_image_comparison']);
+        \add_action('wp_ajax_helios_quality_sample', [$this, 'ajax_quality_sample']);
+        \add_action('wp_ajax_helios_save_image_quality', [$this, 'ajax_save_image_quality']);
+        \add_action('wp_ajax_helios_choose_original', [$this, 'ajax_choose_original']);
+        \add_action('wp_ajax_helios_prune', [$this, 'ajax_prune']);
+        \add_action('wp_ajax_helios_check_access', [$this, 'ajax_check_access']);
+        \add_action('wp_ajax_helios_restore_attachment', [$this, 'ajax_restore_attachment']);
+        \add_action(self::BULK_HOOK, [$this, 'run_background_batch']);
+        \add_filter('bulk_actions-upload', [$this, 'add_bulk_actions']);
+        \add_filter('handle_bulk_actions-upload', [$this, 'handle_bulk_actions'], 10, 3);
+        \add_filter('big_image_size_threshold', [$this, 'filter_max_dimension']);
+        \add_filter('plugin_action_links_' . \plugin_basename(HELIOS_IMAGES_FILE), [$this, 'add_plugin_link']);
+        \add_filter('media_row_actions', [$this, 'add_media_row_action'], 10, 2);
+        \add_filter('attachment_fields_to_edit', [$this, 'add_attachment_details_field'], 10, 2);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function defaults(): array
+    {
+        return [
+            'enable_webp'    => 1,
+            'enable_avif'    => 1,
+            'efficient_formats' => 0,
+            'action_history_days' => 30,
+            'preset'         => 'balanced',
+            'quality'        => 82,
+            'quality_webp'   => 80,
+            'quality_avif'   => 60,
+            'keep_original'  => 1,
+            'delivery_mode'  => 'picture',
+            'inline_backgrounds' => 0,
+            'upload_mode'    => 'background',
+            'max_dimension'  => 2560,
+            'optimization_seconds' => 20,
+            'queue_window_enabled' => 0, 'queue_window_start' => '00:00', 'queue_window_end' => '00:00',
+            'queue_delay' => 0, 'queue_batch_size' => 15, 'queue_batch_seconds' => 15,
+            'excluded_sizes' => [],
+            'excluded_paths' => [],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function get_options(): array
+    {
+        $options = \get_option(self::OPTION_NAME, []);
+
+        if (! \is_array($options)) {
+            $options = [];
+        }
+        // Sites configured before presets existed keep the single quality they chose.
+        if (isset($options['quality']) && ! isset($options['preset'])) {
+            $options['preset'] = 'custom';
+            $options += ['quality_webp' => (int) $options['quality'], 'quality_avif' => (int) $options['quality']];
+        }
+
+        return \wp_parse_args($options, self::defaults());
+    }
+
+    /**
+     * Effective encoder settings.
+     *
+     * @return array<string, mixed>
+     */
+    public static function encoding(int $attachmentId = 0): array
+    {
+        $options = self::get_options();
+        $override = self::image_quality($attachmentId);
+        $preset = (string) ($override['preset'] ?? $options['preset']);
+        if ('custom' === ($override['preset'] ?? '')) {
+            return $override + ['lossless' => false];
+        }
+        $quality = self::PRESETS[$preset] ?? [
+            'jpeg' => (int) $options['quality'],
+            'webp' => (int) $options['quality_webp'],
+            'avif' => (int) $options['quality_avif'],
+        ];
+
+        return $quality + ['preset' => isset(self::PRESETS[$preset]) ? $preset : 'custom', 'lossless' => 'lossless' === $preset];
+    }
+
+    /** @return array<string, int|string> */
+    public static function image_quality(int $id): array
+    {
+        $stored = $id > 0 ? \get_post_meta($id, self::QUALITY_META, true) : [];
+        return \is_array($stored) ? (self::parse_image_quality($stored) ?? []) : [];
+    }
+
+    /** @return array<string, int|string>|null */
+    private static function parse_image_quality(array $input): ?array
+    {
+        $preset = $input['preset'] ?? '';
+        if ('inherit' === $preset) return [];
+        if (\is_string($preset) && isset(self::PRESETS[$preset])) return ['preset' => $preset];
+        if ('custom' !== $preset) return null;
+        $result = ['preset' => 'custom'];
+        foreach (['jpeg' => [60, 90], 'webp' => [50, 95], 'avif' => [30, 85]] as $key => [$min, $max]) {
+            $value = \filter_var($input[$key] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => $min, 'max_range' => $max]]);
+            if (false === $value) return null;
+            $result[$key] = $value;
+        }
+        return $result;
+    }
+
+    public static function signature(int $attachmentId = 0): string
+    {
+        return self::encoding_signature(self::encoding($attachmentId));
+    }
+
+    /** An explicit override remains current across changes to global compression quality. */
+    public static function profile_marker(int $attachmentId): string
+    {
+        return self::image_quality($attachmentId) ? self::override_marker() : self::signature();
+    }
+
+    private static function override_marker(): string
+    {
+        return self::encoding_signature(['attachment_override']);
+    }
+
+    private static function encoding_signature(array $encoding): string
+    {
+        $options = self::get_options();
+        // Preserve the established output profile. Diagnostic-only fields must not queue every image again.
+        $capabilities = Converter::get_capabilities();
+        $outputCapabilities = [];
+        foreach (['engine', 'imagick', 'gd', 'webp', 'avif'] as $key) {
+            if (\array_key_exists($key, $capabilities)) {
+                $outputCapabilities[$key] = $capabilities[$key];
+            }
+        }
+
+        $output = [
+            'modern-formats-v2',
+            $encoding,
+            $options['enable_webp'],
+            $options['enable_avif'],
+            $options['keep_original'],
+            $options['excluded_sizes'],
+            $options['excluded_paths'],
+            $outputCapabilities,
+        ];
+        if (!empty($options['efficient_formats'])) $output[] = ['efficient_formats', (int) $options['optimization_seconds']];
+        return \substr(\md5((string) \wp_json_encode($output)), 0, 16);
+    }
+
+    public static function delivery_mode(): string
+    {
+        $mode = (string) self::get_option('delivery_mode');
+
+        return \in_array($mode, ['picture', 'rewrite', 'none'], true) ? $mode : 'picture';
+    }
+
+    /**
+     * @return mixed
+     */
+    public static function get_option(string $key)
+    {
+        $options = self::get_options();
+
+        return $options[$key] ?? null;
+    }
+
+    public static function is_enabled(string $key): bool
+    {
+        return ! empty(self::get_option($key));
+    }
+
+    public function register_settings(): void
+    {
+        \register_setting(
+            'helios_images',
+            self::OPTION_NAME,
+            [
+                'sanitize_callback' => [$this, 'sanitize_options'],
+                'default'           => self::defaults(),
+            ]
+        );
+    }
+
+    public function register_menu(): void
+    {
+        \add_submenu_page(
+            'upload.php',
+            __('Helios Image Optimizer', 'helios-images'),
+            __('Helios Image Optimizer', 'helios-images'),
+            'manage_options',
+            self::PAGE_SLUG,
+            [$this, 'render_page']
+        );
+    }
+
+    public function enqueue_assets(string $hook): void
+    {
+        $screen = \function_exists('get_current_screen') ? \get_current_screen() : null;
+        $isSettingsPage = \in_array($hook, ['media_page_' . self::PAGE_SLUG, 'stoa_page_' . self::PAGE_SLUG], true);
+        $isMediaLibrary = 'upload.php' === $hook;
+        $isAttachmentEdit = 'post.php' === $hook && $screen instanceof \WP_Screen && 'attachment' === $screen->post_type;
+
+        if (! $isSettingsPage && ! $isMediaLibrary && ! $isAttachmentEdit) {
+            return;
+        }
+        if ($isSettingsPage) {
+            \wp_enqueue_style('helios-dashboard', HELIOS_IMAGES_URL . 'assets/css/dashboard.css', [], HELIOS_IMAGES_VERSION);
+        }
+        $this->load_assets($hook);
+    }
+
+    /** The image panel appears wherever the media window opens: editors, widgets, page builders. */
+    public function enqueue_media_assets(): void
+    {
+        if (\current_user_can('upload_files')) {
+            $this->load_assets('media');
+        }
+    }
+
+    private function load_assets(string $hook): void
+    {
+        if (\wp_script_is('helios-images-admin', 'enqueued')) {
+            return;
+        }
+
+        \wp_enqueue_style(
+            'helios-images-admin',
+            HELIOS_IMAGES_URL . 'assets/css/admin.css',
+            [],
+            HELIOS_IMAGES_VERSION
+        );
+
+        \wp_enqueue_script(
+            'helios-images-admin',
+            HELIOS_IMAGES_URL . 'assets/js/admin.js',
+            [],
+            HELIOS_IMAGES_VERSION,
+            true
+        );
+
+        \wp_localize_script(
+            'helios-images-admin',
+            'HeliosAdmin',
+            [
+                'ajaxUrl'   => \admin_url('admin-ajax.php'),
+                'nonce'     => \wp_create_nonce('helios-admin'),
+                'screen'    => $hook,
+                'strings'   => [
+                    'optimize'       => __('Optimize with Helios', 'helios-images'),
+                    'optimizing'     => __('Optimizing...', 'helios-images'),
+                    'optimized'      => __('Optimized', 'helios-images'),
+                    'restore'        => __('Revert to original', 'helios-images'),
+                    'restoring'      => __('Reverting...', 'helios-images'),
+                    'restored'       => __('Original restored', 'helios-images'),
+                    'failed'         => __('Optimization failed', 'helios-images'),
+                    'starting'       => __('Starting queue...', 'helios-images'),
+                    'processing'     => __('Processing queue...', 'helios-images'),
+                    'paused'         => __('Queue paused', 'helios-images'),
+                    'completed'      => __('Queue complete', 'helios-images'),
+                    'idle'           => __('Queue idle', 'helios-images'),
+                    'resume'         => __('Resume queue', 'helios-images'),
+                    'pause'          => __('Pause queue', 'helios-images'),
+                    'start'          => __('Start bulk optimization', 'helios-images'),
+                    'unexpected'     => __('Unexpected response from Helios.', 'helios-images'),
+                    'kept'           => __('Kept', 'helios-images'),
+                    'notTouched'     => __('Never touched', 'helios-images'),
+                    'none'           => __('None', 'helios-images'),
+                    'copied'         => __('Copied', 'helios-images'),
+                    'checking'       => __('Checking...', 'helios-images'),
+                    'saveFirst'      => __('You have unsaved changes. Save them before starting.', 'helios-images'),
+                    /* translators: %s: number of days. */
+                    'pruneConfirm'   => __('Permanently delete original backups older than %s days? This cannot be undone.', 'helios-images'),
+                    'pruneAll'       => __('Permanently delete ALL original backups? No image can be reverted after this. This cannot be undone.', 'helios-images'),
+                    'useOlder'       => __('Replace the image with the older file? The current image is kept under another name. Existing thumbnails do not change.', 'helios-images'),
+                    'choosing'       => __('Optimizing the chosen image...', 'helios-images'),
+                    'unchanged'      => __('The full-size image was not changed.', 'helios-images'),
+                    'pruneInvalid'   => __('Enter a number of days between 0 and 3650.', 'helios-images'),
+                    'pruneWorking'   => __('Deleting old backups...', 'helios-images'),
+                    /* translators: %s: freed size in megabytes. */
+                    'pruneDone'      => __('Finished. Freed %s MB.', 'helios-images'),
+                    'libraryScanWorking' => __('Scanning images…', 'helios-images'),
+                    'libraryScanComplete' => __('Scan complete. Open the updated results.', 'helios-images'),
+                    'workingPreview' => __('Generating preview…', 'helios-images'),
+                    'requestFailed'  => __('The request did not complete. Please try again.', 'helios-images'),
+                ],
+            ]
+        );
+    }
+
+    /**
+     * @param mixed $input
+     * @return array<string, mixed>
+     */
+    public function sanitize_options($input): array
+    {
+        $input = \is_array($input) ? $input : [];
+        $capabilities = Converter::get_capabilities();
+        // Preserve settings owned by newer compatible builds; only accept the
+        // current form fields from input so unknown submitted keys are ignored.
+        $clean        = Queue_Policy::sanitize($input, self::get_options());
+
+        $clean['enable_webp']   = empty($input['enable_webp']) ? 0 : 1;
+        $clean['enable_avif']   = empty($input['enable_avif']) ? 0 : 1;
+        $clean['inline_backgrounds'] = empty($input['inline_backgrounds']) ? 0 : 1;
+        if (isset($input['efficient_formats'])) {
+            $clean['efficient_formats'] = empty($input['efficient_formats']) ? 0 : 1;
+        }
+        if (isset($input['action_history_days']) && \in_array((int) $input['action_history_days'], [7, 30, 90], true)) {
+            $clean['action_history_days'] = (int) $input['action_history_days'];
+        }
+        $clean['keep_original'] = empty($input['keep_original']) ? 0 : 1;
+        foreach (['quality' => [60, 90], 'quality_webp' => [50, 95], 'quality_avif' => [30, 85], 'max_dimension' => [0, 10000], 'optimization_seconds' => [5, 60]] as $key => [$low, $high]) {
+            if (isset($input[$key]) && \is_numeric($input[$key])) { // An emptied field keeps the saved value.
+                $clean[$key] = max($low, min($high, (int) $input[$key]));
+            }
+        }
+        if ($clean['max_dimension'] > 0 && $clean['max_dimension'] < self::MIN_DIMENSION) {
+            $clean['max_dimension'] = self::MIN_DIMENSION;
+            \add_settings_error(
+                self::OPTION_NAME,
+                'helios-max-dimension',
+                /* translators: %d: smallest allowed size in pixels. */
+                sprintf(__('Large uploads cannot be resized below %d pixels. Helios used that value.', 'helios-images'), self::MIN_DIMENSION),
+                'warning'
+            );
+        }
+        foreach (['preset' => ['lossless', 'balanced', 'maximum', 'custom'], 'delivery_mode' => ['picture', 'rewrite', 'none'], 'upload_mode' => ['background', 'immediate', 'manual']] as $key => $allowed) {
+            if (isset($input[$key]) && \in_array($input[$key], $allowed, true)) {
+                $clean[$key] = $input[$key];
+            }
+        }
+        if (isset($input['preset']) && isset(self::PRESETS[$clean['preset']])) {
+            $preset = self::PRESETS[$clean['preset']];
+            $clean['quality'] = $preset['jpeg'];
+            $clean['quality_webp'] = $preset['webp'];
+            $clean['quality_avif'] = $preset['avif'];
+        }
+        // The form always sends this key, so an empty selection can be told apart from a partial update.
+        if (isset($input['excluded_sizes'])) {
+            $clean['excluded_sizes'] = \array_values(\array_filter(\array_map('strval', \array_filter((array) $input['excluded_sizes'], 'is_scalar'))));
+        }
+
+        if (isset($input['excluded_paths'])) {
+            // A textarea from the form, or an array from code.
+            $lines = \is_array($input['excluded_paths']) ? $input['excluded_paths'] : \preg_split('/\R/', (string) $input['excluded_paths']);
+            $paths = [];
+            foreach ((array) $lines as $line) {
+                $line = \is_scalar($line) ? \str_replace('\\', '/', \wp_strip_all_tags((string) $line)) : '';
+                $line = \trim($line, " \t\n\r\0\x0B/");
+                if ('' !== $line && ! \in_array('..', \explode('/', $line), true)) {
+                    $paths[] = $line;
+                }
+            }
+            $clean['excluded_paths'] = \array_values(\array_unique($paths));
+        }
+        if ($clean['enable_avif'] && empty($capabilities['avif'])) {
+            $clean['enable_avif'] = 0;
+            \add_settings_error(
+                self::OPTION_NAME,
+                'helios-avif-support',
+                __('AVIF is not available on this server. Helios kept AVIF disabled.', 'helios-images'),
+                'warning'
+            );
+        }
+
+        if ($clean['enable_webp'] && empty($capabilities['webp'])) {
+            $clean['enable_webp'] = 0;
+            \add_settings_error(
+                self::OPTION_NAME,
+                'helios-webp-support',
+                __('WebP is not available on this server. Helios kept WebP disabled.', 'helios-images'),
+                'warning'
+            );
+        }
+
+        return $clean;
+    }
+
+    public function render_page(): void
+    {
+        if (\class_exists(Library_Review::class) && Library_Review::selected()) {
+            Library_Review::render();
+            return;
+        }
+        $options      = self::get_options();
+        $capabilities = Converter::get_capabilities();
+        $counts       = $this->get_media_counts();
+        $bulkState    = $this->get_bulk_state();
+        ?>
+        <div class="wrap helios-admin">
+            <div class="helios-hero">
+                <img class="helios-character" src="<?php echo \esc_url(HELIOS_IMAGES_URL . 'assets/plugin-details/icon-256x256.png'); ?>" width="88" height="88" alt="" aria-hidden="true" />
+                <div class="helios-hero-copy">
+                    <h1><?php echo \esc_html__('Helios Image Optimizer', 'helios-images'); ?></h1>
+                    <p class="helios-subtitle"><?php echo \esc_html__('Smaller images. Safe originals. The same image URLs.', 'helios-images'); ?></p>
+                </div>
+                <ul class="helios-pills" aria-label="<?php \esc_attr_e('Server support', 'helios-images'); ?>">
+                    <?php
+                    $this->render_capability('None' === $capabilities['engine'] ? __('Image library', 'helios-images') : (string) $capabilities['engine'], 'None' !== $capabilities['engine']);
+                    $this->render_capability('WebP', ! empty($capabilities['webp']));
+                    $this->render_capability('AVIF', ! empty($capabilities['avif']));
+                    ?>
+                </ul>
+            </div>
+
+            <nav class="stoa-settings-nav helios-tabs" aria-label="<?php \esc_attr_e('Settings sections', 'helios-images'); ?>">
+                <a href="#helios-snapshot" data-helios-tab="helios-snapshot"><?php \esc_html_e('Overview', 'helios-images'); ?></a>
+                <a href="#helios-settings" data-helios-tab="helios-settings"><?php \esc_html_e('Settings', 'helios-images'); ?> <span class="helios-dot" data-helios-dirty hidden><span class="screen-reader-text"><?php \esc_html_e('You have unsaved changes.', 'helios-images'); ?></span></span></a>
+                <a href="#helios-backups" data-helios-tab="helios-backups"><?php \esc_html_e('Original backups', 'helios-images'); ?></a>
+                <a href="#helios-server" data-helios-tab="helios-server"><?php \esc_html_e('Server checks', 'helios-images'); ?></a>
+            </nav>
+            <hr class="wp-header-end" />
+            <?php \settings_errors(); Server_Environment::render_summary(); Replacement::render_notice(); ?>
+
+            <?php
+            $this->render_overview($options, $capabilities, $counts, $bulkState);
+            $this->render_settings($options, $capabilities);
+            $this->render_backups((int) $counts['backup_total']);
+            Server_Environment::render_panel();
+            Replacement::render_panel();
+            ?>
+        </div>
+        <?php
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     * @param array<string, mixed> $capabilities
+     * @param array<string, int|float> $counts
+     * @param array<string, mixed> $state
+     */
+    private function render_overview(array $options, array $capabilities, array $counts, array $state): void
+    {
+        $status  = (string) $state['status'];
+        $percent = $this->get_current_percent($counts);
+        $done    = $this->get_bulk_progress_percent($state);
+        $stats   = [
+            ['data-helios-total-images', \number_format_i18n((int) $counts['total']), __('Images in library', 'helios-images')],
+            ['data-helios-source-total', $this->format_bytes((int) $counts['source_total']), __('Before compression (images + thumbnails)', 'helios-images')],
+            ['data-helios-total-saved', $this->format_bytes((int) $counts['saved_total']), __('Total space saved', 'helios-images')],
+            ['data-helios-average-saved', \number_format_i18n((float) $counts['average_saved_percent'], 1) . '%', __('Average reduction', 'helios-images')],
+        ];
+        ?>
+        <section id="helios-snapshot" tabindex="-1" class="helios-view" aria-labelledby="helios-bulk-title">
+            <div class="helios-card helios-overview">
+                <div class="helios-gauge" style="--helios-level: <?php echo \esc_attr((string) $percent); ?>" data-helios-gauge>
+                    <svg viewBox="0 0 280 156" aria-hidden="true" focusable="false">
+                        <g class="helios-gauge__rays">
+                            <?php for ($i = 0; $i <= 12; $i++) : ?>
+                                <line x1="20" y1="148" x2="6" y2="148" transform="rotate(<?php echo \esc_attr((string) ($i * 15)); ?> 140 148)" data-helios-ray class="<?php echo $percent > 0 && $percent >= $i / 12 * 100 ? 'is-lit' : ''; ?>" />
+                            <?php endfor; ?>
+                        </g>
+                        <path class="helios-gauge__track" d="M 36 148 A 104 104 0 0 1 244 148" pathLength="100" />
+                        <path class="helios-gauge__value" d="M 36 148 A 104 104 0 0 1 244 148" pathLength="100" />
+                    </svg>
+                    <p class="helios-gauge__text"><strong data-helios-current-percent><?php echo \esc_html($percent . '%'); ?></strong> <span><?php \esc_html_e('of your images are up to date', 'helios-images'); ?></span></p>
+                </div>
+
+                <div id="helios-bulk" tabindex="-1" class="helios-queue" data-helios-bulk-console>
+                    <h2 id="helios-bulk-title" data-helios-bulk-label><?php echo \esc_html($this->get_bulk_headline($state, $counts)); ?></h2>
+                    <p data-helios-bulk-summary role="status" aria-live="polite"><?php echo \esc_html($this->get_bulk_summary_text($state, $counts)); ?></p>
+                    <div class="helios-progress" data-helios-bulk-progress-group <?php echo \in_array($status, ['running', 'paused'], true) ? '' : 'hidden'; ?>>
+                        <div class="helios-progress__bar" role="progressbar" aria-labelledby="helios-bulk-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?php echo \esc_attr((string) $done); ?>" data-helios-bulk-progressbar>
+                            <span data-helios-bulk-progress style="width: <?php echo \esc_attr((string) $done); ?>%;"></span>
+                        </div>
+                        <div class="helios-progress__meta">
+                            <span data-helios-bulk-counts><?php echo \esc_html($this->get_bulk_counts_text($state)); ?></span>
+                            <span data-helios-bulk-errors><?php echo \esc_html($this->get_bulk_error_text($state)); ?></span>
+                        </div>
+                    </div>
+                    <div class="helios-bulk-errors is-hidden" data-helios-bulk-error-list role="alert"></div>
+                    <div class="helios-queue__actions">
+                        <button type="button" class="button button-primary button-hero" data-helios-bulk-start <?php echo \in_array($status, ['running', 'paused'], true) || 0 === $this->get_remaining($counts) ? 'hidden' : ''; ?>><?php echo \esc_html__('Start bulk optimization', 'helios-images'); ?></button>
+                        <button type="button" class="button button-secondary button-hero" data-helios-bulk-pause <?php echo 'running' === $status ? '' : 'hidden'; ?>><?php echo \esc_html__('Pause queue', 'helios-images'); ?></button>
+                        <button type="button" class="button button-primary button-hero" data-helios-bulk-resume <?php echo 'paused' === $status ? '' : 'hidden'; ?>><?php echo \esc_html__('Resume queue', 'helios-images'); ?></button>
+                        <a class="button button-secondary button-hero" href="<?php echo \esc_url(\admin_url('media-new.php')); ?>" data-helios-upload <?php echo 0 === (int) $counts['total'] ? '' : 'hidden'; ?>><?php \esc_html_e('Upload images', 'helios-images'); ?></a>
+                    </div>
+                    <?php $this->render_welcome($capabilities, $options, 0 === (int) $counts['optimized']); ?>
+                </div>
+
+                <dl class="helios-stats">
+                    <?php foreach ($stats as [$attribute, $value, $label]) : ?>
+                        <div>
+                            <dt><?php echo \esc_html($label); ?></dt>
+                            <dd <?php echo \esc_attr($attribute); ?>><?php echo \esc_html($value); ?></dd>
+                        </div>
+                    <?php endforeach; ?>
+                </dl>
+            </div>
+            <?php if (\class_exists(Library_Review::class)) : ?>
+                <section class="helios-card"><h2><?php \esc_html_e('Image library review', 'helios-images'); ?></h2>
+                    <p><?php \esc_html_e('Find images worth reviewing, inspect storage and check recent actions.', 'helios-images'); ?></p>
+                    <a class="button" href="<?php echo \esc_url(Library_Review::url()); ?>"><?php \esc_html_e('Open library review', 'helios-images'); ?></a>
+                </section>
+            <?php endif; ?>
+            <details class="helios-card helios-help">
+                <summary><?php \esc_html_e('Optimize your library in 3 steps', 'helios-images'); ?></summary>
+                <ol class="helios-steps">
+                    <li><?php \esc_html_e('Choose compression and formats in Settings, then save.', 'helios-images'); ?></li>
+                    <li><?php \esc_html_e('Test one image in the Media Library and check how it looks.', 'helios-images'); ?></li>
+                    <li><?php \esc_html_e('Start bulk optimization here. You can pause and resume.', 'helios-images'); ?></li>
+                </ol>
+            </details>
+            <div class="helios-card helios-download-card" data-helios-download-summary><?php echo Dashboard::download_summary(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped shared component. ?></div>
+            <div data-helios-attention aria-live="polite"><?php echo $this->render_attention($counts, $status); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where it is built. ?></div>
+        </section>
+        <?php
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     * @param array<string, mixed> $capabilities
+     */
+    private function render_settings(array $options, array $capabilities): void
+    {
+        $quality = static function (string $preset): string {
+            return \sprintf('JPEG %1$d · WebP %2$d · AVIF %3$d', self::PRESETS[$preset]['jpeg'], self::PRESETS[$preset]['webp'], self::PRESETS[$preset]['avif']);
+        };
+        $excluded = \count((array) $options['excluded_sizes']) + \count((array) $options['excluded_paths']);
+        ?>
+        <section id="helios-settings" tabindex="-1" class="helios-view" aria-label="<?php \esc_attr_e('Settings', 'helios-images'); ?>">
+            <form method="post" action="<?php echo \esc_url(\admin_url('options.php')); ?>" class="helios-settings" data-helios-settings-form>
+                <?php \settings_fields('helios_images'); ?>
+                <div class="helios-settings__main">
+                    <div class="helios-card">
+                        <h2 class="helios-settings-step"><?php \esc_html_e('1. Choose how to compress images', 'helios-images'); ?></h2>
+                        <?php
+                        $this->render_choices('preset', __('Compression', 'helios-images'), __('Start with Balanced for most images. You can adjust the quality later.', 'helios-images'), (string) $options['preset'], [
+                            'balanced' => [__('Balanced', 'helios-images'), __('Looks identical for almost every photo.', 'helios-images'), $quality('balanced'), true],
+                            'maximum'  => [__('Maximum savings', 'helios-images'), __('Smallest files. Fine detail may soften slightly.', 'helios-images'), $quality('maximum')],
+                            'lossless' => [__('Lossless', 'helios-images'), __('Only removes invisible data from JPEG and PNG.', 'helios-images')],
+                            'custom'   => [__('Custom quality', 'helios-images'), __('Set the quality of each format yourself.', 'helios-images')],
+                        ], 'helios-choices--grid');
+                        ?>
+                        <div class="helios-custom" data-helios-custom-quality>
+                            <?php
+                            $this->render_range_field('quality', __('JPEG quality', 'helios-images'), (int) $options['quality'], 60, 90);
+                            $this->render_range_field('quality_webp', __('WebP quality', 'helios-images'), (int) $options['quality_webp'], 50, 95);
+                            $this->render_range_field('quality_avif', __('AVIF quality', 'helios-images'), (int) $options['quality_avif'], 30, 85);
+                            ?>
+                        </div>
+                    </div>
+
+                    <div class="helios-card" role="group" aria-labelledby="helios-group-formats">
+                        <h2 id="helios-group-formats"><?php \esc_html_e('Formats and originals', 'helios-images'); ?></h2>
+                        <?php
+                        $this->render_toggle_field('enable_webp', 'WebP', __('Create smaller WebP copies of images and thumbnails.', 'helios-images'), (int) $options['enable_webp'], ! empty($capabilities['webp']));
+                        $this->render_toggle_field('enable_avif', 'AVIF', __('Usually smaller than WebP. Takes longer to create; other formats remain as fallback.', 'helios-images'), (int) $options['enable_avif'], ! empty($capabilities['avif']));
+                        echo '<input type="hidden" name="' . \esc_attr(self::OPTION_NAME) . '[efficient_formats]" value="0" />';
+                        $this->render_toggle_field('efficient_formats', __('Balance file size and encoding time', 'helios-images'), __('Keep WebP as a fallback. Helios may skip AVIF when WebP is already small or the extra savings do not justify the work. Choose this to reduce encoding work on busy servers.', 'helios-images'), (int) $options['efficient_formats']);
+                        $this->render_toggle_field('keep_original', __('Keep original backup', 'helios-images'), __('Keep a backup before compressing originals. Turn off to create modern copies only, without changing originals.', 'helios-images'), (int) $options['keep_original']);
+                        ?>
+                        <div class="notice notice-warning inline" data-helios-nothing-to-do role="status" hidden><p><?php \esc_html_e('With these settings Helios has nothing to do. Turn on WebP, AVIF or original backups.', 'helios-images'); ?></p></div>
+                    </div>
+
+                    <div class="helios-card">
+                        <h2 class="helios-settings-step"><?php \esc_html_e('2. Set up optimization and delivery', 'helios-images'); ?></h2>
+                        <?php
+                        $this->render_choices('upload_mode', __('New uploads', 'helios-images'), __('Choose Background to keep uploads fast.', 'helios-images'), (string) $options['upload_mode'], [
+                            'background' => [__('In the background', 'helios-images'), __('Uploads stay fast.', 'helios-images'), '', true],
+                            'immediate'  => [__('During upload', 'helios-images'), __('Ready at once, but each upload takes longer.', 'helios-images')],
+                            'manual'     => [__('Manually', 'helios-images'), __('Only when you start it.', 'helios-images')],
+                        ], 'helios-choices--row');
+                        $this->open_field('optimization_seconds', __('Processing time per image (seconds)', 'helios-images'), __('5–60 seconds for an image and its thumbnails. If time runs out, Helios stops and asks for a smaller replacement.', 'helios-images'));
+                        ?>
+                        <input id="helios-optimization_seconds" type="number" min="5" max="60" step="1" aria-describedby="helios-optimization_seconds-help" name="<?php echo \esc_attr(self::OPTION_NAME); ?>[optimization_seconds]" value="<?php echo \esc_attr((string) $options['optimization_seconds']); ?>" />
+                        <?php $this->close_field(); Queue_Policy::render_fields($options);
+                        $this->open_field('max_dimension', __('Resize large uploads', 'helios-images'), __('Maximum long edge, in pixels. Use 0 for no resize. WordPress keeps the full original.', 'helios-images'));
+                        ?>
+                            <span class="helios-unit"><input id="helios-max_dimension" type="number" min="0" max="10000" step="1" aria-describedby="helios-max_dimension-help" name="<?php echo \esc_attr(self::OPTION_NAME); ?>[max_dimension]" value="<?php echo \esc_attr((string) $options['max_dimension']); ?>" /> px</span>
+                        <?php $this->close_field(); ?>
+                    </div>
+
+                    <div class="helios-card">
+                        <?php
+                        $this->render_choices('delivery_mode', __('Show WebP and AVIF to visitors', 'helios-images'), __('Choose Picture tags if you are unsure. Browsers can still load the original format.', 'helios-images'), self::delivery_mode(), [
+                            'picture' => [__('Picture tags', 'helios-images'), __('Recommended. Uses modern copies with an original fallback.', 'helios-images'), '', true],
+                            'rewrite' => [__('Server rules', 'helios-images'), __('Can cover CSS backgrounds after hosting and CDN verification.', 'helios-images')],
+                            'none'    => [__('Create files only', 'helios-images'), __('Visitors keep getting the original formats.', 'helios-images')],
+                        ], 'helios-choices--row');
+                        $this->render_toggle_field('inline_backgrounds', __('Optimize inline CSS background images', 'helios-images'), __('For Picture tags mode. Covers inline background-image URLs, with an original fallback.', 'helios-images'), (int) $options['inline_backgrounds']);
+                        $this->render_delivery_notes();
+                        Delivery_Diagnostics::render();
+                        Delivery_Audit::render();
+                        Page_Cache::render();
+                        ?>
+                    </div>
+
+                    <details class="helios-card helios-advanced">
+                        <summary><h2><?php \esc_html_e('Image action history', 'helios-images'); ?></h2></summary>
+                        <?php $this->open_field('action_history_days', __('Keep action history for', 'helios-images'), __('This only controls audit records. It does not remove original backups or recovery data.', 'helios-images')); ?>
+                        <select id="helios-action_history_days" name="<?php echo \esc_attr(self::OPTION_NAME); ?>[action_history_days]" aria-describedby="helios-action_history_days-help">
+                            <?php foreach ([7, 30, 90] as $days) : ?>
+                                <option value="<?php echo \esc_attr((string) $days); ?>" <?php \selected($days, (int) $options['action_history_days']); ?>><?php
+                                    /* translators: %d: days of retained action history. */
+                                    echo \esc_html(\sprintf(__('%d days', 'helios-images'), $days));
+                                ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <?php $this->close_field(); ?>
+                    </details>
+
+                    <details class="helios-card helios-advanced" <?php echo $excluded > 0 ? 'open' : ''; ?>>
+                        <summary><h2><?php \esc_html_e('Exclusions', 'helios-images'); ?></h2><span><?php \esc_html_e('Choose images and thumbnail sizes to skip.', 'helios-images'); ?></span></summary>
+                        <?php $this->render_sizes_field((array) $options['excluded_sizes']); Size_Usage::render(); ?>
+                        <div class="helios-field helios-field--stack">
+                            <div class="helios-field__text">
+                                <label class="helios-label" for="helios-excluded_paths"><?php \esc_html_e('Exclude folders or files', 'helios-images'); ?></label>
+                                <span class="helios-description" id="helios-excluded_paths-help"><?php \esc_html_e('One per line, inside uploads. For example 2024/05 or logo.png.', 'helios-images'); ?></span>
+                            </div>
+                            <textarea id="helios-excluded_paths" class="code" rows="4" spellcheck="false" aria-describedby="helios-excluded_paths-help" name="<?php echo \esc_attr(self::OPTION_NAME); ?>[excluded_paths]"><?php echo \esc_textarea(\implode("\n", (array) $options['excluded_paths'])); ?></textarea>
+                        </div>
+                    </details>
+                </div>
+
+                <aside class="helios-card helios-summary" aria-label="<?php \esc_attr_e('Your setup', 'helios-images'); ?>">
+                    <h2 class="helios-settings-step"><?php \esc_html_e('3. Review and save', 'helios-images'); ?></h2>
+                    <details class="helios-summary__details">
+                        <summary><?php \esc_html_e('Review your selections', 'helios-images'); ?></summary>
+                        <div class="helios-summary__list" data-helios-summary>
+                            <dl>
+                                <div><dt><?php \esc_html_e('Compression', 'helios-images'); ?></dt><dd data-helios-sum="preset"></dd></div>
+                                <div><dt><?php \esc_html_e('Formats', 'helios-images'); ?></dt><dd data-helios-sum="formats"></dd></div>
+                                <div><dt><?php \esc_html_e('Originals', 'helios-images'); ?></dt><dd data-helios-sum="originals"></dd></div>
+                                <div><dt><?php \esc_html_e('New uploads', 'helios-images'); ?></dt><dd data-helios-sum="upload_mode"></dd></div>
+                                <div><dt><?php \esc_html_e('Delivery', 'helios-images'); ?></dt><dd data-helios-sum="delivery_mode"></dd></div>
+                            </dl>
+                        </div>
+                    </details>
+                    <div class="helios-summary__save">
+                        <p class="helios-summary__state" role="status"><span data-helios-dirty hidden><?php \esc_html_e('You have unsaved changes.', 'helios-images'); ?></span></p>
+                        <?php \submit_button(__('Save settings', 'helios-images'), 'primary button-hero', 'submit', false); ?>
+                    </div>
+                    <p class="helios-summary__hint"><?php \esc_html_e('After saving, test one image before updating the rest.', 'helios-images'); ?> <a href="#helios-bulk"><?php \esc_html_e('Update them from the overview', 'helios-images'); ?></a></p>
+                </aside>
+            </form>
+        </section>
+        <?php
+    }
+
+    private function render_backups(int $bytes): void
+    {
+        ?>
+        <section id="helios-backups" tabindex="-1" class="helios-view helios-view--narrow" aria-label="<?php \esc_attr_e('Original backups', 'helios-images'); ?>">
+            <div class="helios-card">
+                <h2><?php \esc_html_e('Your originals', 'helios-images'); ?></h2>
+                <p data-helios-backup-total><?php echo \esc_html($this->get_backup_text($bytes)); ?></p>
+                <div data-helios-access aria-live="polite"><?php $this->render_backup_access(); ?></div>
+            </div>
+            <div class="helios-card helios-danger">
+                <h2><?php \esc_html_e('Delete old backups', 'helios-images'); ?></h2>
+                <p id="helios-prune-help"><?php \esc_html_e('Permanent deletion: these images cannot be restored or recompressed with different settings.', 'helios-images'); ?></p>
+                <ol class="helios-steps">
+                    <li><?php \esc_html_e('Choose the backup age in days.', 'helios-images'); ?></li>
+                    <li><?php \esc_html_e('Click Delete old backups and review the confirmation.', 'helios-images'); ?></li>
+                </ol>
+                <div class="helios-prune__controls">
+                    <label for="helios-prune-days"><?php \esc_html_e('Older than (days)', 'helios-images'); ?></label>
+                    <input id="helios-prune-days" type="number" min="0" max="3650" step="1" required value="90" aria-describedby="helios-prune-help" />
+                    <button type="button" class="button helios-button-danger" data-helios-prune><?php \esc_html_e('Delete old backups', 'helios-images'); ?></button>
+                </div>
+                <p data-helios-prune-status role="status" aria-live="polite"></p>
+            </div>
+            <?php Responsive_Cleanup::render(); ?>
+        </section>
+        <?php
+    }
+
+    /**
+     * @param array<string, string> $actions
+     * @return array<string, string>
+     */
+    public function add_media_row_action(array $actions, \WP_Post $post): array
+    {
+        if (! \current_user_can('manage_options')) {
+            return $actions;
+        }
+
+        if (! \in_array((string) $post->post_mime_type, Converter::MIME_TYPES, true)) {
+            return $actions;
+        }
+
+        $actions['helios_optimize'] = sprintf(
+            '<a href="#" class="helios-row-action" data-helios-optimize-row data-attachment-id="%1$d">%2$s</a>',
+            (int) $post->ID,
+            \esc_html__('Optimize with Helios', 'helios-images')
+        );
+
+        if ($this->converter->has_backup((int) $post->ID)) {
+            $actions['helios_restore'] = sprintf(
+                '<a href="#" class="helios-row-action" data-helios-restore-row data-attachment-id="%1$d">%2$s</a>',
+                (int) $post->ID,
+                \esc_html__('Revert to original', 'helios-images')
+            );
+        }
+
+        return $actions;
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $fields
+     * @return array<string, array<string, mixed>>
+     */
+    public function add_attachment_details_field(array $fields, \WP_Post $post): array
+    {
+        if (! \in_array((string) $post->post_mime_type, Converter::MIME_TYPES, true)) {
+            return $fields;
+        }
+
+        $fields['helios_optimization'] = [
+            'label' => __('Helios', 'helios-images'),
+            'input' => 'html',
+            'html'  => $this->render_attachment_panel((int) $post->ID),
+        ];
+
+        return $fields;
+    }
+
+    private function render_capability(string $label, bool $available): void
+    {
+        ?>
+        <li class="helios-pill<?php echo $available ? '' : ' helios-pill--off'; ?>">
+            <span class="dashicons dashicons-<?php echo $available ? 'yes' : 'no-alt'; ?>" aria-hidden="true"></span>
+            <?php echo \esc_html($label); ?>
+            <span class="screen-reader-text"><?php echo $available ? \esc_html__('Available', 'helios-images') : \esc_html__('Unavailable', 'helios-images'); ?></span>
+        </li>
+        <?php
+    }
+
+    private function open_field(string $key, string $label, string $description = ''): void
+    {
+        ?>
+        <div class="helios-field">
+            <div class="helios-field__text">
+                <label class="helios-label" for="<?php echo \esc_attr('helios-' . $key); ?>"><?php echo \esc_html($label); ?></label>
+                <?php if ('' !== $description) : ?>
+                    <span class="helios-description" id="<?php echo \esc_attr('helios-' . $key . '-help'); ?>"><?php echo \esc_html($description); ?></span>
+                <?php endif; ?>
+            </div>
+            <div class="helios-field__control">
+        <?php
+    }
+
+    private function close_field(): void
+    {
+        echo '</div></div>';
+    }
+
+    private function render_toggle_field(string $key, string $label, string $description, int $value, bool $supported = true): void
+    {
+        $this->open_field($key, $label, $supported ? $description : __('This server cannot create this format. Ask your host to enable it.', 'helios-images'));
+        ?>
+            <label class="helios-toggle">
+                <input
+                    id="<?php echo \esc_attr('helios-' . $key); ?>"
+                    type="checkbox"
+                    name="<?php echo \esc_attr(self::OPTION_NAME); ?>[<?php echo \esc_attr($key); ?>]"
+                    value="1"
+                    aria-describedby="<?php echo \esc_attr('helios-' . $key . '-help'); ?>"
+                    <?php \checked($supported && 1 === $value); ?>
+                    <?php \disabled(! $supported); ?>
+                />
+                <span aria-hidden="true"></span>
+            </label>
+        <?php
+        $this->close_field();
+    }
+
+    /** @param array<string, array<int, mixed>> $choices Value => label, description, detail, recommended. */
+    private function render_choices(string $key, string $legend, string $description, string $value, array $choices, string $class): void
+    {
+        ?>
+        <fieldset class="helios-choices-field">
+            <legend><?php echo \esc_html($legend); ?></legend>
+            <?php if ('' !== $description) : ?>
+                <p class="helios-description"><?php echo \esc_html($description); ?></p>
+            <?php endif; ?>
+            <div class="helios-choices <?php echo \esc_attr($class); ?>">
+                <?php foreach ($choices as $choice => $text) : ?>
+                    <label class="helios-choice">
+                        <input type="radio" name="<?php echo \esc_attr(self::OPTION_NAME . '[' . $key . ']'); ?>" value="<?php echo \esc_attr($choice); ?>" data-helios-label="<?php echo \esc_attr($text[0]); ?>" <?php \checked($value, $choice); ?> />
+                        <span class="helios-choice__text">
+                            <strong><?php echo \esc_html($text[0]); ?></strong>
+                            <?php if (! empty($text[3])) : ?>
+                                <em><?php \esc_html_e('Recommended', 'helios-images'); ?></em>
+                            <?php endif; ?>
+                            <span><?php echo \esc_html($text[1]); ?></span>
+                            <?php if (! empty($text[2])) : ?>
+                                <small><?php echo \esc_html($text[2]); ?></small>
+                            <?php endif; ?>
+                        </span>
+                    </label>
+                <?php endforeach; ?>
+            </div>
+        </fieldset>
+        <?php
+    }
+
+    private function render_range_field(string $key, string $label, int $value, int $min, int $max): void
+    {
+        $this->open_field($key, $label);
+        ?>
+            <span class="helios-range-wrap">
+                <input id="<?php echo \esc_attr('helios-' . $key); ?>" class="helios-range" type="range" min="<?php echo \esc_attr((string) $min); ?>" max="<?php echo \esc_attr((string) $max); ?>" step="1" name="<?php echo \esc_attr(self::OPTION_NAME . '[' . $key . ']'); ?>" value="<?php echo \esc_attr((string) $value); ?>" oninput="this.nextElementSibling.value = this.value" />
+                <output for="<?php echo \esc_attr('helios-' . $key); ?>"><?php echo \esc_html((string) $value); ?></output>
+            </span>
+        <?php
+        $this->close_field();
+    }
+
+    /** @param array<int, string> $excluded */
+    private function render_sizes_field(array $excluded): void
+    {
+        $registered = \wp_get_registered_image_subsizes();
+        // Keep choices for sizes of an inactive theme: dropping them would queue the whole library again.
+        $names = \array_unique(\array_merge(\get_intermediate_image_sizes(), $excluded));
+        ?>
+        <fieldset class="helios-field helios-field--stack" aria-describedby="helios-excluded_sizes-help">
+            <legend class="screen-reader-text"><?php \esc_html_e('Skip these thumbnail sizes', 'helios-images'); ?></legend>
+            <div class="helios-field__text">
+                <span class="helios-label" aria-hidden="true"><?php \esc_html_e('Skip these thumbnail sizes', 'helios-images'); ?></span>
+                <span class="helios-description" id="helios-excluded_sizes-help"><?php \esc_html_e('Checked sizes are left as WordPress created them.', 'helios-images'); ?></span>
+            </div>
+            <div class="helios-field__control helios-checks">
+                <input type="hidden" name="<?php echo \esc_attr(self::OPTION_NAME); ?>[excluded_sizes][]" value="" />
+                <?php foreach ($names as $name) : ?>
+                    <label>
+                        <input type="checkbox" name="<?php echo \esc_attr(self::OPTION_NAME); ?>[excluded_sizes][]" value="<?php echo \esc_attr($name); ?>" <?php \checked(\in_array($name, $excluded, true)); ?> />
+                        <span><?php echo \esc_html($name); ?>
+                        <?php if (isset($registered[$name])) : ?>
+                            <small><?php echo \esc_html(sprintf('%s × %s', $registered[$name]['width'] ?: '–', $registered[$name]['height'] ?: '–')); ?></small>
+                        <?php endif; ?></span>
+                    </label>
+                <?php endforeach; ?>
+            </div>
+        </fieldset>
+        <?php
+    }
+
+    private function render_delivery_notes(): void
+    {
+        $saved = 'rewrite' === self::delivery_mode();
+        ?>
+        <div class="helios-note" data-helios-rewrite-note <?php echo $saved ? '' : 'hidden'; ?>>
+            <p><strong><?php \esc_html_e('Server rules need hosting and cache checks before use. Choose Picture tags if you are unsure.', 'helios-images'); ?></strong></p>
+            <details class="helios-help"><summary><?php \esc_html_e('Server rules: setup and cache requirements', 'helios-images'); ?></summary>
+            <p><?php \esc_html_e('Server rules readiness is unverified until public requests pass the delivery check. Vary: Accept alone does not separate cached formats. Cloudflare Free does not support Vary for Images; Pro, Business and Enterprise require explicit variants configuration. Prefer Picture tags with explicit background URLs unless your host verifies every cache layer.', 'helios-images'); ?></p>
+            <?php if (! $saved) : ?>
+                <p><?php \esc_html_e('Save the settings to set up the rules for your server.', 'helios-images'); ?></p>
+            <?php elseif (! Delivery::server_supports_htaccess()) : ?>
+                <p><?php \esc_html_e('The PHP server does not identify as Apache/LiteSpeed. A hosting administrator must verify which front server serves static files. For nginx, review these rules above other image rules and reload nginx:', 'helios-images'); ?></p>
+                <?php $this->render_code(Delivery::nginx_rules(), __('nginx rules', 'helios-images'), 14); ?>
+            <?php elseif (Delivery::rules_written()) : ?>
+                <p><?php \esc_html_e('Rules exist in uploads/.htaccess. This does not prove that nginx, Engintron or a CDN forwards static requests to Apache. The host must verify mod_rewrite, mod_headers and every upstream cache.', 'helios-images'); ?></p>
+            <?php else : ?>
+                <div class="notice notice-warning inline"><p><?php \esc_html_e('The rules are not in the uploads .htaccess file, so visitors still get the original images. Check that the uploads folder is writable, or choose Picture tags.', 'helios-images'); ?></p></div>
+            <?php endif; ?>
+            </details>
+        </div>
+        <?php
+    }
+
+    private function render_code(string $code, string $label, int $rows): void
+    {
+        ?>
+        <div class="helios-code">
+            <textarea class="code" rows="<?php echo \esc_attr((string) $rows); ?>" readonly spellcheck="false" aria-label="<?php echo \esc_attr($label); ?>"><?php echo \esc_textarea($code); ?></textarea>
+            <button type="button" class="button button-secondary" data-helios-copy><?php \esc_html_e('Copy', 'helios-images'); ?></button>
+        </div>
+        <?php
+    }
+
+    /**
+     * @param mixed $threshold
+     * @return mixed
+     */
+    public function filter_max_dimension($threshold)
+    {
+        $limit = (int) self::get_option('max_dimension');
+
+        // 2560 is the WordPress default: leave other plugins' choices alone.
+        return 2560 === $limit ? $threshold : (0 === $limit ? false : $limit);
+    }
+
+    /**
+     * @param array<string, string> $links
+     * @return array<string, string>
+     */
+    public function add_plugin_link(array $links): array
+    {
+        return ['settings' => '<a href="' . \esc_url(\admin_url('admin.php?page=' . self::PAGE_SLUG)) . '">' . \esc_html__('Settings', 'helios-images') . '</a>'] + $links;
+    }
+
+    /**
+     * @param array<string, string> $actions
+     * @return array<string, string>
+     */
+    public function add_bulk_actions(array $actions): array
+    {
+        if (\current_user_can('manage_options')) {
+            $actions['helios_optimize'] = __('Optimize with Helios', 'helios-images');
+            $actions['helios_resolve_legacy'] = __('Keep current originals (preserve legacy backups)', 'helios-images');
+            $actions['helios_restore'] = __('Revert to original', 'helios-images');
+        }
+
+        return $actions;
+    }
+
+    /** @param array<int, int|string> $ids */
+    public function handle_bulk_actions(string $redirect, string $action, array $ids): string
+    {
+        if (! \in_array($action, ['helios_optimize', 'helios_restore', 'helios_resolve_legacy'], true) || ! \current_user_can('manage_options')) {
+            return $redirect;
+        }
+        $done = 0;
+        $queued = 0;
+        $failed = 0;
+        $deadline = \microtime(true) + self::BULK_SECONDS;
+        foreach (\array_map('intval', $ids) as $id) {
+            if ('helios_resolve_legacy' === $action) {
+                $choice = $this->converter->get_choice($id);
+                if ([] !== $choice) {
+                    if ($this->converter->choose_original($id, 'current', ['current' => $choice['current']['hash'], 'older' => ($choice['older']['hash'] ?? '')])) {
+                        $done++;
+                        \wp_schedule_single_event(\time() + 5, Converter::UPLOAD_HOOK, [$id, 0]);
+                    } else {
+                        $failed++;
+                    }
+                }
+            } elseif ('helios_restore' === $action) {
+                if (! $this->converter->has_backup($id)) {
+                    continue; // Never rewritten, so there is nothing to revert.
+                }
+                $this->converter->restore_attachment($id) ? $done++ : $failed++;
+            } elseif (\microtime(true) > $deadline) {
+                \wp_schedule_single_event(\time() + 5, Converter::UPLOAD_HOOK, [$id, 0]);
+                $queued++;
+            } elseif (\in_array((string) \get_post_mime_type($id), Converter::MIME_TYPES, true)) {
+                $this->converter->reoptimize_attachment($id) ? $done++ : $failed++;
+            }
+        }
+
+        return \add_query_arg(['helios_done' => $done, 'helios_queued' => $queued, 'helios_failed' => $failed], $redirect);
+    }
+
+    public function render_notices(): void
+    {
+        $screen = \function_exists('get_current_screen') ? \get_current_screen() : null;
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Display-only integers from our own redirect.
+        if (! $screen || 'upload' !== $screen->id || ! isset($_GET['helios_done'])) {
+            return;
+        }
+        $failed = isset($_GET['helios_failed']) ? \absint($_GET['helios_failed']) : 0;
+        \printf(
+            '<div class="notice notice-%1$s is-dismissible"><p>%2$s</p></div>',
+            $failed > 0 ? 'warning' : 'success',
+            \esc_html(\sprintf(
+                /* translators: 1: finished count, 2: queued count, 3: failed count. */
+                __('Helios: %1$d done, %2$d queued, %3$d failed.', 'helios-images'),
+                \absint($_GET['helios_done']),
+                isset($_GET['helios_queued']) ? \absint($_GET['helios_queued']) : 0,
+                $failed
+            ))
+        );
+        // phpcs:enable
+    }
+
+    /**
+     * Single-host local-filesystem queue lock; released automatically on process exit.
+     *
+     * @return resource|null
+     */
+    private function acquire_bulk_lock()
+    {
+        $uploads = \wp_get_upload_dir();
+        $root = realpath((string) ($uploads['basedir'] ?? ''));
+        $path = $root ? $root . '/.helios-bulk.lock' : '';
+        if (! $root || is_link($path)) {
+            return null;
+        }
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Local-filesystem-only safety operation; requires native atomic rename, exclusive creation or flock-compatible resource, not remote WP_Filesystem transports.
+        $handle = @fopen($path, 'c');
+        if (false === $handle) {
+            return null;
+        }
+        if (! flock($handle, LOCK_EX | LOCK_NB)) {
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Local-filesystem-only safety operation; requires native atomic rename, exclusive creation or flock-compatible resource, not remote WP_Filesystem transports.
+            fclose($handle);
+            return null;
+        }
+
+        return $handle;
+    }
+
+    /** @param resource $handle */
+    private function release_bulk_lock($handle): void
+    {
+        flock($handle, LOCK_UN);
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Local-filesystem-only safety operation; requires native atomic rename, exclusive creation or flock-compatible resource, not remote WP_Filesystem transports.
+        fclose($handle);
+    }
+
+    private function acquire_bulk_request_lock(): void
+    {
+        $handle = $this->acquire_bulk_lock();
+        if (null === $handle) {
+            \wp_send_json_error(['message' => __('Another queue request is active. Retry after it finishes.', 'helios-images'), 'code' => 'busy'], 409);
+        }
+        register_shutdown_function(function () use ($handle): void {
+            $this->release_bulk_lock($handle);
+        });
+    }
+
+    private function schedule_background_batch(int $delay): void
+    {
+        if (! \wp_next_scheduled(self::BULK_HOOK)) {
+            \wp_schedule_single_event(\max(\time() + $delay, Queue_Policy::status()['next']), self::BULK_HOOK);
+        }
+    }
+
+    /** WP-Cron continuation: the queue finishes even when the browser tab is closed. */
+    public function run_background_batch(): void
+    {
+        if ('running' !== $this->get_bulk_state()['status']) {
+            return;
+        }
+        // Reschedule first, so a fatal error on one image cannot strand the queue.
+        $this->schedule_background_batch(60);
+        $handle = $this->acquire_bulk_lock();
+        if (null === $handle) {
+            return; // A browser tab is already driving the queue.
+        }
+        try {
+            $state = $this->converter->run_as_system(function (): array {
+                return $this->process_batch($this->get_bulk_state());
+            });
+        } finally {
+            $this->release_bulk_lock($handle);
+        }
+        \wp_clear_scheduled_hook(self::BULK_HOOK);
+        if ('running' === $state['status']) {
+            $this->schedule_background_batch(5); // Finished cleanly, so the safety delay is not needed.
+        }
+    }
+
+    public function ajax_bulk_start(): void
+    {
+        $this->authorize_ajax();
+        $this->acquire_bulk_request_lock();
+
+        $existing = $this->get_bulk_state();
+        if (in_array($existing['status'], ['running', 'paused'], true) && (int) $existing['processed'] < (int) $existing['total']) {
+            \wp_send_json_success($this->prepare_bulk_response($existing));
+        }
+        $attachmentIds = $this->find_attachment_ids(false);
+        $state = [
+            'status'       => empty($attachmentIds) ? 'completed' : 'running',
+            'total'        => \count($attachmentIds),
+            'processed'    => 0,
+            'success'      => 0,
+            'skipped'      => 0,
+            'errors_total' => 0,
+            'errors'       => [],
+            'updated_at'   => \current_time('mysql'),
+        ];
+        // The ID list is written once; per-item checkpoints stay small on large libraries.
+        \update_option(self::BULK_QUEUE_OPTION, $attachmentIds, false);
+        \delete_option(self::BULK_PAUSE_OPTION);
+        $this->set_bulk_state($state);
+        if ('running' === $state['status']) {
+            $this->schedule_background_batch(60);
+        }
+        \wp_send_json_success($this->prepare_bulk_response($state));
+    }
+
+    public function ajax_bulk_process(): void
+    {
+        $this->authorize_ajax();
+        $this->acquire_bulk_request_lock();
+
+        \wp_send_json_success($this->prepare_bulk_response($this->process_batch($this->get_bulk_state())));
+    }
+
+    /**
+     * Caller must hold the bulk lock.
+     *
+     * @param array<string, mixed> $state
+     * @return array<string, mixed>
+     */
+    private function process_batch(array $state): array
+    {
+        if ('running' !== $state['status']) {
+            return $state;
+        }
+        $gate = Queue_Policy::status();
+        $state['deferred_until'] = $gate['allowed'] ? 0 : $gate['next'];
+        $state['deferred_reason'] = $gate['reason'];
+        if (!$gate['allowed']) { $this->set_bulk_state($state); return $state; }
+        $queue = ! empty($state['queue_ids']) ? (array) $state['queue_ids'] : (array) \get_option(self::BULK_QUEUE_OPTION, []);
+        $state['total'] = \count($queue);
+        $deadline = \microtime(true) + (int)self::get_option('queue_batch_seconds');
+
+        foreach (\array_slice($queue, (int) $state['processed'], (int)self::get_option('queue_batch_size')) as $attachmentId) {
+            $attachmentId = (int) $attachmentId;
+            $result = $this->converter->optimize_step($attachmentId);
+            if (\in_array($this->converter->get_last_outcome(), ['pending','busy'], true)) {
+                $state['updated_at'] = \current_time('mysql');
+                if ($this->pause_requested()) {
+                    $state['status'] = 'paused';
+                }
+                $this->set_bulk_state($state);
+                break; // The same attachment resumes at its next uncommitted encoding operation.
+            }
+            $state['processed']++;
+            Queue_Policy::finished($attachmentId);
+
+            if ($result) {
+                $state['success']++;
+                if ('skipped' === $this->converter->get_last_outcome()) {
+                    $state['skipped']++;
+                }
+            } else {
+                $state['errors_total']++;
+                $state['error_ids'][] = $attachmentId;
+                $state['errors'][] = \trim(sprintf(
+                    /* translators: 1: attachment ID, 2: reason. */
+                    __('Attachment #%1$d could not be optimized. %2$s', 'helios-images'),
+                    $attachmentId,
+                    $this->converter->get_last_reason_label()
+                ));
+                $state['errors'] = \array_slice($state['errors'], -1 * self::BULK_ERROR_LIMIT);
+            }
+            $state['updated_at'] = \current_time('mysql');
+            // A full disk affects every image: stop and tell the owner instead of failing thousands.
+            $paused = $this->pause_requested() || (! $result && \in_array($this->converter->get_last_reason(), ['disk','worker_unavailable','budget'], true));
+            if ($paused) {
+                $state['status'] = 'paused';
+            }
+            $this->set_bulk_state($state);
+            if ($paused || !Queue_Policy::status()['allowed'] || \microtime(true) > $deadline) {
+                break;
+            }
+        }
+
+        if ((int) $state['processed'] >= (int) $state['total']) {
+            $state['status'] = 0 === (int) $state['errors_total'] ? 'completed' : 'completed-with-errors';
+            \delete_option(self::BULK_QUEUE_OPTION);
+            unset($state['queue_ids']);
+            if ((int) $state['success'] > (int) $state['skipped']) {
+                Page_Cache::request_purge(); // Let cached pages pick up the new copies, once per run.
+            }
+        }
+        $this->set_bulk_state($state);
+
+        return $state;
+    }
+
+    private function pause_requested(): bool
+    {
+        // Written by another request while this one runs: bypass the request-level cache.
+        \wp_cache_delete(self::BULK_PAUSE_OPTION, 'options');
+        \wp_cache_delete('notoptions', 'options');
+        if (! \get_option(self::BULK_PAUSE_OPTION, false)) {
+            return false;
+        }
+        \delete_option(self::BULK_PAUSE_OPTION);
+
+        return true;
+    }
+
+    public function ajax_bulk_pause(): void
+    {
+        $this->authorize_ajax();
+        $handle = $this->acquire_bulk_lock();
+        if (null === $handle) {
+            // A batch is running: it stops after the current image.
+            \update_option(self::BULK_PAUSE_OPTION, 1, false);
+            $state = \array_merge($this->get_bulk_state(), ['status' => 'paused']);
+            \wp_send_json_success($this->prepare_bulk_response($state));
+        }
+
+        $state = $this->get_bulk_state();
+        if ('running' === $state['status']) {
+            $state['status'] = 'paused';
+            $state['updated_at'] = \current_time('mysql');
+            $this->set_bulk_state($state);
+        }
+        $this->release_bulk_lock($handle);
+        \wp_clear_scheduled_hook(self::BULK_HOOK);
+
+        \wp_send_json_success($this->prepare_bulk_response($state));
+    }
+
+    public function ajax_bulk_resume(): void
+    {
+        $this->authorize_ajax();
+        \delete_option(self::BULK_PAUSE_OPTION);
+        $this->acquire_bulk_request_lock();
+
+        $state = $this->get_bulk_state();
+        if (\in_array((string) $state['status'], ['paused', 'idle', 'error'], true)) {
+            $state['status'] = (int) $state['processed'] >= (int) $state['total'] ? 'completed' : 'running';
+            $state['updated_at'] = \current_time('mysql');
+            $this->set_bulk_state($state);
+        }
+        if ('running' === $state['status']) {
+            $this->schedule_background_batch(60);
+        }
+
+        \wp_send_json_success($this->prepare_bulk_response($state));
+    }
+
+    public function ajax_bulk_status(): void
+    {
+        $this->authorize_ajax();
+
+        \wp_send_json_success($this->prepare_bulk_response($this->get_bulk_state()));
+    }
+
+    public function ajax_optimize_attachment(): void
+    {
+        $this->authorize_ajax();
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- authorize_ajax validates the named nonce and manage_options before this read.
+        $attachmentId = isset($_POST['attachment_id']) ? (int) $_POST['attachment_id'] : 0;
+
+        if (! $attachmentId) {
+            \wp_send_json_error(['message' => __('Missing attachment id.', 'helios-images')], 400);
+        }
+
+        $success = $this->converter->reoptimize_attachment($attachmentId);
+
+        if (! $success) {
+            $reason = $this->converter->get_last_reason_label();
+            // Thumbnails may have succeeded, so the page must not keep showing the old state.
+            \wp_send_json_error(
+                [
+                    'message'    => '' !== $reason ? $reason : __('Helios could not optimize this attachment.', 'helios-images'),
+                    'metricHtml' => $this->converter->get_media_metric_markup($attachmentId),
+                    'panelHtml'  => $this->render_attachment_panel($attachmentId),
+                ],
+                500
+            );
+        }
+
+        \wp_send_json_success(
+            [
+                'attachmentId' => $attachmentId,
+                'metricHtml'   => $this->converter->get_media_metric_markup($attachmentId),
+                'panelHtml'    => $this->render_attachment_panel($attachmentId),
+                'report'       => $this->converter->get_attachment_report($attachmentId),
+                'counts'       => $this->format_dashboard_counts($this->get_media_counts()),
+            ]
+        );
+    }
+
+    public function ajax_image_comparison(): void
+    {
+        \check_ajax_referer('helios-admin', 'nonce');
+        $id = isset($_POST['attachment_id']) ? \absint($_POST['attachment_id']) : 0;
+        if (! $id || 'attachment' !== \get_post_type($id) || ! \current_user_can('edit_post', $id)) {
+            \wp_send_json_error(['message' => __('You cannot edit this image.', 'helios-images')], 403);
+        }
+        $items = $this->converter->get_comparison($id);
+        foreach ($items as &$item) {
+            $item['description'] = \size_format($item['bytes'], 1) . ' · ' . $item['width'] . ' × ' . $item['height'];
+        }
+        unset($item);
+        \wp_send_json_success(['items' => $items, 'unavailable' => __('Unavailable or too large to preview', 'helios-images')]);
+    }
+
+    public function ajax_quality_sample(): void
+    {
+        \check_ajax_referer('helios-admin', 'nonce');
+        $id = isset($_POST['attachment_id']) ? \absint($_POST['attachment_id']) : 0;
+        if (! $id || 'attachment' !== \get_post_type($id) || ! \current_user_can('edit_post', $id)) {
+            \wp_send_json_error(['message' => __('You cannot edit this image.', 'helios-images')], 403);
+        }
+        $sample = $this->converter->quality_sample($id, [
+            'lossless' => self::PRESETS['lossless'] + ['preset' => 'lossless', 'lossless' => true],
+            'balanced' => self::PRESETS['balanced'] + ['preset' => 'balanced', 'lossless' => false],
+        ]);
+        if (! $sample) {
+            \wp_send_json_error(['message' => __('A safe preview is unavailable. Try again when the image is idle, or choose quality manually.', 'helios-images')], 409);
+        }
+        $reasons = [
+            'alpha' => __('The sample has transparency. Start with Lossless to protect edges.', 'helios-images'),
+            'graphic' => __('The sample has flat areas or sharp edges. Start with Lossless for text and graphics.', 'helios-images'),
+            'photo' => __('The sample looks like a continuous-tone photo. Try Balanced and review fine detail.', 'helios-images'),
+            'uncertain' => __('The sample is inconclusive. Start with Lossless and review it before choosing.', 'helios-images'),
+        ];
+        \wp_send_json_success($sample + ['reason' => $reasons[$sample['trait']] ?? $reasons['uncertain']]);
+    }
+
+    public function ajax_save_image_quality(): void
+    {
+        \check_ajax_referer('helios-admin', 'nonce');
+        $id = isset($_POST['attachment_id']) ? \absint($_POST['attachment_id']) : 0;
+        if (! $id || 'attachment' !== \get_post_type($id) || ! \current_user_can('edit_post', $id)) {
+            \wp_send_json_error(['message' => __('You cannot edit this image.', 'helios-images')], 403);
+        }
+        $quality = self::parse_image_quality([
+            'preset' => isset($_POST['preset']) ? \sanitize_key(\wp_unslash($_POST['preset'])) : '',
+            'jpeg' => isset($_POST['jpeg']) ? \sanitize_text_field(\wp_unslash($_POST['jpeg'])) : '',
+            'webp' => isset($_POST['webp']) ? \sanitize_text_field(\wp_unslash($_POST['webp'])) : '',
+            'avif' => isset($_POST['avif']) ? \sanitize_text_field(\wp_unslash($_POST['avif'])) : '',
+        ]);
+        if (null === $quality) {
+            \wp_send_json_error(['message' => __('Choose a preset or enter quality values within the displayed ranges.', 'helios-images')], 400);
+        }
+        if (! $this->converter->save_image_quality($id, $quality)) {
+            \wp_send_json_error(['message' => __('Image quality could not be saved. Check for pending media work and try again.', 'helios-images')], 409);
+        }
+        \wp_send_json_success(['message' => __('Image quality saved. Optimize this image to apply it.', 'helios-images')]);
+    }
+
+    /** The owner compared both files and settled which one is the original. */
+    public function ajax_choose_original(): void
+    {
+        $this->authorize_ajax();
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- authorize_ajax validates the nonce and manage_options.
+        $id = isset($_POST['attachment_id']) ? (int) $_POST['attachment_id'] : 0;
+        $value = static function (string $key): string {
+            return isset($_POST[$key]) && \is_string($_POST[$key]) ? \sanitize_key(\wp_unslash($_POST[$key])) : '';
+        };
+        // phpcs:enable
+        $done = $this->converter->choose_original($id, $value('keep'), ['current' => $value('current'), 'older' => $value('older')]);
+        if ($done) {
+            $this->converter->reoptimize_attachment($id);
+        }
+        $reason = $this->converter->get_last_reason_label();
+        $data = [
+            'attachmentId' => $id,
+            'metricHtml'   => $this->converter->get_media_metric_markup($id),
+            'panelHtml'    => $this->render_attachment_panel($id),
+        ];
+        // The choice itself is what was asked for; the panel tells how optimizing went.
+        $done
+            ? \wp_send_json_success($data)
+            : \wp_send_json_error($data + ['message' => '' !== $reason ? $reason : __('Helios could not optimize this attachment.', 'helios-images')], 409);
+    }
+
+    private function render_choice(int $attachmentId): string
+    {
+        $choice = $this->converter->get_choice($attachmentId);
+        if ([] === $choice) {
+            return '';
+        }
+        $facts = static function (array $side): string {
+            return sprintf('%1$s × %2$s · %3$s · %4$s', \number_format_i18n($side['width']), \number_format_i18n($side['height']), (string) \size_format($side['bytes'], 1), (string) \wp_date((string) \get_option('date_format'), $side['time']));
+        };
+        $button = static function (string $keep, string $label) use ($attachmentId, $choice): string {
+            return sprintf(
+                '<button type="button" class="button button-secondary" data-helios-choose="%1$s" data-attachment-id="%2$d" data-current="%3$s" data-older="%4$s">%5$s</button>',
+                \esc_attr($keep),
+                $attachmentId,
+                \esc_attr((string) $choice['current']['hash']),
+                \esc_attr((string) ($choice['older']['hash'] ?? '')),
+                \esc_html($label)
+            );
+        };
+        $figure = static function (string $title, string $url, array $side, string $action) use ($facts): string {
+            return sprintf('<figure><img src="%1$s" alt="" loading="lazy" /><figcaption><strong>%2$s</strong><span>%3$s</span></figcaption>%4$s</figure>', \esc_url($url), \esc_html($title), \esc_html($facts($side)), $action);
+        };
+        $title = __('Which image is the correct one?', 'helios-images');
+        $hint = __('Choose one and Helios optimizes it right away.', 'helios-images');
+        $html = '';
+        if (isset($choice['older'])) {
+            $url = \add_query_arg('helios', \substr((string) $choice['current']['hash'], 0, 8), (string) \wp_get_attachment_url($attachmentId));
+            $html .= '<div class="helios-choose__pair">'
+                . $figure(__('Current image', 'helios-images'), $url, $choice['current'], $button('current', __('Keep and optimize', 'helios-images')))
+                . $figure(__('Older file', 'helios-images'), Backup_Access::image_url($attachmentId, true), $choice['older'], empty($choice['interchangeable']) ? '<p>' . \esc_html(Converter::reason_label('choice_shape')) . '</p>' : $button('older', __('Use and optimize', 'helios-images')))
+                . '</div>';
+        } else {
+            $title = __('Some thumbnails have an older file', 'helios-images');
+            $hint = __('The thumbnails in use are kept.', 'helios-images');
+            $html .= '<p>' . $button('current', __('Keep thumbnails and optimize', 'helios-images')) . '</p>';
+        }
+
+        return '<div class="helios-choose" role="group" aria-label="' . \esc_attr($title) . '"><p class="helios-media-note">' . \esc_html(Converter::reason_label('backup_unknown')) . '</p><p class="helios-choose__title">' . \esc_html($title) . '</p><p>' . \esc_html($hint) . '</p>' . $html . '<p>' . \esc_html__('Nothing is deleted. The other file is kept in the same folder under another name.', 'helios-images') . '</p></div>';
+    }
+
+    /** Deletes one page of old backups per request; the browser continues until nothing is left. */
+    public function ajax_prune(): void
+    {
+        $this->authorize_ajax();
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- authorize_ajax validates the nonce and manage_options.
+        $days = isset($_POST['days']) && \is_string($_POST['days']) ? \trim(\sanitize_text_field(\wp_unslash($_POST['days']))) : '';
+        $after = isset($_POST['after']) ? \max(0, (int) $_POST['after']) : 0;
+        // phpcs:enable
+        // An empty or partial value must never be read as zero, which means every backup.
+        if (! \ctype_digit($days) || (int) $days > 3650) {
+            \wp_send_json_error(['message' => __('Enter a number of days between 0 and 3650.', 'helios-images')], 400);
+        }
+        $days = (int) $days;
+        $ids = $this->find_backup_ids($after, 20);
+        $freed = 0;
+        foreach ($ids as $id) {
+            $freed += $this->converter->prune_backups($id, $days * DAY_IN_SECONDS, false);
+        }
+        $response = ['after' => [] === $ids ? 0 : (int) \end($ids), 'done' => [] === $ids, 'freed' => $freed];
+        if ([] === $ids) {
+            $response['backupText'] = $this->get_backup_text((int) $this->get_media_counts()['backup_total']);
+        }
+        \wp_send_json_success($response);
+    }
+
+    /** Saving unchanged settings triggers nothing in WordPress, so the check has its own request. */
+    public function ajax_check_access(): void
+    {
+        $this->authorize_ajax();
+        (new Delivery())->sync_rewrite_rules();
+        \ob_start();
+        $this->render_backup_access();
+        \wp_send_json_success(['html' => (string) \ob_get_clean()]);
+    }
+
+    private function get_backup_text(int $bytes): string
+    {
+        /* translators: %s: total size of backups. */
+        return sprintf(__('Backups use about %s. They are what makes exact restore possible.', 'helios-images'), $this->format_bytes($bytes));
+    }
+
+    private function format_bytes(int $bytes): string
+    {
+        return $bytes > 0 ? (string) \size_format($bytes, 1) : '0 B';
+    }
+
+    /** @return array<int, int> */
+    public function find_backup_ids(int $after, int $limit): array
+    {
+        global $wpdb;
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Keyset pagination over live data.
+        return \array_map('intval', $wpdb->get_col($wpdb->prepare("SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND post_id > %d ORDER BY post_id ASC LIMIT %d", Converter::BACKUP_META_KEY, $after, $limit)));
+    }
+
+    public function ajax_restore_attachment(): void
+    {
+        $this->authorize_ajax();
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- authorize_ajax validates the named nonce and manage_options before this read.
+        $attachmentId = isset($_POST['attachment_id']) ? (int) $_POST['attachment_id'] : 0;
+
+        if (! $attachmentId) {
+            \wp_send_json_error(['message' => __('Missing attachment id.', 'helios-images')], 400);
+        }
+
+        $success = $this->converter->restore_attachment($attachmentId);
+
+        if (! $success) {
+            \wp_send_json_error(['message' => __('Helios could not restore the original image.', 'helios-images')], 500);
+        }
+
+        \wp_send_json_success(
+            [
+                'attachmentId' => $attachmentId,
+                'metricHtml'   => $this->converter->get_media_metric_markup($attachmentId),
+                'panelHtml'    => $this->render_attachment_panel($attachmentId),
+                'counts'       => $this->format_dashboard_counts($this->get_media_counts()),
+            ]
+        );
+    }
+
+    /**
+     * Aggregated in SQL so the dashboard stays fast on libraries of any size.
+     *
+     * @return array<string, int|float>
+     */
+    public function get_media_counts(): array
+    {
+        global $wpdb;
+
+        $harmless = \implode(', ', \array_fill(0, \count(self::harmless_reasons()), '%s'));
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL, WordPress.DB.PreparedSQLPlaceholders -- Fixed fragments with placeholders; live aggregate totals.
+        $row = $wpdb->get_row($wpdb->prepare(
+            "SELECT COUNT(DISTINCT p.ID) AS total, COUNT(DISTINCT o.post_id) AS optimized, COUNT(DISTINCT c.post_id) AS current_count,
+                COUNT(DISTINCT CASE WHEN c.post_id IS NULL AND e.post_id IS NULL THEN o.post_id END) AS outdated,
+                COUNT(DISTINCT CASE WHEN c.post_id IS NULL THEN e.post_id END) AS attention
+            FROM {$wpdb->posts} p
+            LEFT JOIN {$wpdb->postmeta} o ON o.post_id = p.ID AND o.meta_key = %s
+            LEFT JOIN {$wpdb->postmeta} q ON q.post_id = p.ID AND q.meta_key = %s
+            LEFT JOIN {$wpdb->postmeta} c ON c.post_id = p.ID AND c.meta_key = %s AND c.meta_value = (CASE WHEN q.post_id IS NULL THEN %s ELSE %s END)
+            LEFT JOIN {$wpdb->postmeta} e ON e.post_id = p.ID AND e.meta_key = %s AND e.meta_value NOT IN ({$harmless})
+            WHERE p.post_type = 'attachment' AND p.post_status = 'inherit' AND p.post_mime_type IN (%s, %s, %s, %s)",
+            \array_merge([Converter::OPTIMIZED_AT_META_KEY, self::QUALITY_META, Converter::PROFILE_META_KEY, self::signature(), self::override_marker(), Converter::ERROR_META_KEY], self::harmless_reasons(), Converter::MIME_TYPES)
+        ), ARRAY_A);
+        $sums = $wpdb->get_row($wpdb->prepare(
+            "SELECT SUM(CASE WHEN meta_key = %s THEN meta_value + 0 ELSE 0 END) AS saved, SUM(CASE WHEN meta_key = %s THEN meta_value + 0 ELSE 0 END) AS source, SUM(CASE WHEN meta_key = %s THEN meta_value + 0 ELSE 0 END) AS backups FROM {$wpdb->postmeta} WHERE meta_key IN (%s, %s, %s)",
+            Converter::SAVED_BYTES_META_KEY,
+            Converter::SOURCE_BYTES_META_KEY,
+            Converter::BACKUP_BYTES_META_KEY,
+            Converter::SAVED_BYTES_META_KEY,
+            Converter::SOURCE_BYTES_META_KEY,
+            Converter::BACKUP_BYTES_META_KEY
+        ), ARRAY_A);
+        // phpcs:enable
+        $saved = (int) ($sums['saved'] ?? 0);
+        $source = (int) ($sums['source'] ?? 0);
+
+        return [
+            'total'                 => (int) ($row['total'] ?? 0),
+            'optimized'             => (int) ($row['optimized'] ?? 0),
+            'pending'               => \max(0, (int) ($row['total'] ?? 0) - (int) ($row['current_count'] ?? 0)),
+            'attention'             => (int) ($row['attention'] ?? 0),
+            'outdated'              => (int) ($row['outdated'] ?? 0),
+            'source_total'          => $source,
+            'saved_total'           => $saved,
+            'backup_total'          => (int) ($sums['backups'] ?? 0),
+            'average_saved_percent' => $source > 0 ? \round($saved / $source * 100, 1) : 0,
+        ];
+    }
+
+    /**
+     * Images Helios leaves alone on purpose. They are processed again without needing the owner.
+     *
+     * @return array<int, string>
+     */
+    private static function harmless_reasons(): array
+    {
+        return \array_merge(Converter::SKIP_REASONS, ['excluded', '']);
+    }
+
+    /** @param array<string, int|float> $counts */
+    private function render_attention(array $counts, string $status): string
+    {
+        global $wpdb;
+
+        $total = (int) ($counts['attention'] ?? 0);
+        if (0 === $total || 'running' === $status) {
+            return '';
+        }
+        $harmless = \implode(', ', \array_fill(0, \count(self::harmless_reasons()), '%s'));
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL, WordPress.DB.PreparedSQLPlaceholders -- Fixed fragments with placeholders; live state.
+        $rows = (array) $wpdb->get_results($wpdb->prepare(
+            "SELECT DISTINCT p.ID AS id, e.meta_value AS reason FROM {$wpdb->posts} p
+            INNER JOIN {$wpdb->postmeta} e ON e.post_id = p.ID AND e.meta_key = %s AND e.meta_value NOT IN ({$harmless})
+            LEFT JOIN {$wpdb->postmeta} q ON q.post_id = p.ID AND q.meta_key = %s
+            LEFT JOIN {$wpdb->postmeta} c ON c.post_id = p.ID AND c.meta_key = %s AND c.meta_value = (CASE WHEN q.post_id IS NULL THEN %s ELSE %s END)
+            WHERE p.post_type = 'attachment' AND p.post_status = 'inherit' AND p.post_mime_type IN (%s, %s, %s, %s) AND c.post_id IS NULL ORDER BY p.ID DESC LIMIT %d",
+            \array_merge([Converter::ERROR_META_KEY], self::harmless_reasons(), [self::QUALITY_META, Converter::PROFILE_META_KEY, self::signature(), self::override_marker()], Converter::MIME_TYPES, [self::ATTENTION_LIMIT])
+        ), ARRAY_A);
+        // phpcs:enable
+        // One explanation per cause: six images with one problem are one problem.
+        $groups = [];
+        foreach ($rows as $row) {
+            $groups[(string) $row['reason']][] = (int) $row['id'];
+        }
+        \ob_start();
+        ?>
+        <div class="helios-card helios-attention">
+            <div class="helios-attention__head">
+                <?php /* translators: %s: number of images. */ ?>
+                <h2><?php echo \esc_html(sprintf(_n('%s image needs attention', '%s images need attention', $total, 'helios-images'), \number_format_i18n($total))); ?></h2>
+                <button type="button" class="button button-secondary" data-helios-bulk-retry><?php \esc_html_e('Try again', 'helios-images'); ?></button>
+            </div>
+            <?php foreach ($groups as $reason => $ids) : ?>
+                <p><?php echo \esc_html(Converter::reason_label($reason) ?: __('Helios could not optimize these images.', 'helios-images')); ?></p>
+                <?php if ('backup_unknown' === $reason) : ?>
+                    <p><?php \esc_html_e('Open an image, compare the files, then choose which to keep. Neither file is deleted.', 'helios-images'); ?></p>
+                <?php endif; ?>
+                <ul>
+                    <?php foreach ($ids as $id) : ?>
+                        <li>
+                            <a href="<?php echo \esc_url(\admin_url('post.php?post=' . $id . '&action=edit')); ?>">
+                                <?php echo \wp_get_attachment_image($id, [48, 48], false, ['alt' => '', 'loading' => 'lazy']); ?>
+                                <span><?php echo \esc_html(\wp_basename((string) \get_attached_file($id)) ?: '#' . $id); ?></span>
+                            </a>
+                            <a class="button button-secondary" href="<?php echo \esc_url(Replacement::url($id)); ?>"><?php \esc_html_e('Replace image', 'helios-images'); ?></a>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endforeach; ?>
+            <?php if ($total > \count($rows)) : ?>
+                <?php /* translators: %s: number of images not listed. */ ?>
+                <p><?php echo \esc_html(sprintf(__('And %s more.', 'helios-images'), \number_format_i18n($total - \count($rows)))); ?></p>
+            <?php endif; ?>
+        </div>
+        <?php
+        return (string) \ob_get_clean();
+    }
+
+    /**
+     * Images that are new, failed earlier or were processed with other settings.
+     *
+     * @return array<int, int>
+     */
+    public function find_attachment_ids(bool $all): array
+    {
+        global $wpdb;
+
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL, WordPress.DB.PreparedSQLPlaceholders -- Fixed fragments with placeholders; the queue needs live data.
+        $ids = $wpdb->get_col($wpdb->prepare(
+            "SELECT DISTINCT p.ID FROM {$wpdb->posts} p
+            LEFT JOIN {$wpdb->postmeta} q ON q.post_id = p.ID AND q.meta_key = %s
+            LEFT JOIN {$wpdb->postmeta} c ON c.post_id = p.ID AND c.meta_key = %s AND c.meta_value = (CASE WHEN q.post_id IS NULL THEN %s ELSE %s END)
+            WHERE p.post_type = 'attachment' AND p.post_status = 'inherit' AND p.post_mime_type IN (%s, %s, %s, %s) AND (c.post_id IS NULL OR 1 = %d) ORDER BY p.ID DESC",
+            \array_merge([self::QUALITY_META, Converter::PROFILE_META_KEY, self::signature(), self::override_marker()], Converter::MIME_TYPES, [$all ? 1 : 0])
+        ));
+        // phpcs:enable
+
+        return \array_map('intval', $ids);
+    }
+
+    private function authorize_ajax(): void
+    {
+        if (! \current_user_can('manage_options')) {
+            \wp_send_json_error(['message' => __('You do not have permission to manage Helios.', 'helios-images')], 403);
+        }
+
+        \check_ajax_referer('helios-admin', 'nonce');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function get_bulk_state(): array
+    {
+        $state = \get_option(self::BULK_STATE_OPTION, []);
+
+        if (! \is_array($state)) {
+            $state = [];
+        }
+
+        if (!empty($state['errors_total']) && \function_exists('get_post_meta')) {
+            $ids = (array) ($state['error_ids'] ?? []);
+            foreach ((array) ($state['errors'] ?? []) as $error) {
+                if (\preg_match('/#([0-9]+)/', $error, $match)) {
+                    $ids[] = (int) $match[1];
+                }
+            }
+            $remaining = [];
+            foreach (\array_unique($ids) as $id) {
+                if ('' === (string) \get_post_meta((int) $id, Converter::ERROR_META_KEY, true)
+                    && self::profile_marker((int) $id) === \get_post_meta((int) $id, Converter::PROFILE_META_KEY, true)) {
+                    $state['errors_total'] = \max(0, $state['errors_total'] - 1);
+                    $state['success']++;
+                    $state['errors'] = \array_values(\array_filter((array) $state['errors'], static function ($error) use ($id): bool {
+                        return !\preg_match('/#' . (int) $id . '(?![0-9])/', $error);
+                    }));
+                } else {
+                    $remaining[] = (int) $id;
+                }
+            }
+            $state['error_ids'] = $remaining;
+            if (0 === $state['errors_total'] && 'completed-with-errors' === ($state['status'] ?? '')) {
+                $state['status'] = 'completed';
+            }
+            $this->set_bulk_state($state);
+        }
+        return \wp_parse_args(
+            $state,
+            [
+                'status'       => 'idle',
+                'total'        => 0,
+                'processed'    => 0,
+                'success'      => 0,
+                'skipped'      => 0,
+                'errors_total' => 0,
+                'queue_ids'    => [],
+                'errors'       => [],
+                'updated_at'   => '',
+            ]
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $state
+     */
+    private function set_bulk_state(array $state): void
+    {
+        \update_option(self::BULK_STATE_OPTION, $state, false);
+    }
+
+    /**
+     * @param array<string, mixed> $state
+     * @return array<string, mixed>
+     */
+    private function prepare_bulk_response(array $state): array
+    {
+        $counts = $this->get_media_counts();
+
+        return [
+            'status'          => (string) $state['status'],
+            'nextDelay'       => \min(60000, \max(180, (Queue_Policy::status()['next'] - \time()) * 1000)),
+            'statusLabel'     => $this->get_bulk_headline($state, $counts),
+            'summary'         => $this->get_bulk_summary_text($state, $counts),
+            'countsText'      => $this->get_bulk_counts_text($state),
+            'errorText'       => $this->get_bulk_error_text($state),
+            'progressPercent' => $this->get_bulk_progress_percent($state),
+            'processed'       => (int) $state['processed'],
+            'total'           => (int) $state['total'],
+            'success'         => (int) $state['success'],
+            'errorsTotal'     => (int) $state['errors_total'],
+            'errors'          => \array_values((array) $state['errors']),
+            'isComplete'      => \in_array((string) $state['status'], ['completed', 'completed-with-errors'], true),
+            'attentionHtml'   => $this->render_attention($counts, (string) $state['status']),
+            'counts'          => $this->format_dashboard_counts($counts),
+        ];
+    }
+
+    /**
+     * @param array<string, int|float> $counts
+     * @return array<string, int|string>
+     */
+    private function format_dashboard_counts(array $counts): array
+    {
+        return [
+            'remaining'         => $this->get_remaining($counts),
+            'total'             => (int) $counts['total'],
+            'currentPercent'    => $this->get_current_percent($counts),
+            'totalLabel'        => \number_format_i18n((int) $counts['total']),
+            'sourceTotalLabel'  => $this->format_bytes((int) $counts['source_total']),
+            'downloadsHtml'    => Dashboard::download_summary(),
+            'savedTotalLabel'   => $this->format_bytes((int) $counts['saved_total']),
+            'averageSavedLabel' => \number_format_i18n((float) $counts['average_saved_percent'], 1) . '%',
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $state
+     */
+    private function get_bulk_progress_percent(array $state): float
+    {
+        $total = isset($state['total']) ? (int) $state['total'] : 0;
+        $processed = isset($state['processed']) ? (int) $state['processed'] : 0;
+
+        if ($total <= 0) {
+            return 0.0;
+        }
+
+        return round(($processed / $total) * 100, 1);
+    }
+
+    /**
+     * What matters now, in one line. A finished run is not news when images are waiting again.
+     *
+     * @param array<string, mixed> $state
+     * @param array<string, int|float> $counts
+     */
+    private function get_bulk_headline(array $state, array $counts): string
+    {
+        $status = (string) ($state['status'] ?? 'idle');
+        $pending = (int) $counts['pending'];
+        if ('running' === $status) {
+            return __('Optimizing your images', 'helios-images');
+        }
+        if ('paused' === $status) {
+            return __('Optimization is paused', 'helios-images');
+        }
+        if (0 === (int) $counts['total']) {
+            return __('Add your first image', 'helios-images');
+        }
+        if (0 === $pending) {
+            return __('Every image is up to date', 'helios-images');
+        }
+        $remaining = $this->get_remaining($counts);
+        if (0 === $remaining) {
+            return __('Nothing left to optimize', 'helios-images');
+        }
+
+        /* translators: %s: number of images. */
+        return sprintf(_n('%s image to optimize', '%s images to optimize', $remaining, 'helios-images'), \number_format_i18n($remaining));
+    }
+
+    /**
+     * Waiting images that Helios can handle on its own.
+     *
+     * @param array<string, int|float> $counts
+     */
+    private function get_remaining(array $counts): int
+    {
+        return \max(0, (int) $counts['pending'] - (int) $counts['attention']);
+    }
+
+    /** @param array<string, int|float> $counts */
+    private function get_current_percent(array $counts): int
+    {
+        $total = (int) $counts['total'];
+
+        // Never round up to a false 100%.
+        return $total > 0 ? (int) \floor(($total - (int) $counts['pending']) / $total * 100) : 0;
+    }
+
+    /**
+     * @param array<string, mixed> $state
+     * @param array<string, int|float> $counts
+     */
+    private function get_bulk_summary_text(array $state, array $counts): string
+    {
+        if ('running' === $state['status'] && !Queue_Policy::status()['allowed']) {
+            /* translators: %s: next allowed site-local queue timestamp. */
+            return \sprintf(__('Queue waiting until %s (site time). Explicit single-image actions remain available.', 'helios-images'), \wp_date('Y-m-d H:i:s', Queue_Policy::status()['next']));
+        }
+        $status = (string) ($state['status'] ?? 'idle');
+        $pending = (int) $counts['pending'];
+        if ('paused' === $status) {
+            return __('The queue is paused and can continue from the current position.', 'helios-images');
+        }
+        if ('running' === $status) {
+            return __('You can close this page. Helios continues in the background.', 'helios-images');
+        }
+        if (0 === (int) $counts['total']) {
+            return __('Your library has no JPEG, PNG or WebP images yet.', 'helios-images');
+        }
+        $remaining = $this->get_remaining($counts);
+        if ($pending > 0 && 0 === $remaining) {
+            return __('The other images are up to date. See below what needs you.', 'helios-images');
+        }
+        if ((int) ($state['total'] ?? 0) > 0 && ('completed-with-errors' === $status || 0 === $pending)) {
+            return sprintf(
+                /* translators: 1: optimized image count, 2: unchanged image count, 3: error count. */
+                __('Finished %1$d images, %2$d left unchanged, %3$d errors.', 'helios-images'),
+                (int) ($state['success'] ?? 0) - (int) ($state['skipped'] ?? 0),
+                (int) ($state['skipped'] ?? 0),
+                (int) ($state['errors_total'] ?? 0)
+            );
+        }
+        if (0 === $pending) {
+            return __('New uploads follow your settings.', 'helios-images');
+        }
+        $outdated = (int) $counts['outdated'];
+        $new = \max(0, $remaining - $outdated);
+        if (0 === $outdated) {
+            return __('They have not been optimized yet.', 'helios-images');
+        }
+        if (0 === $new) {
+            return __('They were optimized with earlier settings.', 'helios-images');
+        }
+
+        /* translators: 1: images never optimized, 2: images optimized with earlier settings. */
+        return sprintf(__('New: %1$s. Optimized with earlier settings: %2$s.', 'helios-images'), \number_format_i18n($new), \number_format_i18n($outdated));
+    }
+
+    /**
+     * @param array<string, mixed> $state
+     */
+    private function get_bulk_counts_text(array $state): string
+    {
+        return sprintf(
+            /* translators: 1: processed image count, 2: total image count. */
+            __('%1$d of %2$d processed', 'helios-images'),
+            (int) ($state['processed'] ?? 0),
+            (int) ($state['total'] ?? 0)
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $state
+     */
+    private function get_bulk_error_text(array $state): string
+    {
+        $errors = (int) ($state['errors_total'] ?? 0);
+
+        /* translators: %d: error count. */
+        return sprintf(_n('%d error', '%d errors', $errors, 'helios-images'), $errors);
+    }
+
+    private function render_image_quality(int $id): string
+    {
+        if (! \current_user_can('edit_post', $id)) return '';
+        $saved = self::image_quality($id);
+        $effective = self::encoding($id);
+        $presets = [
+            'inherit' => __('Use global settings', 'helios-images'),
+            'balanced' => __('Balanced', 'helios-images'),
+            'maximum' => __('Maximum savings', 'helios-images'),
+            'lossless' => __('Lossless', 'helios-images'),
+            'custom' => __('Custom quality', 'helios-images'),
+        ];
+        \ob_start();
+        ?>
+        <details class="helios-compare helios-image-quality" data-helios-image-quality>
+            <summary><?php \esc_html_e('Quality for this image', 'helios-images'); ?></summary>
+            <div class="helios-compare__controls">
+                <p><?php \esc_html_e('Applies to this image and its included thumbnails the next time it is optimized. This setting stays with the image if you replace its file.', 'helios-images'); ?></p>
+                <label><?php \esc_html_e('Compression', 'helios-images'); ?>
+                    <select data-helios-quality-preset>
+                    <?php foreach ($presets as $key => $label) : ?>
+                        <option value="<?php echo \esc_attr($key); ?>" <?php \selected($saved['preset'] ?? 'inherit', $key); ?>><?php echo \esc_html($label); ?></option>
+                    <?php endforeach; ?>
+                    </select>
+                </label>
+                <div data-helios-quality-fields <?php echo 'custom' === ($saved['preset'] ?? '') ? '' : 'hidden'; ?>>
+                <?php foreach (['jpeg' => [__('JPEG quality', 'helios-images'), 60, 90], 'webp' => [__('WebP quality', 'helios-images'), 50, 95], 'avif' => [__('AVIF quality', 'helios-images'), 30, 85]] as $key => [$label, $min, $max]) : ?>
+                    <label><?php echo \esc_html($label); ?>
+                        <input type="number" min="<?php echo \esc_attr((string) $min); ?>" max="<?php echo \esc_attr((string) $max); ?>" data-helios-quality-value="<?php echo \esc_attr($key); ?>" value="<?php echo \esc_attr((string) \max($min, \min($max, $effective[$key]))); ?>" />
+                    </label>
+                <?php endforeach; ?>
+                </div>
+                <button class="button" type="button" data-helios-save-quality="<?php echo \esc_attr((string) $id); ?>"><?php \esc_html_e('Save image quality', 'helios-images'); ?></button>
+                <span data-helios-quality-status role="status"></span>
+                <p><?php \esc_html_e('Generate a private preview to see a suggested preset before saving.', 'helios-images'); ?></p>
+                <button class="button" type="button" data-helios-quality-sample="<?php echo \esc_attr((string) $id); ?>"><?php \esc_html_e('Preview suggested quality', 'helios-images'); ?></button>
+                <div data-helios-quality-example hidden>
+                    <p data-helios-sample-status role="status"></p>
+                    <div class="helios-quality-sample" data-helios-sample-images hidden>
+                        <figure><img data-helios-sample-original alt="<?php \esc_attr_e('Original', 'helios-images'); ?>" /><figcaption><?php \esc_html_e('Original', 'helios-images'); ?></figcaption></figure>
+                        <figure><img data-helios-sample-output alt="<?php \esc_attr_e('Suggested compression', 'helios-images'); ?>" /><figcaption><?php \esc_html_e('Suggested compression', 'helios-images'); ?></figcaption></figure>
+                    </div>
+                    <button class="button" type="button" data-helios-select-suggestion hidden><?php \esc_html_e('Select this preset', 'helios-images'); ?></button>
+                </div>
+            </div>
+        </details>
+        <?php
+        return (string) \ob_get_clean();
+    }
+
+    private function render_comparison(int $id): string
+    {
+        if (! \current_user_can('edit_post', $id)) return '';
+        $labels = [
+            'original' => __('Original', 'helios-images'),
+            'current' => __('Current JPEG, PNG or WebP', 'helios-images'),
+            'webp' => __('WebP copy', 'helios-images'),
+            'avif' => __('AVIF copy', 'helios-images'),
+        ];
+        \ob_start();
+        ?>
+        <details class="helios-compare" data-helios-visual-compare="<?php echo \esc_attr((string) $id); ?>">
+            <summary><?php \esc_html_e('Compare image formats', 'helios-images'); ?></summary>
+            <div class="helios-compare__controls">
+                <p><?php \esc_html_e('Compare two available files. The preview loads files up to 16 MB and keeps their original pixels.', 'helios-images'); ?></p>
+                <p data-helios-compare-status role="status"></p>
+            </div>
+            <div data-helios-compare-tools hidden>
+                <div class="helios-compare__controls">
+                    <?php foreach (['left' => __('Left image', 'helios-images'), 'right' => __('Right image', 'helios-images')] as $side => $label) : ?>
+                        <label><?php echo \esc_html($label); ?>
+                            <select data-helios-compare-side="<?php echo \esc_attr($side); ?>">
+                                <?php foreach ($labels as $key => $formatLabel) : ?>
+                                    <option value="<?php echo \esc_attr($key); ?>" data-label="<?php echo \esc_attr($formatLabel); ?>"><?php echo \esc_html($formatLabel); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+                <div class="helios-compare__stage">
+                    <img data-helios-compare-image="left" alt="" />
+                    <div class="helios-compare__after"><img data-helios-compare-image="right" alt="" /></div>
+                </div>
+                <div class="helios-compare__controls">
+                    <label><?php \esc_html_e('Comparison divider', 'helios-images'); ?><input type="range" min="0" max="100" value="50" data-helios-compare-range="split" /></label>
+                    <label><?php \esc_html_e('Zoom', 'helios-images'); ?><input type="range" min="100" max="400" value="100" step="25" data-helios-compare-range="zoom" /></label>
+                    <label><?php \esc_html_e('Horizontal pan', 'helios-images'); ?><input type="range" min="0" max="100" value="50" data-helios-compare-range="x" /></label>
+                    <label><?php \esc_html_e('Vertical pan', 'helios-images'); ?><input type="range" min="0" max="100" value="50" data-helios-compare-range="y" /></label>
+                </div>
+            </div>
+        </details>
+        <?php
+        return (string) \ob_get_clean();
+    }
+
+    private function render_backup_access(): void
+    {
+        $status = Backup_Access::status();
+        if ('protected' === $status || ('unreachable' === $status && Backup_Access::confirmed())) {
+            echo '<p class="helios-ok"><span class="dashicons dashicons-lock" aria-hidden="true"></span> ' . \esc_html__('Visitors cannot open the originals.', 'helios-images') . '</p>';
+            return;
+        }
+        ?>
+        <div class="notice notice-warning inline"><p>
+            <?php
+            echo 'exposed' === $status || 'broken' === $status
+                ? \esc_html__('Original backups are publicly accessible, including location data. Ask your host to protect them.', 'helios-images')
+                : \esc_html__('Backup privacy could not be verified. Ask your host to check access and apply the rule below.', 'helios-images');
+            ?>
+        </p></div>
+        <ol class="helios-steps">
+            <li><?php \esc_html_e('Send the protection rule below to your host.', 'helios-images'); ?></li>
+            <li><?php \esc_html_e('After they apply it, click Check again.', 'helios-images'); ?></li>
+        </ol>
+        <details class="helios-help"><summary><?php \esc_html_e('Protection rule for your host', 'helios-images'); ?></summary>
+        <?php $this->render_code(Backup_Access::manual_rule(), __('Server rule that protects the originals', 'helios-images'), 6); ?>
+        </details>
+        <button type="button" class="button button-secondary" data-helios-check-access><?php \esc_html_e('Check again', 'helios-images'); ?></button>
+        <?php
+    }
+
+    /**
+     * @param array<string, mixed> $capabilities
+     * @param array<string, mixed> $options
+     */
+    private function render_welcome(array $capabilities, array $options, bool $firstRun): void
+    {
+        if ('None' === $capabilities['engine']) {
+            echo '<p class="helios-queue__note">' . \esc_html__('This server has no image library. Ask your host to enable Imagick or GD, then come back.', 'helios-images') . '</p>';
+            return;
+        }
+        $missing = [];
+        foreach (['imagick' => 'Imagick', 'webp' => 'WebP', 'avif' => 'AVIF'] as $key => $label) {
+            if (empty($capabilities[$key])) {
+                $missing[] = $label;
+            }
+        }
+        // Only promise a revert when backups are really kept.
+        $notes = [empty($options['keep_original'])
+            ? __('Original files stay unchanged.', 'helios-images')
+            : __('Backups are kept for restoring originals.', 'helios-images')];
+        if ($firstRun && [] !== $missing) {
+            /* translators: %s: comma separated list of missing server features. */
+            $notes[] = sprintf(__('Helios works here. For the best results, ask your host to enable: %s.', 'helios-images'), \implode(', ', $missing));
+        }
+        echo '<p class="helios-queue__note">' . \esc_html(\implode(' ', $notes)) . '</p>';
+    }
+
+    private function render_attachment_panel(int $attachmentId): string
+    {
+        $report = $this->converter->get_attachment_report($attachmentId);
+        $problem = '' !== Converter::reason_label((string) \get_post_meta($attachmentId, Converter::ERROR_META_KEY, true));
+        $interrupted = $this->converter->restore_interrupted($attachmentId);
+        if ($interrupted) {
+            [$tone, $state] = ['warning', __('Restore interrupted', 'helios-images')];
+        } elseif ([] === $report) {
+            [$tone, $state] = $problem ? ['warning', __('Left unchanged', 'helios-images')] : ['idle', __('Not optimized yet', 'helios-images')];
+        } else {
+            [$tone, $state] = $problem ? ['warning', __('Partly optimized', 'helios-images')] : ['good', __('Optimized', 'helios-images')];
+        }
+
+        $actions = '';
+        $choice = '';
+        if (\current_user_can('manage_options')) { // The actions are refused for everyone else.
+            $first = [] === $report && ! $problem && ! $interrupted;
+            $replace = '<a class="button button-secondary" href="' . \esc_url(Replacement::url($attachmentId)) . '">' . \esc_html__('Replace image', 'helios-images') . '</a>';
+            $choice = $this->render_choice($attachmentId);
+            // Trying again cannot succeed while the owner has not chosen.
+            $actions = '' !== $choice ? '' : sprintf(
+                '<button type="button" class="button %1$s" data-helios-optimize-row data-attachment-id="%2$d">%3$s</button>',
+                $first ? 'button-primary' : 'button-secondary',
+                $attachmentId,
+                $first ? \esc_html__('Optimize image', 'helios-images') : ($problem ? \esc_html__('Try again', 'helios-images') : \esc_html__('Optimize again', 'helios-images'))
+            );
+            if (! $first && $this->converter->has_backup($attachmentId)) { // A restored image is already the original.
+                $actions .= sprintf(
+                    '<button type="button" class="button button-secondary" data-helios-restore-row data-attachment-id="%1$d">%2$s</button>',
+                    $attachmentId,
+                    \esc_html__('Revert to original', 'helios-images')
+                );
+            }
+            $sizes = Responsive_Cleanup::has_sizes($attachmentId)
+                ? '<a class="button button-secondary" href="' . \esc_url(Responsive_Cleanup::url($attachmentId)) . '">' . \esc_html__('Manage added image sizes', 'helios-images') . '</a>'
+                : '';
+            if (\class_exists(Library_Review::class)) {
+                $actions .= '<a class="button button-secondary" href="' . \esc_url(Library_Review::url(['library_view' => 'history', 'library_attachment' => $attachmentId]))
+                    . '">' . \esc_html__('View history', 'helios-images') . '</a>';
+            }
+            $actions = '<div class="helios-panel__actions">' . $actions . $replace . $sizes . '</div>';
+        }
+
+        return sprintf(
+            '<div class="helios-panel"><p class="helios-panel__state helios-panel__state--%1$s">%2$s</p>%6$s%3$s%4$s%7$s%5$s<p class="helios-panel__status" data-helios-panel-status role="status"></p></div>',
+            \esc_attr($tone),
+            \esc_html($state),
+            $this->converter->get_media_metric_markup($attachmentId, true, '' !== $choice),
+            $this->render_comparison($attachmentId),
+            $actions,
+            $choice, // A decision comes before the figures.
+            $this->render_image_quality($attachmentId)
+        );
+    }
+}

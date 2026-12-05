@@ -145,7 +145,7 @@ class Cli_Command
         $ids = \array_map('intval', $args);
         if (! empty($assoc['all'])) {
             \WP_CLI::confirm('Restore every optimized image to its original?', $assoc);
-            $ids = \array_filter($this->settings->find_attachment_ids(true), [$this->converter, 'has_backup']);
+            $ids = \array_filter($this->settings->find_attachment_ids(true, false), [$this->converter, 'has_backup']);
         }
         if ([] === $ids) {
             \WP_CLI::error('Nothing to restore. Give attachment IDs or --all.');

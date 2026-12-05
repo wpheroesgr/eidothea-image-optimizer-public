@@ -620,6 +620,13 @@
             const top = () => window.requestAnimationFrame(() => {
                 if (window.location.hash === "#helios-first-run") {
                     document.getElementById("helios-first-run")?.focus();
+                } else if (window.location.hash === "#helios-settings-profile") {
+                    const profile = document.getElementById("helios-settings-profile");
+                    if (profile) {
+                        profile.open = true;
+                        profile.focus({ preventScroll: true });
+                        profile.scrollIntoView({ block: "start" });
+                    }
                 } else {
                     window.scrollTo(0, 0);
                 }

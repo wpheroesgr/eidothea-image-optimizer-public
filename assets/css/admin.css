@@ -387,3 +387,11 @@ body.stoa-workspace .wrap.helios-admin .helios-toggle input:checked + span { box
     border-bottom: 1px solid #dcdcde;
     overflow-wrap: anywhere;
 }
+
+.helios-settings-profile { margin-bottom: 20px; scroll-margin-top: 56px; }
+.helios-settings-profile input[type="file"] { max-width: 100%; }
+.helios-settings-profile table { margin-bottom: 16px; }
+
+.helios-migration-action { display: inline-block; margin: 0 8px 8px 0; }
+.helios-migration-results > li { border-top: 1px solid var(--helios-line); padding: 10px 0; overflow-wrap: anywhere; }
+.helios-migration-results > li p { margin: 4px 0 0; }

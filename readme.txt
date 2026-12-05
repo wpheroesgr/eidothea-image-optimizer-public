@@ -4,7 +4,7 @@ Tags: image optimization, webp, avif, compress images, performance
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.12.0
+Stable tag: 1.13.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,19 +56,21 @@ No. Helios makes no requests to other servers. It only requests two small test f
 
 = Can I undo everything? =
 
-Yes, as long as Keep original backup is on and you have not deleted the backups. You can revert one image, several images, or all of them with WP-CLI.
+You can restore an optimized Media Library image while its verified backup is still available. Use the Media Library to restore selected images or WP-CLI to restore in bulk. For images outside the Media Library, open the approved folder in Helios and restore the selected files there.
 
 = How much disk space do backups use? =
 
-A backup is kept for every file Helios processes. The settings page shows the total. You can delete old backups there, but those images can then no longer be reverted.
+Media Library originals use disk space when Keep original backup is enabled. The Original backups screen shows their total. Approved local folders use private database backups before replacing any image. Deleting a backup removes the option to restore that original with Helios.
 
 = Can visitors open the original files? =
 
-Not on Apache and LiteSpeed, where Helios blocks them and checks that the block works. On nginx, add the rule shown on the settings page. Site Health warns you if originals are exposed.
+On Apache and LiteSpeed, Helios writes a rule and checks whether the site blocks access. On nginx, ask your host to install the rule shown in Helios. Check the result under Helios → Original backups. Site Health also reports whether access protection needs attention.
 
 = What happens when I remove the plugin? =
 
-Settings are removed. Your images, originals and copies stay on disk. WordPress goes back to serving the normal files.
+Restore any originals you want to use before removing Helios. For Media Library images, use the Restore action. For approved local folders, open the folder in Helios and restore the affected files, then confirm the result.
+
+Uninstall removes settings and scheduled work. Optimized files remain at their existing URLs. Media Library backups and WebP/AVIF copies stay on disk, along with the rule protecting the backups. Approved local folders keep their private database backups and recovery records so you can recover files after reinstalling Helios.
 
 = Why was an image left unchanged? =
 
@@ -78,11 +80,25 @@ The Media Library shows the reason for each image. The most common one is that t
 
 Picture tags need no special CDN support. With server rules, the CDN must respect the Vary: Accept header.
 
-= Does it need Imagick? =
+= What does my host need to enable? =
 
-No, GD also works. Imagick compresses PNG better and is required for wide-gamut photos.
+1. Enable GD or Imagick. WebP and AVIF require the corresponding encoder. Wide-gamut photos and animated GIF/WebP processing require Imagick with the appropriate format support.
+2. Provide a PHP CLI that matches the site's PHP version and has the image extensions enabled. Helios needs PHP process functions including `proc_open` and `proc_terminate`, plus the `timeout` utility or CLI `pcntl_alarm` and `pcntl_signal` to stop slow work safely.
+3. Open Helios → Server checks to see what the site detected and what to ask your host to enable.
+
+== Screenshots ==
+
+1. Overview of image optimization, download estimates, and library progress.
+2. One-image trial with the result, file sizes, and the next step for the library.
+3. Server checks with detected image formats, hosting requirements, and diagnostics.
 
 == Changelog ==
+
+= 1.13.0 =
+* Export a versioned settings profile and preview compression, formats and queue pacing on another site. Keep site-specific protections, delivery, exclusions and schedules. Flag unsupported encoders and apply settings without starting optimization (#88).
+* Check active ShortPixel, Imagify and Smush installations separately from old optimization records. Review bounded Media Library samples for matching records, backup candidates and unknown files (#90).
+* Explicitly exclude reviewed images from optimization or undo exclusions. The audit and exclusion workflow leave image files, third-party backups and queues untouched (#90).
+* Provide the new workflows in English and Greek.
 
 = 1.12.0 =
 * Try Helios on one selected image and review the result before starting the library rollout. Skip or resume the trial without resetting settings (#68).

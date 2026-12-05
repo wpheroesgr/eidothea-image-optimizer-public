@@ -43,7 +43,7 @@ class Dashboard
         $total = (int) $counts['total'];
         $source = (int) $counts['source_total'];
         $saved = (int) $counts['saved_total'];
-        $current = \max(0, $total - (int) $counts['pending']);
+        $current = \max(0, $total - (int) $counts['pending'] - (int) ($counts['migration_skipped'] ?? 0));
         $reduction = \max(0, \min(100, (float) $counts['average_saved_percent']));
         $percent = $total > 0 ? (int) \round($current / $total * 100) : 0;
         $url = \admin_url('admin.php?page=' . Settings::PAGE_SLUG);
@@ -78,6 +78,9 @@ class Dashboard
                 <dl class="helios-dashboard__counts">
                     <div><dt><?php \esc_html_e('Awaiting optimization', 'helios-images'); ?></dt><dd><?php echo \esc_html(\number_format_i18n(\max(0, (int) $counts['pending'] - (int) $counts['attention']))); ?></dd></div>
                     <div><dt><?php \esc_html_e('Need attention', 'helios-images'); ?></dt><dd><?php echo \esc_html(\number_format_i18n((int) $counts['attention'])); ?></dd></div>
+                    <?php if (!empty($counts['migration_skipped'])) : ?>
+                        <div><dt><?php \esc_html_e('Excluded from optimization', 'helios-images'); ?></dt><dd><?php echo \esc_html(\number_format_i18n((int) $counts['migration_skipped'])); ?></dd></div>
+                    <?php endif; ?>
                 </dl>
                 <?php if ((int) $counts['attention'] > 0) : ?>
                     <p class="helios-dashboard__attention"><?php \esc_html_e('Some images need attention. Open Helios to review them.', 'helios-images'); ?></p>

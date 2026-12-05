@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Helios Image Optimizer 1.12.0\n"
+"Project-Id-Version: Helios Image Optimizer 1.13.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/helios-images\n"
 "POT-Creation-Date: 2026-12-04T11:02:29+00:00\n"
 "PO-Revision-Date: 2026-12-04 00:40+0200\n"
@@ -4117,3 +4117,222 @@ msgstr "Επόμενα αρχεία"
 #: includes/class-external-admin.php:171
 msgid "First files"
 msgstr "Πρώτα αρχεία"
+
+#: includes/class-settings-profile.php:173
+msgid "Settings profile applied."
+msgstr "Το προφίλ ρυθμίσεων εφαρμόστηκε."
+
+#: includes/class-settings-profile.php:174
+msgid "Choose a valid Helios settings profile (JSON, up to 16 KB)."
+msgstr "Επιλέξτε έγκυρο προφίλ ρυθμίσεων Helios (JSON, έως 16 KB)."
+
+#: includes/class-settings-profile.php:175
+msgid "The preview expired or the settings changed. Preview the file again before applying it."
+msgstr "Η προεπισκόπηση έληξε ή οι ρυθμίσεις άλλαξαν. Δείτε ξανά την προεπισκόπηση πριν εφαρμόσετε το αρχείο."
+
+#: includes/class-settings-profile.php:176
+msgid "The profile could not be saved. Preview the file again and check the current settings."
+msgstr "Το προφίλ δεν αποθηκεύτηκε. Δείτε ξανά την προεπισκόπηση και ελέγξτε τις τρέχουσες ρυθμίσεις."
+
+#: includes/class-settings-profile.php:190
+msgid "Transfer settings between sites"
+msgstr "Μεταφορά ρυθμίσεων μεταξύ ιστοτόπων"
+
+#: includes/class-settings-profile.php:197
+msgid "Export saved compression, format and queue pacing settings. Each site keeps its own backup and delivery settings, exclusions and schedule."
+msgstr "Εξαγάγετε τις αποθηκευμένες ρυθμίσεις συμπίεσης, μορφών και ρυθμού επεξεργασίας. Κάθε ιστότοπος κρατά τις δικές του ρυθμίσεις για αντίγραφα, προβολή εικόνων, εξαιρέσεις και ωράριο."
+
+#: includes/class-settings-profile.php:201
+msgid "Download settings profile"
+msgstr "Λήψη προφίλ ρυθμίσεων"
+
+#: includes/class-settings-profile.php:206
+msgid "Choose a Helios profile (.json)"
+msgstr "Επιλέξτε προφίλ Helios (.json)"
+
+#: includes/class-settings-profile.php:208
+msgid "Preview settings changes"
+msgstr "Προεπισκόπηση αλλαγών"
+
+#: includes/class-settings-profile.php:228
+msgid "Review profile changes"
+msgstr "Ελέγξτε τις αλλαγές του προφίλ"
+
+#. translators: %s: image format such as AVIF.
+#: includes/class-settings-profile.php:233
+#, php-format
+msgid "%s was requested by the profile. This server cannot create it, so it will be off."
+msgstr "Το προφίλ ζητά τη μορφή %s. Ο διακομιστής δεν μπορεί να τη δημιουργήσει, οπότε θα παραμείνει απενεργοποιημένη."
+
+#: includes/class-settings-profile.php:238
+msgid "There are no settings changes to apply."
+msgstr "Δεν υπάρχουν αλλαγές ρυθμίσεων για εφαρμογή."
+
+#: includes/class-settings-profile.php:241
+msgid "Setting"
+msgstr "Ρύθμιση"
+
+#: includes/class-settings-profile.php:241
+msgid "Current"
+msgstr "Τρέχουσα τιμή"
+
+#: includes/class-settings-profile.php:241
+msgid "After import"
+msgstr "Μετά την εισαγωγή"
+
+#: includes/class-settings-profile.php:248
+msgid "Applying this profile saves the settings above. It does not start optimization."
+msgstr "Η εφαρμογή του προφίλ αποθηκεύει τις παραπάνω ρυθμίσεις. Η βελτιστοποίηση δεν ξεκινά αυτόματα."
+
+#: includes/class-settings-profile.php:255
+msgid "Apply profile settings"
+msgstr "Εφαρμογή ρυθμίσεων προφίλ"
+
+#: includes/class-settings-profile.php:257
+msgid "Cancel"
+msgstr "Ακύρωση"
+
+#: includes/class-settings-profile.php:268
+msgid "On"
+msgstr "Ενεργό"
+
+#: includes/class-settings-profile.php:268
+msgid "Off"
+msgstr "Ανενεργό"
+
+#: includes/class-dashboard.php:82
+#: includes/class-migration-admin.php:180
+msgid "Excluded from optimization"
+msgstr "Εξαιρούνται από τη βελτιστοποίηση"
+
+#: includes/class-migration-admin.php:117
+msgid "Sample checked."
+msgstr "Το δείγμα ελέγχθηκε."
+
+#: includes/class-migration-admin.php:118
+msgid "The reviewed images are now excluded from Helios optimization."
+msgstr "Οι εικόνες που ελέγξατε εξαιρέθηκαν από τη βελτιστοποίηση του Helios."
+
+#: includes/class-migration-admin.php:119
+msgid "The reviewed exclusions were removed. You can optimize these images later."
+msgstr "Οι εξαιρέσεις αφαιρέθηκαν. Μπορείτε να βελτιστοποιήσετε αυτές τις εικόνες αργότερα."
+
+#: includes/class-migration-admin.php:120
+msgid "The sample changed or expired. Refresh and review it again."
+msgstr "Το δείγμα άλλαξε ή έληξε. Ανανεώστε το και ελέγξτε το ξανά."
+
+#: includes/class-migration-admin.php:121
+msgid "Some changes could not be saved. Review the current status for each image."
+msgstr "Ορισμένες αλλαγές δεν αποθηκεύτηκαν. Ελέγξτε την κατάσταση κάθε εικόνας."
+
+#: includes/class-migration-admin.php:125
+msgid "Check images before switching optimizers"
+msgstr "Έλεγχος εικόνων πριν αλλάξετε πρόσθετο βελτιστοποίησης"
+
+#: includes/class-migration-admin.php:129
+msgid "1. Check other optimizers"
+msgstr "1. Ελέγξτε τα άλλα πρόσθετα"
+
+#: includes/class-migration-admin.php:132
+msgid "Active on this site"
+msgstr "Ενεργό σε αυτόν τον ιστότοπο"
+
+#: includes/class-migration-admin.php:132
+msgid "Inactive or absent"
+msgstr "Ανενεργό ή μη εγκατεστημένο"
+
+#: includes/class-migration-admin.php:135
+msgid "Before bulk optimization, use a single optimizer for the same images. Ask the previous optimizer to restore any originals you want to process again."
+msgstr "Πριν από τη μαζική βελτιστοποίηση, χρησιμοποιήστε ένα μόνο πρόσθετο για τις ίδιες εικόνες. Επαναφέρετε από το προηγούμενο πρόσθετο τα πρωτότυπα που θέλετε να επεξεργαστείτε ξανά."
+
+#: includes/class-migration-admin.php:137
+msgid "Where to restore originals"
+msgstr "Πού θα επαναφέρετε τα πρωτότυπα"
+
+#: includes/class-migration-admin.php:139
+msgid "ShortPixel: use Restore backup in the Media Library, or Bulk Restore in its Tools."
+msgstr "ShortPixel: επιλέξτε Restore backup στη Βιβλιοθήκη πολυμέσων ή Bulk Restore στα εργαλεία του πρόσθετου."
+
+#: includes/class-migration-admin.php:140
+msgid "Imagify: use Restore Original in the Media Library."
+msgstr "Imagify: επιλέξτε Restore Original στη Βιβλιοθήκη πολυμέσων."
+
+#: includes/class-migration-admin.php:141
+msgid "Smush: use Restore in the Media Library when an original backup is available."
+msgstr "Smush: επιλέξτε Restore στη Βιβλιοθήκη πολυμέσων, εφόσον υπάρχει αντίγραφο του πρωτοτύπου."
+
+#: includes/class-migration-admin.php:146
+msgid "2. Review a sample"
+msgstr "2. Ελέγξτε ένα δείγμα"
+
+#: includes/class-migration-admin.php:147
+msgid "Check up to 24 images at a time. This reads existing records and files without starting optimization."
+msgstr "Ελέγξτε έως 24 εικόνες κάθε φορά. Ο έλεγχος διαβάζει τις υπάρχουσες εγγραφές και τα αρχεία χωρίς να ξεκινήσει βελτιστοποίηση."
+
+#: includes/class-migration-admin.php:148
+msgid "Check newest images"
+msgstr "Έλεγχος νεότερων εικόνων"
+
+#: includes/class-migration-admin.php:150
+msgid "Refresh this sample"
+msgstr "Ανανέωση δείγματος"
+
+#: includes/class-migration-admin.php:151
+msgid "Check older images"
+msgstr "Έλεγχος παλαιότερων εικόνων"
+
+#: includes/class-migration-admin.php:163
+msgid "No images in this sample."
+msgstr "Δεν υπάρχουν εικόνες σε αυτό το δείγμα."
+
+#: includes/class-migration-admin.php:167
+msgid "Optimization record and matching backup candidate"
+msgstr "Καταγραφή βελτιστοποίησης και πιθανό αντίγραφο που ταιριάζει"
+
+#: includes/class-migration-admin.php:168
+msgid "Optimization record matches the current file size. Backup unverified."
+msgstr "Το μέγεθος του τρέχοντος αρχείου ταιριάζει στην καταγραφή βελτιστοποίησης. Το αντίγραφο δεν επαληθεύτηκε."
+
+#: includes/class-migration-admin.php:169
+msgid "Old or incomplete record. Current file unverified."
+msgstr "Παλιό ή ελλιπές στοιχείο. Το τρέχον αρχείο δεν επαληθεύτηκε."
+
+#: includes/class-migration-admin.php:174
+msgid "Partial library scan. Only the images below are in this review."
+msgstr "Μερικός έλεγχος βιβλιοθήκης. Αυτός ο έλεγχος καλύπτει μόνο τις παρακάτω εικόνες."
+
+#: includes/class-migration-admin.php:175
+msgid "Unknown means there is not enough evidence to tell if the image is original. A backup candidate still needs review in the previous optimizer."
+msgstr "Η άγνωστη κατάσταση σημαίνει ότι τα στοιχεία δεν αρκούν για να ξέρουμε αν η εικόνα είναι πρωτότυπη. Ελέγξτε κάθε πιθανό αντίγραφο μέσα από το προηγούμενο πρόσθετο."
+
+#: includes/class-migration-admin.php:181
+msgid "Included in the exclusion plan"
+msgstr "Προς εξαίρεση"
+
+#: includes/class-migration-admin.php:183
+msgid "Previous optimization unknown."
+msgstr "Άγνωστη προηγούμενη βελτιστοποίηση."
+
+#: includes/class-migration-admin.php:192
+msgid "3. Choose what Helios should skip"
+msgstr "3. Επιλέξτε τι θα εξαιρέσει το Helios"
+
+#: includes/class-migration-admin.php:193
+msgid "Only the images marked in this sample will be excluded. To undo, find the images in a sample and remove those exclusions."
+msgstr "Θα εξαιρεθούν μόνο οι επισημασμένες εικόνες αυτού του δείγματος. Για αναίρεση, βρείτε τις εικόνες σε ένα δείγμα και αφαιρέστε τις εξαιρέσεις."
+
+#. translators: %s: number of images in the exclusion plan.
+#: includes/class-migration-admin.php:196
+#, php-format
+msgid "Exclude %s image in this sample"
+msgid_plural "Exclude %s images in this sample"
+msgstr[0] "Εξαίρεση %s εικόνας από το δείγμα"
+msgstr[1] "Εξαίρεση %s εικόνων από το δείγμα"
+
+#: includes/class-migration-admin.php:199
+msgid "Remove exclusions in this sample"
+msgstr "Αφαίρεση εξαιρέσεων του δείγματος"
+
+#: includes/class-settings.php:565
+msgid "Switching from another image optimizer?"
+msgstr "Αλλάζετε πρόσθετο βελτιστοποίησης εικόνων;"

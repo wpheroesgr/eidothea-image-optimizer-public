@@ -9,6 +9,7 @@ class Settings
 {
     public const OPTION_NAME = 'helios_images_settings';
     public const QUALITY_META = '_helios_quality_override';
+    public const MIGRATION_SKIP_META = '_helios_migration_skip';
     public const PAGE_SLUG   = 'helios-images';
     public const BULK_HOOK = 'helios_images_bulk_tick';
     private const BULK_STATE_OPTION = 'helios_images_bulk_state';
@@ -27,6 +28,7 @@ class Settings
     private const ATTENTION_LIMIT   = 12;
 
     private Converter $converter;
+    private ?array $portable_profile = null;
 
     public function __construct(Converter $converter)
     {
@@ -339,8 +341,14 @@ class Settings
      * @param mixed $input
      * @return array<string, mixed>
      */
-    public function sanitize_options($input): array
+    public function sanitize_options($input, bool $show_warnings = true): array
     {
+        if (null !== $this->portable_profile) {
+            // The profile was validated and sanitized before confirmation. Keep
+            // settings outside its scope exactly as saved on this site.
+            $saved = \get_option(self::OPTION_NAME, []);
+            return \array_replace(\is_array($saved) ? $saved : [], $this->portable_profile);
+        }
         $input = \is_array($input) ? $input : [];
         $capabilities = Converter::get_capabilities();
         // Preserve settings owned by newer compatible builds; only accept the
@@ -364,13 +372,15 @@ class Settings
         }
         if ($clean['max_dimension'] > 0 && $clean['max_dimension'] < self::MIN_DIMENSION) {
             $clean['max_dimension'] = self::MIN_DIMENSION;
-            \add_settings_error(
-                self::OPTION_NAME,
-                'helios-max-dimension',
-                /* translators: %d: smallest allowed size in pixels. */
-                sprintf(__('Large uploads cannot be resized below %d pixels. Helios used that value.', 'helios-images'), self::MIN_DIMENSION),
-                'warning'
-            );
+            if ($show_warnings) {
+                \add_settings_error(
+                    self::OPTION_NAME,
+                    'helios-max-dimension',
+                    /* translators: %d: smallest allowed size in pixels. */
+                    sprintf(__('Large uploads cannot be resized below %d pixels. Helios used that value.', 'helios-images'), self::MIN_DIMENSION),
+                    'warning'
+                );
+            }
         }
         foreach (['preset' => ['lossless', 'balanced', 'maximum', 'custom'], 'delivery_mode' => ['picture', 'rewrite', 'none'], 'upload_mode' => ['background', 'immediate', 'manual']] as $key => $allowed) {
             if (isset($input[$key]) && \in_array($input[$key], $allowed, true)) {
@@ -403,29 +413,52 @@ class Settings
         }
         if ($clean['enable_avif'] && empty($capabilities['avif'])) {
             $clean['enable_avif'] = 0;
-            \add_settings_error(
-                self::OPTION_NAME,
-                'helios-avif-support',
-                __('AVIF is not available on this server. Helios kept AVIF disabled.', 'helios-images'),
-                'warning'
-            );
+            if ($show_warnings) {
+                \add_settings_error(
+                    self::OPTION_NAME,
+                    'helios-avif-support',
+                    __('AVIF is not available on this server. Helios kept AVIF disabled.', 'helios-images'),
+                    'warning'
+                );
+            }
         }
 
         if ($clean['enable_webp'] && empty($capabilities['webp'])) {
             $clean['enable_webp'] = 0;
-            \add_settings_error(
-                self::OPTION_NAME,
-                'helios-webp-support',
-                __('WebP is not available on this server. Helios kept WebP disabled.', 'helios-images'),
-                'warning'
-            );
+            if ($show_warnings) {
+                \add_settings_error(
+                    self::OPTION_NAME,
+                    'helios-webp-support',
+                    __('WebP is not available on this server. Helios kept WebP disabled.', 'helios-images'),
+                    'warning'
+                );
+            }
         }
 
         return $clean;
     }
 
+    public function preview_portable_profile(array $profile): array
+    {
+        return \array_intersect_key($this->sanitize_options($profile + self::get_options(), false), $profile);
+    }
+
+    public function save_portable_profile(array $settings): bool
+    {
+        $this->portable_profile = $settings;
+        try {
+            return \update_option(self::OPTION_NAME, \array_replace(self::get_options(), $settings));
+        } finally {
+            $this->portable_profile = null;
+        }
+    }
+
     public function render_page(): void
     {
+        if (Migration_Admin::selected()) {
+            Migration_Admin::render();
+            return;
+        }
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only tab selector; the controller separately authorizes and nonces writes.
         if (isset($_GET['external_folders']) && \class_exists(External_Admin::class)) {
             External_Admin::render();
@@ -529,6 +562,7 @@ class Settings
                         <a class="button button-secondary button-hero" href="<?php echo \esc_url(\admin_url('media-new.php')); ?>" data-helios-upload <?php echo 0 === (int) $counts['total'] ? '' : 'hidden'; ?>><?php \esc_html_e('Upload images', 'helios-images'); ?></a>
                     </div>
                     <?php $this->render_welcome($capabilities, $options, 0 === (int) $counts['optimized']); ?>
+                    <p><a href="<?php echo \esc_url(Migration_Admin::url()); ?>"><?php \esc_html_e('Switching from another image optimizer?', 'helios-images'); ?></a></p>
                 </div>
 
                 <dl class="helios-stats">
@@ -568,6 +602,7 @@ class Settings
         $excluded = \count((array) $options['excluded_sizes']) + \count((array) $options['excluded_paths']);
         ?>
         <section id="helios-settings" tabindex="-1" class="helios-view" aria-label="<?php \esc_attr_e('Settings', 'helios-images'); ?>">
+            <?php Settings_Profile::render($this); ?>
             <form method="post" action="<?php echo \esc_url(\admin_url('options.php')); ?>" class="helios-settings" data-helios-settings-form>
                 <?php \settings_fields('helios_images'); ?>
                 <div class="helios-settings__main">
@@ -1523,16 +1558,19 @@ class Settings
         $harmless = \implode(', ', \array_fill(0, \count(self::harmless_reasons()), '%s'));
         // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL, WordPress.DB.PreparedSQLPlaceholders -- Fixed fragments with placeholders; live aggregate totals.
         $row = $wpdb->get_row($wpdb->prepare(
-            "SELECT COUNT(DISTINCT p.ID) AS total, COUNT(DISTINCT o.post_id) AS optimized, COUNT(DISTINCT c.post_id) AS current_count,
-                COUNT(DISTINCT CASE WHEN c.post_id IS NULL AND e.post_id IS NULL THEN o.post_id END) AS outdated,
-                COUNT(DISTINCT CASE WHEN c.post_id IS NULL THEN e.post_id END) AS attention
+            "SELECT COUNT(DISTINCT p.ID) AS total, COUNT(DISTINCT o.post_id) AS optimized,
+                COUNT(DISTINCT CASE WHEN s.post_id IS NULL THEN c.post_id END) AS current_count,
+                COUNT(DISTINCT s.post_id) AS migration_skipped,
+                COUNT(DISTINCT CASE WHEN s.post_id IS NULL AND c.post_id IS NULL AND e.post_id IS NULL THEN o.post_id END) AS outdated,
+                COUNT(DISTINCT CASE WHEN s.post_id IS NULL AND c.post_id IS NULL THEN e.post_id END) AS attention
             FROM {$wpdb->posts} p
             LEFT JOIN {$wpdb->postmeta} o ON o.post_id = p.ID AND o.meta_key = %s
             LEFT JOIN {$wpdb->postmeta} q ON q.post_id = p.ID AND q.meta_key = %s
             LEFT JOIN {$wpdb->postmeta} c ON c.post_id = p.ID AND c.meta_key = %s AND c.meta_value = (CASE WHEN q.post_id IS NULL THEN %s ELSE %s END)
             LEFT JOIN {$wpdb->postmeta} e ON e.post_id = p.ID AND e.meta_key = %s AND e.meta_value NOT IN ({$harmless})
+            LEFT JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = %s AND s.meta_value = '1'
             WHERE p.post_type = 'attachment' AND p.post_status = 'inherit' AND p.post_mime_type IN (%s, %s, %s, %s)",
-            \array_merge([Converter::OPTIMIZED_AT_META_KEY, self::QUALITY_META, Converter::PROFILE_META_KEY, self::signature(), self::override_marker(), Converter::ERROR_META_KEY], self::harmless_reasons(), Converter::MIME_TYPES)
+            \array_merge([Converter::OPTIMIZED_AT_META_KEY, self::QUALITY_META, Converter::PROFILE_META_KEY, self::signature(), self::override_marker(), Converter::ERROR_META_KEY], self::harmless_reasons(), [self::MIGRATION_SKIP_META], Converter::MIME_TYPES)
         ), ARRAY_A);
         $sums = $wpdb->get_row($wpdb->prepare(
             "SELECT SUM(CASE WHEN meta_key = %s THEN meta_value + 0 ELSE 0 END) AS saved, SUM(CASE WHEN meta_key = %s THEN meta_value + 0 ELSE 0 END) AS source, SUM(CASE WHEN meta_key = %s THEN meta_value + 0 ELSE 0 END) AS backups FROM {$wpdb->postmeta} WHERE meta_key IN (%s, %s, %s)",
@@ -1550,7 +1588,8 @@ class Settings
         return [
             'total'                 => (int) ($row['total'] ?? 0),
             'optimized'             => (int) ($row['optimized'] ?? 0),
-            'pending'               => \max(0, (int) ($row['total'] ?? 0) - (int) ($row['current_count'] ?? 0)),
+            'migration_skipped'     => (int) ($row['migration_skipped'] ?? 0),
+            'pending'               => \max(0, (int) ($row['total'] ?? 0) - (int) ($row['current_count'] ?? 0) - (int) ($row['migration_skipped'] ?? 0)),
             'attention'             => (int) ($row['attention'] ?? 0),
             'outdated'              => (int) ($row['outdated'] ?? 0),
             'source_total'          => $source,
@@ -1586,8 +1625,9 @@ class Settings
             INNER JOIN {$wpdb->postmeta} e ON e.post_id = p.ID AND e.meta_key = %s AND e.meta_value NOT IN ({$harmless})
             LEFT JOIN {$wpdb->postmeta} q ON q.post_id = p.ID AND q.meta_key = %s
             LEFT JOIN {$wpdb->postmeta} c ON c.post_id = p.ID AND c.meta_key = %s AND c.meta_value = (CASE WHEN q.post_id IS NULL THEN %s ELSE %s END)
-            WHERE p.post_type = 'attachment' AND p.post_status = 'inherit' AND p.post_mime_type IN (%s, %s, %s, %s) AND c.post_id IS NULL ORDER BY p.ID DESC LIMIT %d",
-            \array_merge([Converter::ERROR_META_KEY], self::harmless_reasons(), [self::QUALITY_META, Converter::PROFILE_META_KEY, self::signature(), self::override_marker()], Converter::MIME_TYPES, [self::ATTENTION_LIMIT])
+            LEFT JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = %s AND s.meta_value = '1'
+            WHERE p.post_type = 'attachment' AND p.post_status = 'inherit' AND p.post_mime_type IN (%s, %s, %s, %s) AND c.post_id IS NULL AND s.post_id IS NULL ORDER BY p.ID DESC LIMIT %d",
+            \array_merge([Converter::ERROR_META_KEY], self::harmless_reasons(), [self::QUALITY_META, Converter::PROFILE_META_KEY, self::signature(), self::override_marker(), self::MIGRATION_SKIP_META], Converter::MIME_TYPES, [self::ATTENTION_LIMIT])
         ), ARRAY_A);
         // phpcs:enable
         // One explanation per cause: six images with one problem are one problem.
@@ -1634,7 +1674,7 @@ class Settings
      *
      * @return array<int, int>
      */
-    public function find_attachment_ids(bool $all): array
+    public function find_attachment_ids(bool $all, bool $respect_migration_skip = true): array
     {
         global $wpdb;
 
@@ -1643,8 +1683,10 @@ class Settings
             "SELECT DISTINCT p.ID FROM {$wpdb->posts} p
             LEFT JOIN {$wpdb->postmeta} q ON q.post_id = p.ID AND q.meta_key = %s
             LEFT JOIN {$wpdb->postmeta} c ON c.post_id = p.ID AND c.meta_key = %s AND c.meta_value = (CASE WHEN q.post_id IS NULL THEN %s ELSE %s END)
-            WHERE p.post_type = 'attachment' AND p.post_status = 'inherit' AND p.post_mime_type IN (%s, %s, %s, %s) AND (c.post_id IS NULL OR 1 = %d) ORDER BY p.ID DESC",
-            \array_merge([self::QUALITY_META, Converter::PROFILE_META_KEY, self::signature(), self::override_marker()], Converter::MIME_TYPES, [$all ? 1 : 0])
+            LEFT JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = %s AND s.meta_value = '1'
+            WHERE p.post_type = 'attachment' AND p.post_status = 'inherit' AND p.post_mime_type IN (%s, %s, %s, %s)
+              AND (c.post_id IS NULL OR 1 = %d) AND (s.post_id IS NULL OR 0 = %d) ORDER BY p.ID DESC",
+            \array_merge([self::QUALITY_META, Converter::PROFILE_META_KEY, self::signature(), self::override_marker(), self::MIGRATION_SKIP_META], Converter::MIME_TYPES, [$all ? 1 : 0, $respect_migration_skip ? 1 : 0])
         ));
         // phpcs:enable
 
@@ -1800,7 +1842,7 @@ class Settings
         if (0 === (int) $counts['total']) {
             return __('Add your first image', 'helios-images');
         }
-        if (0 === $pending) {
+        if (0 === $pending && empty($counts['migration_skipped'])) {
             return __('Every image is up to date', 'helios-images');
         }
         $remaining = $this->get_remaining($counts);
@@ -1828,7 +1870,7 @@ class Settings
         $total = (int) $counts['total'];
 
         // Never round up to a false 100%.
-        return $total > 0 ? (int) \floor(($total - (int) $counts['pending']) / $total * 100) : 0;
+        return $total > 0 ? (int) \floor(($total - (int) $counts['pending'] - (int) ($counts['migration_skipped'] ?? 0)) / $total * 100) : 0;
     }
 
     /**

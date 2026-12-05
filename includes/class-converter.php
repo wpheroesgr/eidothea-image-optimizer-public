@@ -144,7 +144,8 @@ class Converter
      */
     public function handle_attachment_metadata($metadata, int $attachmentId)
     {
-        if (! \is_array($metadata) || isset(self::$restoringAttachments[$attachmentId]) || ! $this->is_supported_mime((string) \get_post_mime_type($attachmentId))) {
+        if (! \is_array($metadata) || isset(self::$restoringAttachments[$attachmentId]) || ! $this->is_supported_mime((string) \get_post_mime_type($attachmentId))
+            || (\class_exists(Migration_Audit::class) && Migration_Audit::skipped($attachmentId))) {
             return $metadata;
         }
         $this->discard_stale_variants($attachmentId, $metadata);
@@ -302,6 +303,11 @@ class Converter
         if (! $attachmentId || ! $this->can_process($attachmentId)) {
             $this->reason = 'denied';
             return false;
+        }
+        if (\class_exists(Migration_Audit::class) && Migration_Audit::skipped($attachmentId)) {
+            $this->reason = 'excluded';
+            $this->outcome = 'skipped';
+            return true;
         }
         if (! $this->is_supported_mime($mime) || ! $this->is_processable_file($file)) {
             $this->reason = 'missing';

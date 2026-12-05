@@ -20,6 +20,7 @@ function helios_images_uninstall_site(): void
     delete_option('helios_images_library_scan');
     delete_option('helios_images_library_schema');
     delete_post_meta_by_key('_helios_library_delivery_sample');
+    delete_post_meta_by_key('_helios_migration_skip');
     wp_unschedule_hook('helios_images_trim_history');
     wp_unschedule_hook('helios_images_bulk_tick');
     wp_unschedule_hook('helios_images_process_upload');

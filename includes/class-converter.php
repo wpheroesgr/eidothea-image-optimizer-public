@@ -22,6 +22,7 @@ class Converter
     public const BUDGET_META_KEY       = '_helios_work_budget';
     public const ATTEMPTS_META_KEY     = '_helios_attempts';
     public const UPLOAD_HOOK           = 'helios_images_process_upload';
+    private const CAPABILITIES_OPTION  = 'helios_images_capabilities';
     public const MIME_TYPES            = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
     /** Reasons that mean "deliberately left alone", as opposed to a failure worth retrying. */
@@ -67,7 +68,7 @@ class Converter
         }
 
         $imagickReady = false;
-        $version = 'server-probe-v2|' . PHP_VERSION . '|' . PHP_SAPI . '|' . \md5((string) \ini_get('disable_functions')) . '|' . (string) \phpversion('imagick') . '|';
+        $version = self::capability_runtime();
         if (\class_exists('\Imagick')) {
             try {
                 new \Imagick();
@@ -82,11 +83,11 @@ class Converter
             $version .= '|' . \md5((string) \json_encode(\gd_info()));
         }
         // Listed formats are not proof: encode once per library version and remember the answer.
-        $cached = \function_exists('get_option') ? \get_option('helios_images_capabilities', []) : [];
+        $cached = \function_exists('get_option') ? \get_option(self::CAPABILITIES_OPTION, []) : [];
         if ($refresh || ! \is_array($cached) || ($cached['version'] ?? '') !== $version || (int) ($cached['checked_at'] ?? 0) < \time() - 21600) {
             $cached = ['version' => $version, 'checked_at' => \time(), 'webp' => Encoder::can_encode('webp'), 'avif' => Encoder::can_encode('avif'), 'imagick_webp' => $imagickReady && Encoder::can_encode('webp', true), 'imagick_avif' => $imagickReady && Encoder::can_encode('avif', true)];
             if (\function_exists('update_option')) {
-                \update_option('helios_images_capabilities', $cached, true);
+                \update_option(self::CAPABILITIES_OPTION, $cached, true);
             }
         }
 
@@ -101,6 +102,27 @@ class Converter
         ];
 
         return self::$capabilities;
+    }
+
+    private static function capability_runtime(): string
+    {
+        return 'server-probe-v2|' . PHP_VERSION . '|' . PHP_SAPI . '|' . \md5((string) \ini_get('disable_functions')) . '|' . (string) \phpversion('imagick') . '|';
+    }
+
+    /** Last recorded encoding check, without loading or running an encoder. */
+    public static function recorded_capabilities(): array
+    {
+        $cached = \get_option(self::CAPABILITIES_OPTION, []);
+        $time = \is_array($cached) ? (int) ($cached['checked_at'] ?? 0) : 0;
+        $snapshot = ['status'=>'no_data', 'checked_at'=>null, 'webp'=>null, 'avif'=>null, 'imagick_webp'=>null, 'imagick_avif'=>null];
+        if ($time < 1 || $time > \time() || !\is_string($cached['version'] ?? null)) return $snapshot;
+        $snapshot['checked_at'] = $time;
+        $snapshot['status'] = 0 !== \strpos($cached['version'], self::capability_runtime()) ? 'different_runtime' :
+            ($time < \time() - 21600 ? 'stale' : 'recorded');
+        foreach (['webp', 'avif', 'imagick_webp', 'imagick_avif'] as $format) {
+            $snapshot[$format] = \is_bool($cached[$format] ?? null) ? $cached[$format] : null;
+        }
+        return $snapshot;
     }
 
     /** Run trusted background or CLI work that has no logged-in user. */

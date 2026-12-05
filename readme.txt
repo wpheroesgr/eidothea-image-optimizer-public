@@ -4,7 +4,7 @@ Tags: image optimization, webp, avif, compress images, performance
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.15.0
+Stable tag: 1.16.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,7 +92,21 @@ Picture tags need no special CDN support. With server rules, the CDN must respec
 2. One-image trial with the result, file sizes, and the next step for the library.
 3. Server checks with detected image formats, hosting requirements, and diagnostics.
 
+= Which diagnostics can WordPress tools read? =
+
+On WordPress 6.9 or later, administrators can discover the read-only abilities
+helios/queue-status, helios/image-format-support and helios/delivery-sample-status
+through the WordPress Abilities API. Use WordPress REST authentication and the
+manage_options capability for the selected site. The abilities read existing
+records. They do not start an optimization, run a delivery check or change settings.
+The existing Helios REST API and WP-CLI commands still work on WordPress 6.8.
+
 == Changelog ==
+
+= 1.16.0 =
+* Expose saved queue status, recorded WebP and AVIF support and the latest delivery sample summary to authorized administrators on WordPress 6.9 or newer (#93).
+* Return explicit missing or stale evidence without running encoders or probes, scheduling work, or returning paths, credentials or raw reports (#93).
+* Provide English and Greek ability labels. The existing Helios REST and WP-CLI interfaces remain available on WordPress 6.8.
 
 = 1.15.0 =
 * Save one dated delivery baseline for up to three published pages, including the WooCommerce shop and product pages. Recheck the same pages at fixed mobile and desktop viewport sizes (#92).

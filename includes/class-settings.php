@@ -1715,11 +1715,7 @@ class Settings
      */
     private function get_bulk_state(): array
     {
-        $state = \get_option(self::BULK_STATE_OPTION, []);
-
-        if (! \is_array($state)) {
-            $state = [];
-        }
+        $state = self::stored_bulk_state();
 
         if (!empty($state['errors_total']) && \function_exists('get_post_meta')) {
             $ids = (array) ($state['error_ids'] ?? []);
@@ -1769,6 +1765,13 @@ class Settings
     private function set_bulk_state(array $state): void
     {
         \update_option(self::BULK_STATE_OPTION, $state, false);
+    }
+
+    /** Read the last saved queue state without reconciling errors or updating it. */
+    public static function stored_bulk_state(): array
+    {
+        $state = \get_option(self::BULK_STATE_OPTION, []);
+        return \is_array($state) ? $state : [];
     }
 
     /**

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Helios Image Optimizer 1.15.0\n"
+"Project-Id-Version: Helios Image Optimizer 1.16.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/helios-images\n"
 "POT-Creation-Date: 2026-12-04T11:02:29+00:00\n"
 "PO-Revision-Date: 2026-12-04 00:40+0200\n"
@@ -4679,3 +4679,43 @@ msgstr "Δεν υπάρχουν στοιχεία ανώνυμου ελέγχου
 #: includes/class-delivery-baseline.php:218
 msgid "Response differs from disk. It may be cached or served in another format."
 msgstr "Η απόκριση διαφέρει από το αρχείο στον διακομιστή. Ίσως προέρχεται από cache ή χρησιμοποιεί άλλη μορφή."
+
+#: includes/class-abilities.php:26
+msgid "Helios diagnostics"
+msgstr "Διαγνωστικά Helios"
+
+#: includes/class-abilities.php:27
+msgid "Read saved image optimization and delivery diagnostics for this site."
+msgstr "Διαβάστε τα αποθηκευμένα διαγνωστικά βελτιστοποίησης και παράδοσης εικόνων για αυτόν τον ιστότοπο."
+
+#: includes/class-abilities.php:40
+msgid "Unix timestamp in seconds, when available."
+msgstr "Χρονική σήμανση Unix σε δευτερόλεπτα, εφόσον υπάρχει."
+
+#: includes/class-abilities.php:41
+msgid "Result of the recorded encoder check. Null means no evidence was recorded."
+msgstr "Αποτέλεσμα του καταγεγραμμένου ελέγχου κωδικοποίησης. Η τιμή null δηλώνει ότι δεν υπάρχει καταγραφή."
+
+#: includes/class-abilities.php:43
+msgid "Helios queue status"
+msgstr "Κατάσταση ουράς Helios"
+
+#: includes/class-abilities.php:44
+msgid "Read the last saved optimization queue status and counts."
+msgstr "Διαβάστε την τελευταία αποθηκευμένη κατάσταση και τους μετρητές της ουράς βελτιστοποίησης."
+
+#: includes/class-abilities.php:49
+msgid "Helios image format support"
+msgstr "Υποστήριξη μορφών εικόνας Helios"
+
+#: includes/class-abilities.php:50
+msgid "Read the last recorded results for WebP and AVIF encoders, with their freshness and runtime status."
+msgstr "Διαβάστε τα τελευταία αποτελέσματα για τους κωδικοποιητές WebP και AVIF, πόσο πρόσφατα είναι και αν αφορούν το τρέχον περιβάλλον PHP."
+
+#: includes/class-abilities.php:56
+msgid "Helios delivery sample status"
+msgstr "Κατάσταση δείγματος παράδοσης Helios"
+
+#: includes/class-abilities.php:57
+msgid "Read the latest recorded homepage check or your own selected-page audit. Returns only a status summary."
+msgstr "Δείτε μόνο τη σύνοψη του πιο πρόσφατου ελέγχου της αρχικής ή του δικού σας ελέγχου επιλεγμένων σελίδων."

@@ -10,6 +10,91 @@ final class Library_References
     private const LIMIT = 150;
     private const TEXT_LIMIT = 16384;
 
+    /**
+     * Target the selected image, including WordPress product associations and
+     * declared full-size links. Unknown builder usage is a reason to hold.
+     */
+    public static function resize_usage(int $id, string $relative): array
+    {
+        global $wpdb;
+        $parent = (int) \wp_get_post_parent_id($id);
+        $types = ['product', 'product_variation'];
+        if (\in_array(\get_post_type($parent), $types, true)) {
+            return ['risk' => 'commerce', 'pages' => []];
+        }
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Look for positive evidence by attachment ID and cap matched content rows, before any file is staged.
+        $product = $wpdb->get_var($wpdb->prepare(
+            "SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id=p.ID
+             WHERE p.post_type IN ('product','product_variation') AND p.post_status NOT IN ('trash','auto-draft')
+               AND ((m.meta_key='_thumbnail_id' AND m.meta_value=%s)
+                 OR (m.meta_key='_product_image_gallery' AND FIND_IN_SET(%s, REPLACE(m.meta_value,' ',''))>0)) LIMIT 1",
+            (string) $id, (string) $id
+        ));
+        if ($wpdb->last_error || $product) {
+            return ['risk' => $product ? 'commerce' : 'usage', 'pages' => []];
+        }
+        $shared = $wpdb->get_var($wpdb->prepare(
+            "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key='_wp_attached_file' AND meta_value=%s AND post_id<>%d LIMIT 1",
+            $relative, $id
+        ));
+        if ($wpdb->last_error || $shared) {
+            return ['risk' => 'usage', 'pages' => []];
+        }
+        $name = '%' . $wpdb->esc_like(\wp_basename($relative)) . '%';
+        $encoded = '%' . $wpdb->esc_like(\rawurlencode(\wp_basename($relative))) . '%';
+        $image_id = '%' . $wpdb->esc_like('wp-image-' . $id) . '%';
+        $compact_id = '%' . $wpdb->esc_like('"id":' . $id) . '%';
+        $spaced_id = '%' . $wpdb->esc_like('"id": ' . $id) . '%';
+        $builder = $wpdb->get_var($wpdb->prepare(
+            "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key='_elementor_data'
+             AND (meta_value LIKE %s OR meta_value LIKE %s OR meta_value LIKE %s OR meta_value LIKE %s) LIMIT 1",
+            $name, $encoded, $compact_id, $spaced_id
+        ));
+        if ($wpdb->last_error || $builder) {
+            return ['risk' => 'usage', 'pages' => []];
+        }
+        $rows = (array) $wpdb->get_results($wpdb->prepare(
+            "SELECT ID,post_type,LEFT(post_content,%d) AS content,LEFT(post_excerpt,2048) AS excerpt,
+                    CHAR_LENGTH(post_content)>%d OR CHAR_LENGTH(post_excerpt)>2048 AS truncated
+             FROM {$wpdb->posts} WHERE post_type NOT IN ('revision','attachment','nav_menu_item')
+               AND post_status IN ('publish','private','draft','future','pending')
+               AND (post_content LIKE %s OR post_content LIKE %s OR post_content LIKE %s OR post_content LIKE %s OR post_content LIKE %s
+                    OR post_excerpt LIKE %s OR post_excerpt LIKE %s) ORDER BY ID DESC LIMIT 25",
+            self::TEXT_LIMIT,self::TEXT_LIMIT,$name,$encoded,$image_id,$compact_id,$spaced_id,$name,$encoded
+        ), ARRAY_A);
+        // phpcs:enable
+        if ($wpdb->last_error || \count($rows) >= 25) {
+            return ['risk' => 'usage', 'pages' => []];
+        }
+        $pages = [];
+        foreach ($rows as $row) {
+            $content = $row['content'] . "\n" . $row['excerpt'];
+            if ($row['truncated']) {
+                return ['risk' => 'usage', 'pages' => []];
+            }
+            if (!self::content_matches($content,$id,[$relative])) {
+                continue;
+            }
+            if (\in_array($row['post_type'],$types,true) || \preg_match('/lightbox|fancybox|photoswipe|zoom|wp:gallery|\[gallery\b/i',$content)
+                || (false !== \strpos($content,'wp:image') && \wp_get_global_settings(['blocks','core/image','lightbox','enabled']))) {
+                return ['risk' => 'zoom', 'pages' => []];
+            }
+            // A direct link to the original is commonly a gallery zoom or download.
+            $tags = new \WP_HTML_Tag_Processor($content);
+            while ($tags->next_tag('A')) {
+                if (false !== \strpos(\rawurldecode((string) $tags->get_attribute('href')), $relative)) {
+                    return ['risk' => 'zoom', 'pages' => []];
+                }
+            }
+            $page_id = (int) $row['ID'];
+            if ('publish' === \get_post_status($page_id) && !\post_password_required($page_id)) {
+                $page = (string) \get_permalink($page_id);
+                if (Page_Cache::public_url($page)) $pages[] = $page;
+            }
+        }
+        return ['risk' => '', 'pages' => \array_values(\array_unique($pages))];
+    }
+
     public static function inspect(int $id): array
     {
         $result = ['posts' => [], 'pages' => [], 'post_count' => 0, 'meta_count' => 0, 'limited' => false];

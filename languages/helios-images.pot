@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Helios Image Optimizer 1.13.0\n"
+"Project-Id-Version: Helios Image Optimizer 1.14.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/helios-images\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3692,4 +3692,159 @@ msgstr ""
 
 #: includes/class-settings.php:565
 msgid "Switching from another image optimizer?"
+msgstr ""
+
+#: includes/class-existing-resize-admin.php:63
+msgid "Image resized. Its existing links are unchanged."
+msgstr ""
+
+#: includes/class-existing-resize-admin.php:64
+msgid "The previous dimensions and image files were restored."
+msgstr ""
+
+#: includes/class-existing-resize-admin.php:111
+msgid "This confirmation expired. Open a new preview and review the image again."
+msgstr ""
+
+#: includes/class-existing-resize-admin.php:140
+#: includes/class-settings.php:990
+#: includes/class-settings.php:2141
+msgid "Resize existing images"
+msgstr ""
+
+#: includes/class-existing-resize-admin.php:144
+msgid "1. Choose a maximum long edge"
+msgstr ""
+
+#: includes/class-existing-resize-admin.php:145
+msgid "Select up to five images in the Media Library. Helios checks how each image is used and keeps its existing URLs."
+msgstr ""
+
+#: includes/class-existing-resize-admin.php:148
+msgid "Maximum long edge (pixels)"
+msgstr ""
+
+#: includes/class-existing-resize-admin.php:150
+msgid "Preview dimensions"
+msgstr ""
+
+#: includes/class-existing-resize-admin.php:156
+msgid "2. Review and apply one image at a time"
+msgstr ""
+
+#: includes/class-existing-resize-admin.php:157
+msgid "Check that the smaller image will still suit every place you use it. The sample measures one real file. Other savings are rough estimates."
+msgstr ""
+
+#: includes/class-existing-resize-admin.php:168
+msgid "Cancel preview"
+msgstr ""
+
+#: includes/class-existing-resize-admin.php:186
+#: includes/class-settings.php:2141
+msgid "Restore previous dimensions"
+msgstr ""
+
+#. translators: 1: current width, 2: current height, 3: new width, 4: new height.
+#: includes/class-existing-resize-admin.php:195
+#, php-format
+msgid "%1$d × %2$d px → %3$d × %4$d px"
+msgstr ""
+
+#. translators: %s: current file size.
+#: includes/class-existing-resize-admin.php:200
+#, php-format
+msgid "Current file: %s."
+msgstr ""
+
+#. translators: %s: measured sample file size.
+#: includes/class-existing-resize-admin.php:204
+#, php-format
+msgid "Measured sample: %s."
+msgstr ""
+
+#. translators: %s: estimated future file size.
+#: includes/class-existing-resize-admin.php:207
+#, php-format
+msgid "Estimated file: %s."
+msgstr ""
+
+#: includes/class-existing-resize-admin.php:213
+msgid "The sample saved no space. Choose a smaller long edge."
+msgstr ""
+
+#: includes/class-existing-resize-admin.php:216
+msgid "Apply this resize"
+msgstr ""
+
+#: includes/class-existing-resize.php:30
+msgid "You cannot resize this image."
+msgstr ""
+
+#: includes/class-existing-resize.php:31
+msgid "Choose a maximum long edge between 320 and 4096 pixels."
+msgstr ""
+
+#: includes/class-existing-resize.php:32
+msgid "Finish the pending image recovery before resizing."
+msgstr ""
+
+#: includes/class-existing-resize.php:33
+msgid "This image already has a resize restore point. Restore it before making another change."
+msgstr ""
+
+#: includes/class-existing-resize.php:34
+msgid "Use a local JPEG, PNG or WebP of up to 10 MB and 10 megapixels."
+msgstr ""
+
+#: includes/class-existing-resize.php:35
+msgid "A verified, private Helios original is required before resizing this image."
+msgstr ""
+
+#: includes/class-existing-resize.php:36
+msgid "Kept at full size for a WooCommerce product or gallery."
+msgstr ""
+
+#: includes/class-existing-resize.php:37
+msgid "Kept at full size because a zoom, gallery, lightbox or original link was found."
+msgstr ""
+
+#: includes/class-existing-resize.php:38
+msgid "Helios could not verify how this image is used. It was kept at full size."
+msgstr ""
+
+#: includes/class-existing-resize.php:39
+msgid "The current image already fits this limit."
+msgstr ""
+
+#: includes/class-existing-resize.php:40
+msgid "An existing image size could not be preserved at this limit. Try a larger long edge."
+msgstr ""
+
+#: includes/class-existing-resize.php:41
+msgid "The files, settings or usage changed. Run a fresh preview before applying."
+msgstr ""
+
+#: includes/class-existing-resize.php:42
+msgid "The smaller file could not be prepared within the safe processing limits."
+msgstr ""
+
+#: includes/class-existing-resize.php:43
+msgid "The proposed file was not smaller. Helios kept the current image."
+msgstr ""
+
+#: includes/class-existing-resize.php:44
+msgid "An existing WebP or AVIF URL could not be preserved safely."
+msgstr ""
+
+#: includes/class-existing-resize.php:45
+msgid "Helios could not verify the resize restore point and the current files. No further changes were made."
+msgstr ""
+
+#: includes/class-existing-resize.php:228
+msgid "The new dimensions could not be saved. Helios stopped the resize."
+msgstr ""
+
+#: includes/class-replacement.php:114
+msgid "Restore the image dimensions before replacing this file."
 msgstr ""

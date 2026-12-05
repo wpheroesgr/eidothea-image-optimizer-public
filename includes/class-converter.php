@@ -145,7 +145,8 @@ class Converter
     public function handle_attachment_metadata($metadata, int $attachmentId)
     {
         if (! \is_array($metadata) || isset(self::$restoringAttachments[$attachmentId]) || ! $this->is_supported_mime((string) \get_post_mime_type($attachmentId))
-            || (\class_exists(Migration_Audit::class) && Migration_Audit::skipped($attachmentId))) {
+            || (\class_exists(Migration_Audit::class) && Migration_Audit::skipped($attachmentId))
+            || (\class_exists(Existing_Resize::class) && Existing_Resize::marked($attachmentId))) {
             return $metadata;
         }
         $this->discard_stale_variants($attachmentId, $metadata);
@@ -316,6 +317,12 @@ class Converter
         if (\get_post_meta($attachmentId, '_helios_replace_journal', true)) {
             $this->reason='replace_pending';return false;
         }
+        if (\class_exists(Existing_Resize::class) && Existing_Resize::marked($attachmentId)) {
+            $this->outcome = 'skipped';
+            $this->reason = 'excluded';
+            \update_post_meta($attachmentId,self::PROFILE_META_KEY,Settings::profile_marker($attachmentId));
+            return true;
+        }
         if ($this->safe_filesize($file)>67108864) {
             $this->reason='too_large';return false; // Reject before hashing a multi-gigabyte upload.
         }
@@ -446,12 +453,14 @@ class Converter
      */
     public function prune_backups(int $attachmentId, int $minimumAge, bool $dryRun): int
     {
+        if (\class_exists(Existing_Resize::class) && Existing_Resize::marked($attachmentId)) return 0;
         $file = (string) \get_attached_file($attachmentId);
         if (! $attachmentId || ! $this->can_process($attachmentId) || ! $this->is_processable_file($file)) {
             return 0;
         }
 
         return (int) $this->with_file_lock($file, function () use ($attachmentId, $file, $minimumAge, $dryRun): int {
+            if (\class_exists(Existing_Resize::class) && Existing_Resize::marked($attachmentId)) return 0;
             $metadata = \wp_get_attachment_metadata($attachmentId);
             $freed = 0;
             foreach ($this->attachment_files($file, \is_array($metadata) ? $metadata : []) as $target) {
@@ -897,6 +906,7 @@ class Converter
      */
     public function choose_original(int $attachmentId, string $keep, array $seen): bool
     {
+        if (\class_exists(Existing_Resize::class) && Existing_Resize::marked($attachmentId)) return false;
         $this->reason = 'denied';
         $this->outcome = 'failed';
         $file = (string) \get_attached_file($attachmentId);
@@ -1113,6 +1123,7 @@ class Converter
 
     private function restore_attachment_locked(int $attachmentId): bool
     {
+        if (\class_exists(Existing_Resize::class) && Existing_Resize::marked($attachmentId)) return false;
         if (\get_post_meta($attachmentId, '_helios_replace_journal', true)) {
             $this->reason='replace_pending';return false;
         }
@@ -1522,6 +1533,7 @@ class Converter
     /** Add one explicitly requested, uncropped WordPress size through the isolated worker. */
     public function create_responsive_size(int $id, int $width): bool
     {
+        if (\class_exists(Existing_Resize::class) && Existing_Resize::marked($id)) return false;
         $file = (string) \get_attached_file($id);
         if (!\current_user_can('edit_post', $id) || !Responsive_Cleanup::is_width($width) ||
             !$this->is_processable_file($file) || $this->is_excluded($file) || !$this->has_free_space($file)) return false;
@@ -1662,6 +1674,7 @@ class Converter
 
     public function manage_responsive_size(int $id, int $width, string $action, bool $confirmed, ?string $review = null): string
     {
+        if (\class_exists(Existing_Resize::class) && Existing_Resize::marked($id)) return 'blocked';
         if (!\current_user_can('manage_options') || !\current_user_can('edit_post', $id) || !Responsive_Cleanup::is_width($width)) return 'blocked';
         $source = (string) \get_attached_file($id);
         $target = $this->responsive_target($source, $width);
@@ -1929,7 +1942,7 @@ class Converter
      * @param array<string, mixed> $metadata
      * @param array<string, mixed> $summary
      */
-    private function store_report(int $attachmentId, string $file, array $metadata, array $summary): void
+    private function store_report(int $attachmentId, string $file, array $metadata, array $summary, bool $notify = true): void
     {
         $totals = ['source' => 0, 'optimized' => 0, 'delivered' => 0];
         $variants = [];
@@ -1990,7 +2003,16 @@ class Converter
         \update_post_meta($attachmentId, self::BACKUP_BYTES_META_KEY, $backupBytes);
         \update_post_meta($attachmentId, self::SOURCE_BYTES_META_KEY, $totals['source']);
         \update_post_meta($attachmentId, self::SAVED_BYTES_META_KEY, $saved);
-        \do_action('helios_images_optimized', $attachmentId, $report);
+        if ($notify) \do_action('helios_images_optimized', $attachmentId, $report);
+    }
+
+    public function record_existing_resize(int $id, string $file, array $metadata, int $archive_bytes): void
+    {
+        $this->store_report($id,$file,$metadata,['skipped'=>0,'failed'=>0],false);
+        \update_post_meta($id,self::BACKUP_BYTES_META_KEY,(int) \get_post_meta($id,self::BACKUP_BYTES_META_KEY,true)+$archive_bytes);
+        \update_post_meta($id,self::PROFILE_META_KEY,Settings::profile_marker($id));
+        \delete_post_meta($id,self::ERROR_META_KEY);
+        \delete_post_meta($id,self::BUDGET_META_KEY);
     }
 
     /**

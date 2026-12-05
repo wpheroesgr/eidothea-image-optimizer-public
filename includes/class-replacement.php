@@ -7,6 +7,7 @@ class Replacement
 {
     public const JOURNAL = '_helios_replace_journal';
     public const HISTORY = '_helios_replacement_history';
+    public const RESIZE_MARKER = '_helios_existing_resize';
     private const LIMIT_BYTES = 10485760;
     private const LIMIT_PIXELS = 10000000;
 
@@ -20,14 +21,14 @@ class Replacement
 
     public static function url(int $id): string {return \admin_url('admin.php?page=helios-images&replace_attachment='.$id.'#helios-replace');}
     private static function allowed(int $id): bool {return $id>0 && \current_user_can('manage_options') && \current_user_can('edit_post',$id) && \in_array(\get_post_mime_type($id),Converter::MIME_TYPES,true);}
-    private static function fail(string $message): void
+    protected static function fail(string $message): void
     {
         // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal exception becomes WP_Error/transient data; render_panel() escapes at the HTML boundary, JSON APIs encode it.
         throw new \RuntimeException($message);
     }
 
     /** Strict local uploads only; never follow a symlink, including in parent folders. */
-    private static function safe(string $path): bool
+    protected static function safe(string $path): bool
     {
         $root=\realpath((string)\wp_get_upload_dir()['basedir']);$dir=\realpath(\dirname($path));
         return $root && $dir && $dir===\dirname($path) && 0===\strpos($dir.'/',\rtrim($root,'/').'/') && !\is_link($path) && (!\file_exists($path)||\is_file($path));
@@ -35,7 +36,7 @@ class Replacement
 
     private static function meta_keys(): array
     {
-        return ['_wp_attachment_metadata','_wp_attachment_backup_sizes',Converter::BACKUP_META_KEY,Converter::OPTIMIZED_AT_META_KEY,Converter::REPORT_META_KEY,Converter::VARIANTS_META_KEY,Converter::PROFILE_META_KEY,Converter::SOURCE_BYTES_META_KEY,Converter::SAVED_BYTES_META_KEY,Converter::ERROR_META_KEY,Converter::BACKUP_BYTES_META_KEY,Converter::ATTEMPTS_META_KEY,Converter::BUDGET_META_KEY,self::HISTORY];
+        return ['_wp_attachment_metadata','_wp_attachment_backup_sizes',Converter::BACKUP_META_KEY,Converter::OPTIMIZED_AT_META_KEY,Converter::REPORT_META_KEY,Converter::VARIANTS_META_KEY,Converter::PROFILE_META_KEY,Converter::SOURCE_BYTES_META_KEY,Converter::SAVED_BYTES_META_KEY,Converter::ERROR_META_KEY,Converter::BACKUP_BYTES_META_KEY,Converter::ATTEMPTS_META_KEY,Converter::BUDGET_META_KEY,self::HISTORY,self::RESIZE_MARKER];
     }
 
     private static function specs(int $id): array
@@ -61,7 +62,7 @@ class Replacement
         return $specs;
     }
 
-    private static function locked(array $paths, callable $work)
+    protected static function locked(array $paths, callable $work)
     {
         $locks=[];$paths=\array_values(\array_unique($paths));\sort($paths,SORT_STRING);
         try {
@@ -78,7 +79,7 @@ class Replacement
         } finally {foreach($locks as $handle){\flock($handle,LOCK_UN);\fclose($handle);}}
     }
 
-    private static function temporary(string $target): string
+    protected static function temporary(string $target): string
     {
         if (!self::safe($target)) self::fail(__('The destination is outside local uploads.', 'helios-images'));
         $free=\function_exists('disk_free_space')?@\disk_free_space(\dirname($target)):false;
@@ -110,6 +111,7 @@ class Replacement
     private function replace_image(int $id, string $source)
     {
         if (!self::allowed($id)) return new \WP_Error('denied',__('You cannot replace this image.', 'helios-images'));
+        if (\class_exists(Existing_Resize::class) && Existing_Resize::marked($id)) return new \WP_Error('resize_pending',__('Restore the image dimensions before replacing this file.', 'helios-images'));
         if (\get_post_meta($id,self::JOURNAL,true)) return new \WP_Error('pending',__('Recover the interrupted replacement first.', 'helios-images'));
         if (!\is_file($source)||\is_link($source)||\filesize($source)>self::LIMIT_BYTES) return new \WP_Error('replacement_file',__('Choose a regular image file no larger than 10 MB.', 'helios-images'));
         $info=@\getimagesize($source);$mime=(string)\get_post_mime_type($id);
@@ -122,7 +124,7 @@ class Replacement
 
     private function replace_locked(int $id,string $source,string $mime,array $specs): bool
     {
-        $started=\microtime(true);$temps=[];$files=[];$states=[];$journal=[];$committed=false;$newBackups=0;$main=(string)\get_attached_file($id);$meta=\wp_get_attachment_metadata($id);
+        $started=\microtime(true);$temps=[];$files=[];$states=[];$newBackups=0;$main=(string)\get_attached_file($id);$meta=\wp_get_attachment_metadata($id);
         try {
             $capabilities=Converter::get_capabilities();
             foreach ($specs as $path=>[$width,$height]) {
@@ -158,6 +160,26 @@ class Replacement
                 if (false===\file_put_contents($stateStage,\json_encode($newState))) self::fail(__('The new ownership record could not be staged.', 'helios-images'));
                 $files[$statePath]=['stage'=>$stateStage];$states[$statePath]=$oldState+['schema'=>1];
             }
+            $this->publish($id,$files,$states,\array_keys($specs),$meta,$started,$temps,function(array $journal) use ($id,$main,$meta,$newBackups): void {
+                $full=Encoder::image_info($main);$meta['width']=$full[0];$meta['height']=$full[1];$meta['filesize']=\filesize($main);$meta['image_meta']=[];
+                foreach(($meta['sizes']??[]) as $name=>$size){$path=\dirname($main).'/'.$size['file'];$info=Encoder::image_info($path);$meta['sizes'][$name]['width']=$info[0];$meta['sizes'][$name]['height']=$info[1];$meta['sizes'][$name]['mime-type']=$info['mime'];$meta['sizes'][$name]['filesize']=\filesize($path);}
+                \wp_update_attachment_metadata($id,$meta);
+                if(\wp_get_attachment_metadata($id)!==$meta)self::fail(__('WordPress could not save the replacement metadata.', 'helios-images'));
+                foreach(self::meta_keys() as $key)if(!\in_array($key,['_wp_attachment_metadata',self::HISTORY],true))\delete_post_meta($id,$key);
+                \update_post_meta($id,Converter::BACKUP_BYTES_META_KEY,self::archive_bytes($id)+$newBackups+self::transaction_bytes($journal));
+            });
+            if(Settings::get_option('upload_mode')!=='manual'&&!\wp_next_scheduled(Converter::UPLOAD_HOOK,[$id,0]))\wp_schedule_single_event(\time()+5,Converter::UPLOAD_HOOK,[$id,0]);
+            return true;
+        } finally {
+            self::remove_stages($temps);
+        }
+    }
+
+    /** Publish staged files only after all before-images and recovery metadata are durable. */
+    protected function publish(int $id,array $files,array $states,array $locks,array $meta,float $started,array &$temps,callable $save,array $context=[]): bool
+    {
+        $main=(string)\get_attached_file($id);$journal=[];
+        try {
             // Prepare every before-image before touching a public image or ownership record.
             $token=\bin2hex(\random_bytes(8));$extension=\pathinfo($main,PATHINFO_EXTENSION);$required=0;
             foreach ($files as $path=>$entry) {if(!self::safe($path))self::fail(__('A replacement path is unsafe.', 'helios-images'));$required+=\is_file($path)?\filesize($path):0;}
@@ -171,7 +193,8 @@ class Replacement
             }unset($entry);
             if (\microtime(true)-$started>=Converter::time_limit()) self::fail(__('Replacement preparation exceeded the time limit. The current image is unchanged.', 'helios-images'));
             $snapshot=[];foreach(self::meta_keys() as $key)$snapshot[$key]=['exists'=>\metadata_exists('post',$id,$key),'value'=>\get_post_meta($id,$key,true)];
-            $journal=['files'=>$files,'meta'=>$snapshot,'locks'=>\array_keys($specs),'created_at'=>\time(),'phase'=>'preparing','id'=>$token];
+            if (isset($context['changed'])) unset($snapshot[self::HISTORY]); // Keep repeated resize journals from recursively embedding earlier transactions.
+            $journal=['files'=>$files,'meta'=>$snapshot,'locks'=>$locks,'created_at'=>\time(),'phase'=>'preparing','id'=>$token]+$context;
             \update_post_meta($id,self::JOURNAL,$journal);
             if (\get_post_meta($id,self::JOURNAL,true)!==$journal) self::fail(__('The replacement recovery journal could not be saved.', 'helios-images'));
             foreach ($files as $path=>$entry) {
@@ -199,33 +222,45 @@ class Replacement
                 // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod,WordPress.WP.AlternativeFunctions.rename_rename -- Local, symlink-rejected, hash-verified transaction paths require native flock/atomic rename/private modes; remote or filtered filesystem operations would weaken recovery guarantees.
                 if(!\chmod($entry['stage'],$mode)||!\rename($entry['stage'],$path))self::fail(__('A replacement file could not be committed. Recover the previous image.', 'helios-images'));
             }
-            $full=Encoder::image_info($main);$meta['width']=$full[0];$meta['height']=$full[1];$meta['filesize']=\filesize($main);$meta['image_meta']=[];
-            foreach(($meta['sizes']??[]) as $name=>$size){$path=\dirname($main).'/'.$size['file'];$info=Encoder::image_info($path);$meta['sizes'][$name]['width']=$info[0];$meta['sizes'][$name]['height']=$info[1];$meta['sizes'][$name]['mime-type']=$info['mime'];$meta['sizes'][$name]['filesize']=\filesize($path);}
-            \wp_update_attachment_metadata($id,$meta);
-            if(\wp_get_attachment_metadata($id)!==$meta)self::fail(__('WordPress could not save the replacement metadata.', 'helios-images'));
-            foreach(self::meta_keys() as $key)if(!\in_array($key,['_wp_attachment_metadata',self::HISTORY],true))\delete_post_meta($id,$key);
+            $save($journal);
             $history=\get_post_meta($id,self::HISTORY,true);$history=\is_array($history)?$history:[];$history[]=$journal;
             \update_post_meta($id,self::HISTORY,$history);
             if(\get_post_meta($id,self::HISTORY,true)!==$history)self::fail(__('The previous-version record could not be saved.', 'helios-images'));
             \delete_post_meta($id,self::JOURNAL);
             if(\get_post_meta($id,self::JOURNAL,true))self::fail(__('The replacement still needs recovery confirmation.', 'helios-images'));
-            $committed=true;\update_post_meta($id,Converter::BACKUP_BYTES_META_KEY,self::archive_bytes($id)+$newBackups);
-            Page_Cache::attachment_changed($id);
-            if(Settings::get_option('upload_mode')!=='manual'&&!\wp_next_scheduled(Converter::UPLOAD_HOOK,[$id,0]))\wp_schedule_single_event(\time()+5,Converter::UPLOAD_HOOK,[$id,0]);
+            self::invalidate_transaction($id,$journal);
             return true;
         } catch(\Throwable $error) {
             if(\get_post_meta($id,self::JOURNAL,true)) {
                 if(!$this->rollback($id,$journal)) {\update_post_meta($id,Converter::ERROR_META_KEY,'replace_pending');self::fail(__('Replacement was interrupted. Use Recover previous image before continuing.', 'helios-images'));}
             }
             throw $error;
-        } finally {
-            // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Local, symlink-rejected, hash-verified transaction paths require native flock/atomic rename/private modes; remote or filtered filesystem operations would weaken recovery guarantees.
-            foreach($temps as $temp)if(\is_file($temp))@\unlink($temp);
-            // Every final archive is indexed by the pending journal or retained history, even after recovery.
         }
     }
 
-    private function rollback(int $id,array $journal): bool
+    protected static function remove_stages(array $temps): void
+    {
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Short-lived, owned native staging files.
+        foreach($temps as $temp)if(\is_file($temp))@\unlink($temp);
+    }
+
+    protected static function transaction_bytes(array $journal): int
+    {
+        $bytes=0;
+        foreach($journal['files'] as $entry)if(!empty($entry['existed'])&&self::safe($entry['archive'])&&\is_file($entry['archive']))$bytes+=\filesize($entry['archive']);
+        return $bytes;
+    }
+
+    private static function invalidate_transaction(int $id,array $journal): void
+    {
+        if (isset($journal['changed'], $journal['pages'])) {
+            Page_Cache::selected_files_changed($id,$journal['changed'],$journal['pages']);
+            return;
+        }
+        Page_Cache::attachment_changed($id);
+    }
+
+    protected function rollback(int $id,array $journal): bool
     {
         try {
             if(empty($journal['files'])||empty($journal['meta']))return false;
@@ -236,6 +271,7 @@ class Replacement
                 if($entry['existed']&&(!\is_file($entry['archive'])||\hash_file('sha256',$entry['archive'])!==$entry['hash']))return false;
                 if(\is_file($path)&&!\in_array(\hash_file('sha256',$path),[$entry['hash'],$entry['new_hash'],$entry['barrier_hash']??''],true))return false;
             }
+            if (!$preparing && isset($journal['changed']) && !$this->protect_resize_restore($journal)) return false;
             foreach($journal['files'] as $path=>$entry){
                 if($preparing)continue;
                 // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod,WordPress.WP.AlternativeFunctions.rename_rename,WordPress.WP.AlternativeFunctions.unlink_unlink -- Local, symlink-rejected, hash-verified transaction paths require native flock/atomic rename/private modes; remote or filtered filesystem operations would weaken recovery guarantees.
@@ -250,8 +286,31 @@ class Replacement
             $history=\get_post_meta($id,self::HISTORY,true);$history=\is_array($history)?$history:[];$known=false;
             foreach($history as $previous)if(($previous['id']??'')===($journal['id']??''))$known=true;
             if(!$known){$journal['recovered']=true;$history[]=$journal;\update_post_meta($id,self::HISTORY,$history);if(\get_post_meta($id,self::HISTORY,true)!==$history)return false;$extra=0;foreach($journal['files'] as $entry)if(!empty($entry['existed'])&&\is_file($entry['archive']))$extra+=\filesize($entry['archive']);\update_post_meta($id,Converter::BACKUP_BYTES_META_KEY,(int)\get_post_meta($id,Converter::BACKUP_BYTES_META_KEY,true)+$extra);}
-            \delete_post_meta($id,self::JOURNAL);Page_Cache::attachment_changed($id);return !\get_post_meta($id,self::JOURNAL,true);
+            elseif (!$preparing && isset($journal['changed'])) {
+                \update_post_meta($id,Converter::BACKUP_BYTES_META_KEY,(int)\get_post_meta($id,Converter::BACKUP_BYTES_META_KEY,true)+self::transaction_bytes($journal));
+            }
+            \delete_post_meta($id,self::JOURNAL);self::invalidate_transaction($id,$journal);return !\get_post_meta($id,self::JOURNAL,true);
         }catch(\Throwable $error){return false;}
+    }
+
+    private function protect_resize_restore(array $journal): bool
+    {
+        foreach ($journal['files'] as $path => $entry) {
+            if (empty($entry['barrier_hash'])) continue;
+            $state = \json_decode((string) \file_get_contents($entry['archive']), true);
+            if (!\is_array($state)) return false;
+            $state['replacement_pending'] = true;
+            $contents = (string) \json_encode($state);
+            if (\hash('sha256',$contents) !== $entry['barrier_hash']) return false;
+            $temp = self::temporary($path);
+            try {
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod,WordPress.WP.AlternativeFunctions.rename_rename -- Same-directory atomic state barrier for the verified resize journal.
+                if (false === \file_put_contents($temp,$contents) || !\chmod($temp,0600) || !\rename($temp,$path)) return false;
+            } finally {
+                self::remove_stages([$temp]);
+            }
+        }
+        return true;
     }
 
     public function recover(int $id)

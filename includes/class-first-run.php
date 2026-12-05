@@ -35,7 +35,7 @@ final class First_Run
     {
         if (!$id || 'attachment' !== \get_post_type($id) || 'inherit' !== \get_post_field('post_status', $id, 'raw') || !\current_user_can('edit_post', $id)
             || !\in_array((string) \get_post_mime_type($id), self::MIME, true)
-            || \get_post_meta($id, Replacement::JOURNAL, true) || Migration_Audit::skipped($id)) {
+            || \get_post_meta($id, Replacement::JOURNAL, true) || Migration_Audit::skipped($id) || Existing_Resize::marked($id)) {
             return false;
         }
         $info = \wp_get_attachment_metadata($id);

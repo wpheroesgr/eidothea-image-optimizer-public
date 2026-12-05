@@ -455,6 +455,10 @@ class Settings
 
     public function render_page(): void
     {
+        if (Existing_Resize_Admin::selected()) {
+            Existing_Resize_Admin::render();
+            return;
+        }
         if (Migration_Admin::selected()) {
             Migration_Admin::render();
             return;
@@ -983,6 +987,7 @@ class Settings
     {
         if (\current_user_can('manage_options')) {
             $actions['helios_optimize'] = __('Optimize with Helios', 'helios-images');
+            $actions['helios_resize_existing'] = __('Resize existing images', 'helios-images');
             $actions['helios_resolve_legacy'] = __('Keep current originals (preserve legacy backups)', 'helios-images');
             $actions['helios_restore'] = __('Revert to original', 'helios-images');
         }
@@ -993,6 +998,9 @@ class Settings
     /** @param array<int, int|string> $ids */
     public function handle_bulk_actions(string $redirect, string $action, array $ids): string
     {
+        if ('helios_resize_existing' === $action && \current_user_can('manage_options')) {
+            return Existing_Resize_Admin::url(\count($ids) <= 5 ? \array_map('intval',$ids) : []);
+        }
         if (! \in_array($action, ['helios_optimize', 'helios_restore', 'helios_resolve_legacy'], true) || ! \current_user_can('manage_options')) {
             return $redirect;
         }
@@ -1012,7 +1020,7 @@ class Settings
                     }
                 }
             } elseif ('helios_restore' === $action) {
-                if (! $this->converter->has_backup($id)) {
+                if (! $this->converter->has_backup($id) || Existing_Resize::marked($id)) {
                     continue; // Never rewritten, so there is nothing to revert.
                 }
                 $this->converter->restore_attachment($id) ? $done++ : $failed++;
@@ -2121,12 +2129,16 @@ class Settings
                 $attachmentId,
                 $first ? \esc_html__('Optimize image', 'helios-images') : ($problem ? \esc_html__('Try again', 'helios-images') : \esc_html__('Optimize again', 'helios-images'))
             );
-            if (! $first && $this->converter->has_backup($attachmentId)) { // A restored image is already the original.
+            if (! $first && $this->converter->has_backup($attachmentId) && !Existing_Resize::marked($attachmentId)) { // A restored image is already the original.
                 $actions .= sprintf(
                     '<button type="button" class="button button-secondary" data-helios-restore-row data-attachment-id="%1$d">%2$s</button>',
                     $attachmentId,
                     \esc_html__('Revert to original', 'helios-images')
                 );
+            }
+            if (Existing_Resize::permitted($attachmentId)) {
+                $actions .= '<a class="button button-secondary" href="' . \esc_url(Existing_Resize_Admin::url([$attachmentId])) . '">'
+                    . \esc_html(Existing_Resize::marked($attachmentId) ? __('Restore previous dimensions', 'helios-images') : __('Resize existing images', 'helios-images')) . '</a>';
             }
             $sizes = Responsive_Cleanup::has_sizes($attachmentId)
                 ? '<a class="button button-secondary" href="' . \esc_url(Responsive_Cleanup::url($attachmentId)) . '">' . \esc_html__('Manage added image sizes', 'helios-images') . '</a>'

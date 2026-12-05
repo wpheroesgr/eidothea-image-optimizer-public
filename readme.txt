@@ -4,7 +4,7 @@ Tags: image optimization, webp, avif, compress images, performance
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.13.0
+Stable tag: 1.14.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,12 @@ Picture tags need no special CDN support. With server rules, the CDN must respec
 3. Server checks with detected image formats, hosting requirements, and diagnostics.
 
 == Changelog ==
+
+= 1.14.0 =
+* Select up to five existing Media Library images and preview the proposed dimensions, an actual sample and separate size estimates. Review and apply one image at a time (#91).
+* Keep attachment IDs, public image URLs and existing thumbnail geometry. Hold images with known or uncertain full-size use, unsupported formats or unverified originals (#91).
+* Stage the resized main file and existing modern copies with a private recovery journal. Restore the exact pre-resize files and WordPress metadata, and invalidate only changed images and known affected pages (#91).
+* Provide the new workflow in English and Greek.
 
 = 1.13.0 =
 * Export a versioned settings profile and preview compression, formats and queue pacing on another site. Keep site-specific protections, delivery, exclusions and schedules. Flag unsupported encoders and apply settings without starting optimization (#88).

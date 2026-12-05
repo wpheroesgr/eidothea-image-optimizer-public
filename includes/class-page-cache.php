@@ -64,6 +64,14 @@ class Page_Cache
         foreach (($meta['sizes']??[]) as $size) if (!empty($size['file']) && \basename($size['file'])===$size['file']) $files[]=\dirname($file).'/'.$size['file'];
         if (!empty($meta['original_image']) && \basename($meta['original_image'])===$meta['original_image']) $files[]=\dirname($file).'/'.$meta['original_image'];
         foreach (\array_unique($files) as $path) foreach (['','.helios.webp','.helios.avif'] as $suffix) self::file_changed($path.$suffix);
+        self::selected_files_changed($id, []);
+    }
+
+    /** Invalidate the explicitly changed public files and known pages for this attachment. */
+    public static function selected_files_changed(int $id,array $files,array $pages=[]): void
+    {
+        foreach ($files as $path) self::file_changed($path);
+        foreach ($pages as $page) self::collect($page);
         $refs=(array)\get_option(self::REFERENCES,[]);
         foreach ($refs as $page=>$ids) if (\in_array($id,(array)$ids,true)) self::collect($page);
         $parent=(int)\wp_get_post_parent_id($id);

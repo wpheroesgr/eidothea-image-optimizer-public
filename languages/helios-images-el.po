@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Helios Image Optimizer 1.13.0\n"
+"Project-Id-Version: Helios Image Optimizer 1.14.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/helios-images\n"
 "POT-Creation-Date: 2026-12-04T11:02:29+00:00\n"
 "PO-Revision-Date: 2026-12-04 00:40+0200\n"
@@ -4336,3 +4336,158 @@ msgstr "Αφαίρεση εξαιρέσεων του δείγματος"
 #: includes/class-settings.php:565
 msgid "Switching from another image optimizer?"
 msgstr "Αλλάζετε πρόσθετο βελτιστοποίησης εικόνων;"
+
+#: includes/class-existing-resize-admin.php:63
+msgid "Image resized. Its existing links are unchanged."
+msgstr "Οι διαστάσεις της εικόνας μειώθηκαν. Οι σύνδεσμοί της παραμένουν ίδιοι."
+
+#: includes/class-existing-resize-admin.php:64
+msgid "The previous dimensions and image files were restored."
+msgstr "Επανήλθαν οι προηγούμενες διαστάσεις και τα αρχεία εικόνας."
+
+#: includes/class-existing-resize-admin.php:111
+msgid "This confirmation expired. Open a new preview and review the image again."
+msgstr "Η επιβεβαίωση έληξε. Ανοίξτε νέα προεπισκόπηση και ελέγξτε ξανά την εικόνα."
+
+#: includes/class-existing-resize-admin.php:140
+#: includes/class-settings.php:990
+#: includes/class-settings.php:2141
+msgid "Resize existing images"
+msgstr "Μείωση διαστάσεων υπαρχουσών εικόνων"
+
+#: includes/class-existing-resize-admin.php:144
+msgid "1. Choose a maximum long edge"
+msgstr "1. Επιλέξτε όριο για τη μεγάλη πλευρά"
+
+#: includes/class-existing-resize-admin.php:145
+msgid "Select up to five images in the Media Library. Helios checks how each image is used and keeps its existing URLs."
+msgstr "Επιλέξτε έως πέντε εικόνες στη Βιβλιοθήκη πολυμέσων. Το Helios ελέγχει πώς χρησιμοποιείται κάθε εικόνα και διατηρεί τα υπάρχοντα URL."
+
+#: includes/class-existing-resize-admin.php:148
+msgid "Maximum long edge (pixels)"
+msgstr "Μέγιστη μεγάλη πλευρά (πίξελ)"
+
+#: includes/class-existing-resize-admin.php:150
+msgid "Preview dimensions"
+msgstr "Προεπισκόπηση διαστάσεων"
+
+#: includes/class-existing-resize-admin.php:156
+msgid "2. Review and apply one image at a time"
+msgstr "2. Ελέγξτε και εφαρμόστε την αλλαγή ανά εικόνα"
+
+#: includes/class-existing-resize-admin.php:157
+msgid "Check that the smaller image will still suit every place you use it. The sample measures one real file. Other savings are rough estimates."
+msgstr "Ελέγξτε ότι η μικρότερη εικόνα ταιριάζει παντού όπου τη χρησιμοποιείτε. Το δείγμα δείχνει το μέγεθος ενός πραγματικού αρχείου. Οι υπόλοιπες τιμές είναι εκτιμήσεις."
+
+#: includes/class-existing-resize-admin.php:168
+msgid "Cancel preview"
+msgstr "Ακύρωση προεπισκόπησης"
+
+#: includes/class-existing-resize-admin.php:186
+#: includes/class-settings.php:2141
+msgid "Restore previous dimensions"
+msgstr "Επαναφορά προηγούμενων διαστάσεων"
+
+#. translators: 1: current width, 2: current height, 3: new width, 4: new height.
+#: includes/class-existing-resize-admin.php:195
+#, php-format
+msgid "%1$d × %2$d px → %3$d × %4$d px"
+msgstr "%1$d × %2$d px → %3$d × %4$d px"
+
+#. translators: %s: current file size.
+#: includes/class-existing-resize-admin.php:200
+#, php-format
+msgid "Current file: %s."
+msgstr "Τρέχον αρχείο: %s."
+
+#. translators: %s: measured sample file size.
+#: includes/class-existing-resize-admin.php:204
+#, php-format
+msgid "Measured sample: %s."
+msgstr "Μέγεθος δείγματος: %s."
+
+#. translators: %s: estimated future file size.
+#: includes/class-existing-resize-admin.php:207
+#, php-format
+msgid "Estimated file: %s."
+msgstr "Εκτίμηση μεγέθους αρχείου: %s."
+
+#: includes/class-existing-resize-admin.php:213
+msgid "The sample saved no space. Choose a smaller long edge."
+msgstr "Το δείγμα δεν εξοικονόμησε χώρο. Επιλέξτε μικρότερο όριο για τη μεγάλη πλευρά."
+
+#: includes/class-existing-resize-admin.php:216
+msgid "Apply this resize"
+msgstr "Εφαρμογή νέων διαστάσεων"
+
+#: includes/class-existing-resize.php:30
+msgid "You cannot resize this image."
+msgstr "Δεν έχετε δικαίωμα να αλλάξετε τις διαστάσεις αυτής της εικόνας."
+
+#: includes/class-existing-resize.php:31
+msgid "Choose a maximum long edge between 320 and 4096 pixels."
+msgstr "Επιλέξτε όριο από 320 έως 4096 πίξελ για τη μεγάλη πλευρά."
+
+#: includes/class-existing-resize.php:32
+msgid "Finish the pending image recovery before resizing."
+msgstr "Ολοκληρώστε την εκκρεμή ανάκτηση της εικόνας πριν αλλάξετε τις διαστάσεις."
+
+#: includes/class-existing-resize.php:33
+msgid "This image already has a resize restore point. Restore it before making another change."
+msgstr "Η εικόνα έχει ήδη σημείο επαναφοράς διαστάσεων. Επαναφέρετέ την πριν κάνετε νέα αλλαγή."
+
+#: includes/class-existing-resize.php:34
+msgid "Use a local JPEG, PNG or WebP of up to 10 MB and 10 megapixels."
+msgstr "Χρησιμοποιήστε τοπικό JPEG, PNG ή WebP έως 10 MB και 10 megapixel."
+
+#: includes/class-existing-resize.php:35
+msgid "A verified, private Helios original is required before resizing this image."
+msgstr "Χρειάζεται επαληθευμένο, ιδιωτικό αντίγραφο του πρωτοτύπου από το Helios πριν αλλάξετε τις διαστάσεις."
+
+#: includes/class-existing-resize.php:36
+msgid "Kept at full size for a WooCommerce product or gallery."
+msgstr "Διατηρήθηκε σε πλήρες μέγεθος για προϊόν ή συλλογή εικόνων WooCommerce."
+
+#: includes/class-existing-resize.php:37
+msgid "Kept at full size because a zoom, gallery, lightbox or original link was found."
+msgstr "Διατηρήθηκε σε πλήρες μέγεθος επειδή βρέθηκε χρήση σε μεγέθυνση, συλλογή εικόνων, lightbox ή σύνδεσμο προς το πρωτότυπο."
+
+#: includes/class-existing-resize.php:38
+msgid "Helios could not verify how this image is used. It was kept at full size."
+msgstr "Το Helios δεν μπόρεσε να επαληθεύσει τη χρήση της εικόνας και τη διατήρησε σε πλήρες μέγεθος."
+
+#: includes/class-existing-resize.php:39
+msgid "The current image already fits this limit."
+msgstr "Η τρέχουσα εικόνα ήδη χωρά στο όριο."
+
+#: includes/class-existing-resize.php:40
+msgid "An existing image size could not be preserved at this limit. Try a larger long edge."
+msgstr "Ένα υπάρχον μέγεθος δεν μπορεί να διατηρηθεί με αυτό το όριο. Δοκιμάστε μεγαλύτερη πλευρά."
+
+#: includes/class-existing-resize.php:41
+msgid "The files, settings or usage changed. Run a fresh preview before applying."
+msgstr "Τα αρχεία, οι ρυθμίσεις ή η χρήση άλλαξαν. Κάντε νέα προεπισκόπηση πριν εφαρμόσετε την αλλαγή."
+
+#: includes/class-existing-resize.php:42
+msgid "The smaller file could not be prepared within the safe processing limits."
+msgstr "Η δημιουργία μικρότερου αρχείου δεν ολοκληρώθηκε εντός των ασφαλών ορίων επεξεργασίας."
+
+#: includes/class-existing-resize.php:43
+msgid "The proposed file was not smaller. Helios kept the current image."
+msgstr "Το νέο αρχείο δεν ήταν μικρότερο. Το Helios διατήρησε την τρέχουσα εικόνα."
+
+#: includes/class-existing-resize.php:44
+msgid "An existing WebP or AVIF URL could not be preserved safely."
+msgstr "Ένα υπάρχον URL WebP ή AVIF δεν μπορούσε να διατηρηθεί με ασφάλεια."
+
+#: includes/class-existing-resize.php:45
+msgid "Helios could not verify the resize restore point and the current files. No further changes were made."
+msgstr "Το Helios δεν μπόρεσε να επαληθεύσει το σημείο επαναφοράς διαστάσεων και τα τρέχοντα αρχεία. Δεν έγιναν άλλες αλλαγές."
+
+#: includes/class-existing-resize.php:228
+msgid "The new dimensions could not be saved. Helios stopped the resize."
+msgstr "Δεν ήταν δυνατή η αποθήκευση των νέων διαστάσεων. Το Helios διέκοψε την αλλαγή."
+
+#: includes/class-replacement.php:114
+msgid "Restore the image dimensions before replacing this file."
+msgstr "Επαναφέρετε τις διαστάσεις της εικόνας πριν αντικαταστήσετε αυτό το αρχείο."

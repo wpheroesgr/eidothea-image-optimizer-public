@@ -3,7 +3,7 @@
  * Plugin Name: Helios Image Optimizer
  * Plugin URI: https://wpheroes.gr/plugins/helios-image-optimizer/
  * Description: Advanced WordPress image optimization plugin. Converts images to modern formats (WebP/AVIF), compresses and optimizes media automatically on upload.
- * Version: 1.13.0
+ * Version: 1.14.0
  * Requires at least: 6.8
  * Tested up to: 7.1
  * Requires PHP: 7.4
@@ -18,7 +18,7 @@ namespace WPHeroes\Helios;
 \defined('ABSPATH') || exit;
 
 if (! \defined('HELIOS_IMAGES_VERSION')) {
-    \define('HELIOS_IMAGES_VERSION', '1.13.0');
+    \define('HELIOS_IMAGES_VERSION', '1.14.0');
     \define('HELIOS_IMAGES_FILE', __FILE__);
     \define('HELIOS_IMAGES_PATH', plugin_dir_path(__FILE__));
     \define('HELIOS_IMAGES_URL', plugin_dir_url(__FILE__));
@@ -48,6 +48,8 @@ require_once HELIOS_IMAGES_PATH . 'includes/class-server-environment.php';
 require_once HELIOS_IMAGES_PATH . 'includes/class-support-bundle.php';
 require_once HELIOS_IMAGES_PATH . 'includes/class-site-health.php';
 require_once HELIOS_IMAGES_PATH . 'includes/class-replacement.php';
+require_once HELIOS_IMAGES_PATH . 'includes/class-existing-resize.php';
+require_once HELIOS_IMAGES_PATH . 'includes/class-existing-resize-admin.php';
 require_once HELIOS_IMAGES_PATH . 'includes/class-settings.php';
 require_once HELIOS_IMAGES_PATH . 'includes/class-settings-profile.php';
 require_once HELIOS_IMAGES_PATH . 'includes/class-migration-audit.php';
@@ -122,6 +124,7 @@ function bootstrap(): void
     (new Server_Environment())->register_hooks();
     Support_Bundle::register();
     (new Replacement())->register_hooks();
+    Existing_Resize_Admin::register();
     if (\class_exists(Plugin_Details::class)) {
         (new Plugin_Details())->register_hooks();
     }

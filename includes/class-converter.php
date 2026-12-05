@@ -25,7 +25,7 @@ class Converter
     public const MIME_TYPES            = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
     /** Reasons that mean "deliberately left alone", as opposed to a failure worth retrying. */
-    public const SKIP_REASONS = ['cmyk', 'animated', 'profile', 'profile_variant', 'changed', 'original_unavailable'];
+    public const SKIP_REASONS = ['cmyk', 'animated', 'animation_codec', 'animation_limits', 'animation_unsupported', 'animation_no_gain', 'profile', 'profile_variant', 'changed', 'original_unavailable'];
 
     private int $activeAttachment = 0;
     private array $budget = [];
@@ -413,6 +413,9 @@ class Converter
         if ($this->activeAttachment) \update_post_meta($this->activeAttachment, self::BUDGET_META_KEY, $this->budget);
         // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Allowlisted internal stop code, never HTML; translated and escaped only at UI boundaries.
         if (\in_array($result['reason'], ['time_limit','worker_unavailable','busy','budget'], true)) throw new Encoding_Stopped($result['reason']);
+        if ('animate' === $job['op'] && !$result['ok']) {
+            $this->reason = \in_array($result['reason'], ['animation_codec', 'animation_limits', 'animation_unsupported', 'animation_no_gain'], true) ? $result['reason'] : 'encoder';
+        }
         return $result['ok'];
     }
 
@@ -544,6 +547,9 @@ class Converter
             $this->reason = Encoder::unsupported_reason($file, $mime, $this->can_use_imagick());
             $ok = '' === $this->reason && ([] !== $this->read_file_state($file) || $this->write_file_state($file, ['current_sha256' => \hash_file('sha256', $file), 'variants' => []]));
         }
+        if (!$ok && 'animated' === $this->reason) {
+            return $this->process_animated_file($file, $mime, $keep);
+        }
         if ($ok && $this->generate_modern_variants($file, $mime)) {
             return 'done';
         }
@@ -552,6 +558,83 @@ class Converter
             return 'partial'; // The original and any supported formats have completed.
         }
         return \in_array($this->reason, self::SKIP_REASONS, true) ? 'skipped' : 'failed';
+    }
+
+    /**
+     * Animations never enter the static encoder. GIF uses a WebP sidecar and
+     * remains the fallback. An existing WebP can only be replaced with a verified backup.
+     */
+    private function process_animated_file(string $file, string $mime, bool $keep): string
+    {
+        if (!Settings::is_enabled('enable_webp')) {
+            return 'skipped';
+        }
+        if (!\class_exists(Worker::class) || !$this->can_use_imagick()) {
+            $this->reason = 'animation_codec';
+            return 'skipped';
+        }
+        if (!\in_array($mime, ['image/gif', 'image/webp'], true) || (!$keep && 'image/webp' === $mime)) {
+            $this->reason = 'animation_unsupported';
+            return 'skipped';
+        }
+        $this->reason = '';
+        if ($keep && !$this->ensure_original_backup($file)) {
+            $this->reason = 'backup';
+            return 'failed';
+        }
+        $state = $this->read_file_state($file);
+        $hash = (string) \hash_file('sha256', $file);
+        if (!$state) {
+            $state = ['current_sha256' => $hash, 'variants' => []];
+            if (!$this->write_file_state($file, $state)) {
+                $this->reason = 'backup';
+                return 'failed';
+            }
+        }
+        if ($hash !== ($state['current_sha256'] ?? '')) {
+            $this->reason = 'changed';
+            return 'skipped';
+        }
+
+        if ('image/gif' === $mime) {
+            $written = $this->write_variant($file, $mime, 'webp', true);
+        } else {
+            $written = $this->optimize_animated_webp($file, $state);
+        }
+        if ($written && 'animation_no_gain' !== $this->reason) {
+            return 'done';
+        }
+        if ('' === $this->reason) {
+            $this->reason = 'variant';
+        }
+        return \in_array($this->reason, self::SKIP_REASONS, true) ? 'skipped' : 'failed';
+    }
+
+    private function optimize_animated_webp(string $file, array $state): bool
+    {
+        if ('animation-v1' === ($state['optimized_profile'] ?? '')) {
+            if (!empty($state['kept_original'])) {
+                $this->reason = 'animation_no_gain';
+            }
+            return true;
+        }
+        $backup = $this->build_backup_path($file);
+        $limit = $this->safe_filesize($file);
+        $this->encoding_checkpoint();
+        $written = $this->atomic_image_write($file, 'image/webp', function (string $temporary) use ($backup, $limit): bool {
+            return $this->encode(['op' => 'animate', 'source' => $backup, 'target' => $temporary, 'mime' => 'image/webp', 'limit' => $limit]);
+        }, $file, function (string $temporary) use ($file, &$state): bool {
+            $state['pending_sha256'] = \hash_file('sha256', $temporary);
+            return $this->write_file_state($file, $state);
+        });
+        if (!$written && 'animation_no_gain' !== $this->reason) {
+            return false;
+        }
+        $state['current_sha256'] = \hash_file('sha256', $file);
+        $state['optimized_profile'] = 'animation-v1';
+        $state['kept_original'] = !$written;
+        unset($state['pending_sha256'], $state['optimized_quality']);
+        return $this->write_file_state($file, $state);
     }
 
     /**
@@ -1327,7 +1410,7 @@ class Converter
     }
 
     /** True when the best available outcome is on disk, including "no smaller copy exists". */
-    private function write_variant(string $file, string $mime, string $format): bool
+    private function write_variant(string $file, string $mime, string $format, bool $animated = false): bool
     {
         $target = $this->replace_extension($file, $format);
         if (! $this->is_processable_file($file) || ! \in_array($format, ['webp', 'avif'], true)) {
@@ -1342,7 +1425,9 @@ class Converter
         $source = $this->verified_backup($file) ? $this->build_backup_path($file) : $file;
         $options = Settings::encoding($this->encodingAttachment);
         $profile = \implode(':', [$options['preset'], $options[$format], \substr((string) \hash_file('sha256', $source), 0, 16), $this->safe_filesize($file)]);
-        if ('avif' === $format) {
+        if ($animated) {
+            $profile = 'animation-v1:' . $profile;
+        } elseif ('avif' === $format) {
             $profile = 'v2:' . $profile; // Revisit decisions made by the old AVIF-vs-WebP gate.
         }
         $webpFile = $this->replace_extension($file, 'webp');
@@ -1350,9 +1435,12 @@ class Converter
         $webpBytes = $efficient && $this->owned_variant($file, 'webp') ? $this->safe_filesize($webpFile) : 0;
         if ($efficient) $profile .= ':efficient:' . self::time_limit() . ':' . $webpBytes;
         if (($owned && ($state['variant_profile'][$format] ?? '') === $profile) || (! $owned && ($state['variant_skipped'][$format] ?? '') === $profile)) {
+            if ($animated && !$owned) {
+                $this->reason = 'animation_no_gain';
+            }
             return true;
         }
-        if ('' !== Encoder::variant_unsupported_reason($source, $mime, $format, $this->can_use_imagick())) {
+        if (!$animated && '' !== Encoder::variant_unsupported_reason($source, $mime, $format, $this->can_use_imagick())) {
             $state['variant_unsupported'][$format] = 'profile_variant';
             if (! $this->write_file_state($file, $state)) {
                 return false;
@@ -1371,7 +1459,10 @@ class Converter
         $this->encoding_checkpoint();
         $stopped = '';
         $started = \microtime(true);
-        $written = $this->atomic_image_write($target, 'image/' . $format, function (string $temporary) use ($source, $mime, $format, $options): bool {
+        $written = $this->atomic_image_write($target, 'image/' . $format, function (string $temporary) use ($source, $mime, $format, $options, $animated, $limit): bool {
+            if ($animated) {
+                return $this->encode(['op' => 'animate', 'source' => $source, 'target' => $temporary, 'mime' => $mime, 'limit' => $limit]);
+            }
             return $this->encode(['op'=>'convert','source'=>$source,'target'=>$temporary,'mime'=>$mime,'format'=>$format,'options'=>$options,'imagick'=>$this->can_use_imagick()]);
         }, $file, function (string $temporary) use ($file, $format, $limit, $webpBytes, $started, &$state, &$stopped): bool {
             $bytes = $this->safe_filesize($temporary);
@@ -1391,6 +1482,12 @@ class Converter
             $state['variant_pending'][$format] = \hash_file('sha256', $temporary);
             return $this->write_file_state($file, $state);
         });
+        if ($animated && 'animation_no_gain' === $this->reason) {
+            if ($this->skip_variant($file, $format, $profile, 'variant_size', $state, $owned)) {
+                return true;
+            }
+            $this->reason = 'variant';
+        }
         if ('' !== $stopped) return $this->skip_variant($file, $format, $profile, $stopped, $state, $owned);
         if (! $written) {
             return false;
@@ -1914,6 +2011,10 @@ class Converter
             'memory'          => __('The server does not have enough PHP memory for this image.', 'helios-images'),
             'cmyk'            => __('CMYK images are left untouched to protect their colours.', 'helios-images'),
             'animated'        => __('Animated images are left untouched.', 'helios-images'),
+            'animation_codec' => __('The server needs an Imagick build with animated WebP support. Helios kept the animation as uploaded.', 'helios-images'),
+            'animation_limits' => __('This animation exceeds the safe limits or uses an unsupported frame layout. Helios kept the original.', 'helios-images'),
+            'animation_unsupported' => __('Helios kept the original because it could not verify an equivalent WebP animation.', 'helios-images'),
+            'animation_no_gain' => __('Helios kept the animation as uploaded because the verified WebP would not save space.', 'helios-images'),
             'profile'         => __('The image has a wide-gamut colour profile. Imagick is required to keep its colours.', 'helios-images'),
             'variant_budget' => __('AVIF skipped because WebP is already small and little processing time remains.', 'helios-images'),
             'variant_webp_smaller' => __('AVIF skipped because WebP is as small or smaller.', 'helios-images'),

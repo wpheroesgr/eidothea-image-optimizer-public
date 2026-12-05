@@ -4,11 +4,11 @@ Tags: image optimization, webp, avif, compress images, performance
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.9.1
+Stable tag: 1.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Compress images and serve WebP and AVIF from your own server. No account, no limits, and every original can be restored.
+Compress images and serve WebP and AVIF from your own server. No account needed. Keep verified originals for byte-for-byte recovery.
 
 == Description ==
 
@@ -17,7 +17,7 @@ Helios makes the images on your site smaller without sending them anywhere. Ever
 = What it does =
 
 * Compresses JPEG, PNG and WebP files. A file is replaced only when the result is smaller.
-* Creates WebP and AVIF copies and shows visitors the smallest one their browser supports.
+* Creates WebP and AVIF copies with compatible image fallbacks.
 * Works with WordPress images, WooCommerce galleries and variations, and page builders such as Elementor.
 * Optimizes new uploads in the background and existing images in bulk. You can close the page.
 * Keeps a verified original and restores it byte for byte.
@@ -31,10 +31,12 @@ Helios makes the images on your site smaller without sending them anywhere. Ever
 * Exclude thumbnail sizes, folders or single files.
 * Picture tags, Apache rules, nginx rules, or file creation only.
 * Bulk actions in the Media Library, Site Health checks and WP-CLI commands.
+* Redacted support report with an administrator preview and local download.
+* Explicitly allowed image folders under wp-content on single-site WordPress, with private original backups in the database.
 
 = What it does not do =
 
-Helios has no CDN and no cloud service. Animated images, CMYK images and JPEGs that depend on an EXIF rotation flag are left unchanged, with the reason shown in the Media Library. Network filesystems and plugins that move media to remote storage are not supported.
+Helios has no CDN and no cloud service. Supported GIF animations can get a smaller WebP copy. Helios can compress animated WebP with an original backup. It verifies every frame and keeps unsupported animations, CMYK images and EXIF-rotated JPEG originals unchanged. Network filesystems and plugins that move media to remote storage are not supported.
 
 Heavy images can be replaced while keeping the attachment ID and existing source/thumbnail URLs. Replacement files must have the same MIME type and fit 10 MB / 10 megapixels. Every size is staged first; previous files remain private and interrupted commits can be recovered. External CDN/browser image caches may need invalidation.
 
@@ -42,7 +44,7 @@ Heavy images can be replaced while keeping the attachment ID and existing source
 
 1. Install and activate the plugin.
 2. Open Stoa, then Helios Image Optimizer. The recommended settings are already selected.
-3. Select Start bulk optimization.
+3. Try one image and review the results. Start bulk optimization when your settings are ready.
 
 Make an independent backup of your site before optimizing a large library.
 
@@ -81,6 +83,13 @@ Picture tags need no special CDN support. With server rules, the CDN must respec
 No, GD also works. Imagick compresses PNG better and is required for wide-gamut photos.
 
 == Changelog ==
+
+= 1.12.0 =
+* Try Helios on one selected image and review the result before starting the library rollout. Skip or resume the trial without resetting settings (#68).
+* Preview and download a redacted support report with server capabilities, settings, recent error codes and bounded delivery evidence (#69).
+* Create smaller lossless WebP animations from eligible GIF files or optimize eligible animated WebP files. Verify the composited frames, timing and loops in the isolated worker (#70).
+* Approve and preview local image folders outside the Media Library on single-site WordPress. Optimize or restore selected files at the same URLs with private originals and recovery records (#71).
+* Provide the new dashboard tools in English and Greek.
 
 = 1.9.1 =
 * Place the server notice below the WordPress screen title and add the native close button.

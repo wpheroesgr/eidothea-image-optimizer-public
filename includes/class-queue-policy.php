@@ -74,9 +74,14 @@ class Queue_Policy
 
     public static function finished(int $id): void
     {
+        self::pace_next();
+        \do_action('helios_images_queue_item_finished',$id,\time());
+    }
+
+    public static function pace_next(): void
+    {
         $delay = (int)Settings::get_option('queue_delay');
         if ($delay>0) \update_option(self::NEXT,\time()+$delay,false);
-        \do_action('helios_images_queue_item_finished',$id,\time());
     }
 
     public static function record(int $id, string $outcome, string $reason, float $elapsed): void

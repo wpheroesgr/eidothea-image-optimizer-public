@@ -3,7 +3,9 @@
 if ('cli'!==PHP_SAPI) {http_response_code(403);exit;}
 \defined('ABSPATH') || exit; // Supplied only by the fixed parent CLI bootstrap.
 require __DIR__.'/class-encoder.php';
+require __DIR__.'/class-animation.php';
 use WPHeroes\Helios\Encoder;
+use WPHeroes\Helios\Animation;
 
 
 (static function (): void {
@@ -27,6 +29,11 @@ use WPHeroes\Helios\Encoder;
         if ('compress'===$op) $ok=Encoder::compress($source,$target,$mime,$options,$imagick);
         elseif ('convert'===$op) $ok=Encoder::convert($source,$target,$mime,(string)($job['format']??''),$options,$imagick);
         elseif ('resize'===$op) $ok=Encoder::resize($source,$target,$mime,(int)($job['width']??0),(int)($job['height']??0),$imagick,(string)($job['target_mime']??''), !empty($job['fit']));
+        elseif ('animate' === $op) {
+            $outcome = Animation::encode($source, $target, $mime, (int) ($job['limit'] ?? 0));
+            echo json_encode(['ok' => 'written' === $outcome, 'animation' => $outcome]);
+            return;
+        }
         elseif ('quality_sample' === $op) {
             $sample = Encoder::quality_sample($source, $target, $mime, $options, $imagick);
             echo json_encode(['ok' => !empty($sample), 'sample' => $sample]);

@@ -617,7 +617,13 @@
         showView(first ? first.id : "helios-snapshot");
         if (first) {
             // The browser jumped to the anchor before the other views were hidden.
-            const top = () => window.requestAnimationFrame(() => window.scrollTo(0, 0));
+            const top = () => window.requestAnimationFrame(() => {
+                if (window.location.hash === "#helios-first-run") {
+                    document.getElementById("helios-first-run")?.focus();
+                } else {
+                    window.scrollTo(0, 0);
+                }
+            });
             top();
             window.addEventListener("load", top);
         }

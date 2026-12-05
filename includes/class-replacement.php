@@ -376,15 +376,24 @@ class Replacement
         <?php
     }
 
+    public static function pending_replacement_id(): int
+    {
+        // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Indexed fixed recovery key, one ID only, no count/meta/term hydration.
+        $ids = \get_posts(['post_type'=>'attachment','post_status'=>'inherit','fields'=>'ids','posts_per_page'=>1,'no_found_rows'=>true,'orderby'=>'ID','order'=>'ASC','update_post_meta_cache'=>false,'update_post_term_cache'=>false,'meta_key'=>self::JOURNAL,'meta_compare'=>'EXISTS']);
+        return (int) ($ids[0] ?? 0);
+    }
+
     public static function render_notice(): void
     {
         if(!\current_user_can('manage_options'))return;
-        // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key,WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Indexed fixed recovery keys, one ID only, no count/meta/term hydration; required to locate a pending recovery safely.
-        $ids=\get_posts(['post_type'=>'attachment','post_status'=>'inherit','fields'=>'ids','posts_per_page'=>1,'no_found_rows'=>true,'orderby'=>'ID','order'=>'ASC','update_post_meta_cache'=>false,'update_post_term_cache'=>false,'meta_key'=>self::JOURNAL,'meta_compare'=>'EXISTS']);
-        $pending=!empty($ids);
-        // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key,WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Indexed fixed recovery keys, one ID only, no count/meta/term hydration; required to locate a pending recovery safely.
-        if(!$ids)$ids=\get_posts(['post_type'=>'attachment','post_status'=>'inherit','fields'=>'ids','posts_per_page'=>1,'no_found_rows'=>true,'orderby'=>'ID','order'=>'ASC','update_post_meta_cache'=>false,'update_post_term_cache'=>false,'meta_key'=>Converter::ERROR_META_KEY,'meta_value'=>['time_limit','too_large','memory','crashed'],'meta_compare'=>'IN']);
-        if($ids)echo '<div class="notice notice-warning"><p>'.\esc_html($pending?__('An image replacement was interrupted. Recover the previous image before continuing.', 'helios-images'):__('Helios stopped a heavy or interrupted image. Replace it with a smaller file while keeping its site links.', 'helios-images')).' <a href="'.\esc_url(self::url((int)$ids[0])).'">'.\esc_html($pending?__('Recover image', 'helios-images'):__('Replace image', 'helios-images')).'</a></p></div>';
+        $id=self::pending_replacement_id();
+        $pending=0 !== $id;
+        if(!$pending) {
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key,WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Indexed fixed recovery keys, one ID only, no count/meta/term hydration; required to locate a pending recovery safely.
+            $ids=\get_posts(['post_type'=>'attachment','post_status'=>'inherit','fields'=>'ids','posts_per_page'=>1,'no_found_rows'=>true,'orderby'=>'ID','order'=>'ASC','update_post_meta_cache'=>false,'update_post_term_cache'=>false,'meta_key'=>Converter::ERROR_META_KEY,'meta_value'=>['time_limit','too_large','memory','crashed'],'meta_compare'=>'IN']);
+            $id=(int) ($ids[0] ?? 0);
+        }
+        if($id)echo '<div class="notice notice-warning"><p>'.\esc_html($pending?__('An image replacement was interrupted. Recover the previous image before continuing.', 'helios-images'):__('Helios stopped a heavy or interrupted image. Replace it with a smaller file while keeping its site links.', 'helios-images')).' <a href="'.\esc_url(self::url($id)).'">'.\esc_html($pending?__('Recover image', 'helios-images'):__('Replace image', 'helios-images')).'</a></p></div>';
     }
 
     public function notice(): void

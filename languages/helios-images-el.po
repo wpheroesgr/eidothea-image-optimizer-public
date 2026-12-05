@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Helios Image Optimizer 1.9.1\n"
+"Project-Id-Version: Helios Image Optimizer 1.12.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/helios-images\n"
 "POT-Creation-Date: 2026-12-04T11:02:29+00:00\n"
 "PO-Revision-Date: 2026-12-04 00:40+0200\n"
@@ -376,6 +376,7 @@ msgstr "Κάποιες εικόνες χρειάζονται προσοχή. Α�
 msgid "Open Helios"
 msgstr "Άνοιγμα Helios"
 
+#: includes/class-first-run.php:142
 #: includes/class-dashboard.php:86
 msgid "Media Library"
 msgstr "Βιβλιοθήκη πολυμέσων"
@@ -1950,6 +1951,7 @@ msgstr "Ανάκτηση προηγούμενης εικόνας"
 msgid "Replace this image"
 msgstr "Αντικατάσταση αυτής της εικόνας"
 
+#: includes/class-external-admin.php:100
 #: includes/class-replacement.php:374
 msgid "Back to overview"
 msgstr "Επιστροφή στην επισκόπηση"
@@ -2269,6 +2271,7 @@ msgstr "Απαραίτητο"
 msgid "Optional fallback"
 msgstr "Προαιρετική εναλλακτική"
 
+#: includes/class-first-run.php:232
 #: includes/class-server-environment.php:132 includes/class-settings.php:458
 msgid "Server checks"
 msgstr "Έλεγχοι διακομιστή"
@@ -2609,6 +2612,7 @@ msgstr "Ενότητες ρυθμίσεων"
 msgid "Overview"
 msgstr "Επισκόπηση"
 
+#: includes/class-first-run.php:232
 #: includes/class-settings.php:456 includes/class-settings.php:569
 #: includes/class-settings.php:939 includes/stoa/class-registry.php:468
 msgid "Settings"
@@ -2655,16 +2659,6 @@ msgstr ""
 #: includes/class-settings.php:541
 msgid "Open library review"
 msgstr "Άνοιγμα ελέγχου βιβλιοθήκης"
-
-#: includes/class-settings.php:545
-msgid "Optimize your library in 3 steps"
-msgstr "Βελτιστοποίηση βιβλιοθήκης σε 3 βήματα"
-
-#: includes/class-settings.php:549
-msgid "Start bulk optimization here. You can pause and resume."
-msgstr ""
-"Ξεκινήστε εδώ τη μαζική βελτιστοποίηση. Μπορείτε να την παύσετε και να τη "
-"συνεχίσετε."
 
 #: includes/class-settings.php:574
 msgid "1. Choose how to compress images"
@@ -3817,3 +3811,309 @@ msgstr ""
 #: includes/stoa/class-registry.php:506
 msgid "WooCommerce cancellation-notification controls and message context."
 msgstr "Ρυθμίσεις ειδοποιήσεων ακύρωσης WooCommerce και περιεχόμενο μηνυμάτων."
+
+#: includes/class-support-bundle.php:153
+msgid "You are not allowed to download this report."
+msgstr "Δεν έχετε δικαίωμα λήψης αυτής της αναφοράς."
+
+#: includes/class-support-bundle.php:161
+#: includes/class-support-bundle.php:187
+msgid "The support report could not be prepared."
+msgstr "Η αναφορά υποστήριξης δεν ήταν δυνατό να ετοιμαστεί."
+
+#: includes/class-support-bundle.php:180
+msgid "Prepare a support report"
+msgstr "Ετοιμάστε αναφορά υποστήριξης"
+
+#: includes/class-support-bundle.php:182
+msgid "If the problem involves delivery, run a delivery check first."
+msgstr "Αν το πρόβλημα αφορά τις λήψεις εικόνων, εκτελέστε πρώτα έναν έλεγχο προβολής."
+
+#: includes/class-support-bundle.php:183
+msgid "Review the preview for settings, recent errors and delivery results."
+msgstr "Στην προεπισκόπηση ελέγξτε τις ρυθμίσεις, τα πρόσφατα σφάλματα και τα αποτελέσματα προβολής."
+
+#: includes/class-support-bundle.php:184
+msgid "Download the report and share it with support if you choose."
+msgstr "Κατεβάστε την αναφορά και στείλτε τη στην υποστήριξη, αν θέλετε."
+
+#: includes/class-support-bundle.php:189
+msgid "Support report preview"
+msgstr "Προεπισκόπηση αναφοράς υποστήριξης"
+
+#: includes/class-support-bundle.php:193
+msgid "Download support report"
+msgstr "Λήψη αναφοράς υποστήριξης"
+
+#: includes/class-first-run.php:141
+msgid "No eligible recent images. Choose a JPEG or PNG up to 10 MB and 10 megapixels, or upload one to the Media Library."
+msgstr "Στις πρόσφατες εικόνες δεν βρέθηκε κατάλληλο αρχείο. Ανεβάστε στη Βιβλιοθήκη πολυμέσων ένα JPEG ή PNG έως 10 MB και 10 megapixel."
+
+#: includes/class-first-run.php:150
+msgid "Choose one recent image"
+msgstr "Διαλέξτε μία από τις πρόσφατες εικόνες"
+
+#: includes/class-first-run.php:152
+msgid "Select an image"
+msgstr "Επιλέξτε εικόνα"
+
+#. translators: 1: image title, 2: attachment number.
+#: includes/class-first-run.php:155
+#, php-format
+msgid "%1$s (#%2$d)"
+msgstr "%1$s (#%2$d)"
+
+#: includes/class-first-run.php:159
+msgid "Review selected image"
+msgstr "Έλεγχος επιλεγμένης εικόνας"
+
+#: includes/class-first-run.php:168
+msgid "Sample optimized."
+msgstr "Η δοκιμαστική εικόνα βελτιστοποιήθηκε."
+
+#: includes/class-first-run.php:169
+msgid "Sample optimized with some limitations."
+msgstr "Η δοκιμαστική εικόνα βελτιστοποιήθηκε με περιορισμούς."
+
+#: includes/class-first-run.php:170
+msgid "Sample left unchanged."
+msgstr "Η δοκιμαστική εικόνα έμεινε όπως ήταν."
+
+#: includes/class-first-run.php:171
+msgid "The sample could not be optimized."
+msgstr "Η δοκιμαστική εικόνα δεν μπόρεσε να βελτιστοποιηθεί."
+
+#: includes/class-first-run.php:172
+msgid "Another image job is running. Try again when it finishes."
+msgstr "Εκτελείται ήδη επεξεργασία εικόνας. Δοκιμάστε ξανά μόλις ολοκληρωθεί."
+
+#: includes/class-first-run.php:173
+msgid "This image already uses the saved settings."
+msgstr "Η εικόνα έχει ήδη βελτιστοποιηθεί με τις αποθηκευμένες ρυθμίσεις."
+
+#: includes/class-first-run.php:174
+msgid "The sample requires a working image worker and original backups."
+msgstr "Η δοκιμή χρειάζεται ενεργή επεξεργασία εικόνας και αντίγραφα πρωτοτύπων."
+
+#: includes/class-first-run.php:175
+msgid "This image is unavailable for the sample. Choose another."
+msgstr "Αυτή η εικόνα δεν είναι διαθέσιμη για δοκιμή. Διαλέξτε άλλη."
+
+#. translators: 1: original size, 2: compressed size.
+#: includes/class-first-run.php:188
+#, php-format
+msgid "Before: %1$s. After: %2$s."
+msgstr "Πριν %1$s. Μετά %2$s."
+
+#: includes/class-first-run.php:205
+msgid "Resume the first image check"
+msgstr "Συνέχεια της δοκιμής εικόνας"
+
+#: includes/class-first-run.php:220
+msgid "Try Helios on one image"
+msgstr "Δοκιμάστε το Helios σε μία εικόνα"
+
+#: includes/class-first-run.php:223
+msgid "Check your server and settings."
+msgstr "Ελέγξτε τον διακομιστή και τις ρυθμίσεις."
+
+#: includes/class-first-run.php:224
+msgid "Balanced compression is a good starting point. Keep original backups and enable WebP or AVIF if your server supports them."
+msgstr "Ξεκινήστε με ισορροπημένη συμπίεση. Κρατήστε αντίγραφα πρωτοτύπων και ενεργοποιήστε WebP ή AVIF, αν υποστηρίζονται."
+
+#: includes/class-first-run.php:225
+msgid "Your server is not ready to process images safely."
+msgstr "Ο διακομιστής χρειάζεται ρύθμιση για ασφαλή επεξεργασία εικόνων."
+
+#. translators: %s: unsupported image formats.
+#: includes/class-first-run.php:229
+#, php-format
+msgid "Unavailable formats: %s. Open Server checks for help."
+msgstr "Μη διαθέσιμες μορφές %s. Δείτε τους Ελέγχους διακομιστή για βοήθεια."
+
+#: includes/class-first-run.php:235
+msgid "Optimize one sample."
+msgstr "Βελτιστοποιήστε μία δοκιμαστική εικόνα."
+
+#. translators: %s: processing time limit in seconds.
+#: includes/class-first-run.php:237
+#, php-format
+msgid "The trial uses your saved settings and keeps an original backup. The time limit is %s seconds, including thumbnails."
+msgstr "Η δοκιμή χρησιμοποιεί τις αποθηκευμένες ρυθμίσεις και κρατά αντίγραφο πρωτοτύπου. Έχετε όριο %s δευτερολέπτων μαζί με τις μικρογραφίες."
+
+#: includes/class-first-run.php:243
+msgid "Optimize only this image"
+msgstr "Βελτιστοποίηση μόνο αυτής της εικόνας"
+
+#: includes/class-first-run.php:247
+msgid "Choose a different image"
+msgstr "Επιλογή άλλης εικόνας"
+
+#: includes/class-first-run.php:253
+msgid "Enable original backups and resolve required server checks before running a sample."
+msgstr "Πριν από τη δοκιμή, ενεργοποιήστε τα αντίγραφα πρωτοτύπων και διευθετήστε τους υποχρεωτικούς ελέγχους διακομιστή."
+
+#: includes/class-first-run.php:257
+msgid "Review the result before optimizing the library."
+msgstr "Ελέγξτε το αποτέλεσμα πριν βελτιστοποιήσετε τη βιβλιοθήκη."
+
+#: includes/class-first-run.php:258
+msgid "Review the chosen image on a page that uses it. A single image cannot predict savings for the whole library."
+msgstr "Δείτε την εικόνα σε μια σελίδα όπου εμφανίζεται. Η εκτίμηση εξοικονόμησης αφορά μόνο αυτή την εικόνα."
+
+#: includes/class-first-run.php:259
+msgid "Check how images are delivered"
+msgstr "Έλεγχος προβολής εικόνων"
+
+#: includes/class-first-run.php:260
+msgid "Open bulk optimization"
+msgstr "Άνοιγμα μαζικής βελτιστοποίησης"
+
+#: includes/class-first-run.php:264
+msgid "Skip the sample for now"
+msgstr "Παράλειψη της δοκιμής προς το παρόν"
+
+#: includes/class-converter.php:2014
+msgid "The server needs an Imagick build with animated WebP support. Helios kept the animation as uploaded."
+msgstr "Ο διακομιστής χρειάζεται Imagick με υποστήριξη κινούμενου WebP. Το Helios κράτησε το αρχικό αρχείο."
+
+#: includes/class-converter.php:2015
+msgid "This animation exceeds the safe limits or uses an unsupported frame layout. Helios kept the original."
+msgstr "Η κίνηση ξεπερνά τα όρια ασφαλείας ή έχει διάταξη καρέ που δεν υποστηρίζεται. Το Helios κράτησε το πρωτότυπο."
+
+#: includes/class-converter.php:2016
+msgid "Helios kept the original because it could not verify an equivalent WebP animation."
+msgstr "Το Helios κράτησε το πρωτότυπο επειδή δεν μπόρεσε να επαληθεύσει ισοδύναμη κίνηση WebP."
+
+#: includes/class-converter.php:2017
+msgid "Helios kept the animation as uploaded because the verified WebP would not save space."
+msgstr "Το Helios κράτησε την αρχική κίνηση επειδή το επαληθευμένο WebP δεν θα εξοικονομούσε χώρο."
+
+#: includes/class-external-admin.php:55
+msgid "Allowed folders saved."
+msgstr "Οι επιτρεπόμενοι φάκελοι αποθηκεύτηκαν."
+
+#: includes/class-external-admin.php:56
+msgid "Inventory updated. Review the files before processing them."
+msgstr "Η καταγραφή ενημερώθηκε. Ελέγξτε τα αρχεία πριν τα επεξεργαστείτε."
+
+#: includes/class-external-admin.php:57
+msgid "Enter up to five distinct, local image folders under wp-content. Protected folders and overlapping roots are excluded."
+msgstr "Ορίστε έως πέντε διαφορετικούς φακέλους εικόνων μέσα στο wp-content. Οι προστατευμένοι φάκελοι εξαιρούνται. Κάθε φάκελος πρέπει να δηλώνεται μόνο μία φορά."
+
+#: includes/class-external-admin.php:58
+msgid "The folder or file is unavailable, or a folder operation is busy."
+msgstr "Ο φάκελος ή το αρχείο είναι προσωρινά μη διαθέσιμο. Ελέγξτε μήπως εκτελείται ήδη κάποια εργασία."
+
+#: includes/class-external-admin.php:59
+msgid "This file already has a verified optimized version."
+msgstr "Αυτό το αρχείο έχει ήδη επαληθευμένη βελτιστοποιημένη έκδοση."
+
+#: includes/class-external-admin.php:60
+msgid "File optimized at the same URL. Original stored privately."
+msgstr "Το αρχείο βελτιστοποιήθηκε στο ίδιο URL. Το πρωτότυπο αποθηκεύτηκε ιδιωτικά."
+
+#: includes/class-external-admin.php:61
+msgid "Original restored at the same URL."
+msgstr "Το πρωτότυπο επανήλθε στο ίδιο URL."
+
+#: includes/class-external-admin.php:62
+msgid "Interrupted operation checked. Review the file status before continuing."
+msgstr "Η διακοπή ελέγχθηκε. Δείτε την κατάσταση του αρχείου πριν συνεχίσετε."
+
+#: includes/class-external-admin.php:63
+msgid "There is no optimized file to restore."
+msgstr "Δεν υπάρχει βελτιστοποιημένο αρχείο για επαναφορά."
+
+#: includes/class-external-admin.php:64
+msgid "The file changed outside Helios. Its existing bytes and backup were kept."
+msgstr "Το αρχείο άλλαξε εκτός Helios. Διατηρήθηκαν το υπάρχον αρχείο και το αντίγραφο ασφαλείας."
+
+#: includes/class-external-admin.php:65
+msgid "Refresh the inventory and review this file before optimizing."
+msgstr "Ενημερώστε την καταγραφή και ελέγξτε αυτό το αρχείο πριν το βελτιστοποιήσετε."
+
+#: includes/class-external-admin.php:66
+msgid "Processing is outside the configured schedule or another image was just processed. Try again when the queue allows work."
+msgstr "Η ουρά περιμένει το προγραμματισμένο ωράριο ή την παύση ανάμεσα στις εικόνες. Δοκιμάστε ξανά όταν επιτρέπεται η επεξεργασία."
+
+#: includes/class-external-admin.php:67
+msgid "File kept because compression saved less than 2%."
+msgstr "Το αρχείο διατηρήθηκε επειδή η συμπίεση εξοικονόμησε λιγότερο από 2%."
+
+#: includes/class-external-admin.php:68
+msgid "Helios could not confirm the operation. Review the pending recovery entry."
+msgstr "Το Helios δεν μπόρεσε να επιβεβαιώσει την ενέργεια. Ελέγξτε την καταχώριση ανάκτησης."
+
+#: includes/class-settings.php:549
+#: includes/class-external-admin.php:99
+msgid "Image folders outside Media Library"
+msgstr "Φάκελοι εικόνων εκτός Βιβλιοθήκης πολυμέσων"
+
+#: includes/class-external-admin.php:103
+msgid "Allowed folders"
+msgstr "Επιτρεπόμενοι φάκελοι"
+
+#: includes/class-external-admin.php:104
+msgid "Enter paths relative to wp-content, one per line. Use dedicated image folders such as site-images. Media Library uploads and protected directories are excluded."
+msgstr "Γράψτε έναν φάκελο ανά γραμμή, σε σχέση με το wp-content. Χρησιμοποιήστε φακέλους μόνο για εικόνες, όπως site-images. Τα αρχεία της Βιβλιοθήκης πολυμέσων και οι προστατευμένοι φάκελοι εξαιρούνται."
+
+#: includes/class-external-admin.php:105
+msgid "Remove a path to stop all operations in that folder. Existing private backups remain available if the folder is allowed again."
+msgstr "Αφαιρέστε τη διαδρομή για να σταματήσουν οι εργασίες στον φάκελο. Τα ιδιωτικά αντίγραφα θα είναι διαθέσιμα αν τον επιτρέψετε ξανά."
+
+#: includes/class-external-admin.php:107
+msgid "Approved image folder paths"
+msgstr "Διαδρομές επιτρεπόμενων φακέλων εικόνων"
+
+#: includes/class-external-admin.php:109
+msgid "Save allowed folders"
+msgstr "Αποθήκευση επιτρεπόμενων φακέλων"
+
+#: includes/class-external-admin.php:114
+msgid "Preview folder images"
+msgstr "Προεπισκόπηση εικόνων φακέλου"
+
+#: includes/class-external-admin.php:115
+msgid "Scan a folder, then choose JPEG, PNG or WebP files up to 4 MB and 12 megapixels. Each file keeps its URL. Originals stay private in the WordPress database."
+msgstr "Σαρώστε έναν φάκελο και επιλέξτε JPEG, PNG ή WebP έως 4 MB και 12 megapixel. Κάθε αρχείο κρατά το URL του. Τα πρωτότυπα φυλάσσονται ιδιωτικά στη βάση δεδομένων του WordPress."
+
+#: includes/class-external-admin.php:140
+msgid "Scan next batch"
+msgstr "Σάρωση επόμενης ομάδας"
+
+#: includes/class-external-admin.php:144
+msgid "Restart inventory"
+msgstr "Νέα καταγραφή"
+
+#: includes/class-external-admin.php:149
+msgid "The scan reached a limit. Allow a smaller folder if you need to review more files."
+msgstr "Η σάρωση έφτασε σε όριο. Επιτρέψτε έναν μικρότερο φάκελο αν χρειάζεται να ελέγξετε περισσότερα αρχεία."
+
+#: includes/class-external-admin.php:151
+msgid "Inventory scan finished."
+msgstr "Η καταγραφή ολοκληρώθηκε."
+
+#: includes/class-external-admin.php:152
+msgid "No eligible files in this inventory yet."
+msgstr "Δεν έχουν καταγραφεί ακόμη κατάλληλα αρχεία."
+
+#: includes/class-external-admin.php:163
+msgid "Check interrupted operation"
+msgstr "Έλεγχος διακοπής"
+
+#: includes/class-external-admin.php:164
+msgid "Restore original file"
+msgstr "Επαναφορά πρωτότυπου αρχείου"
+
+#: includes/class-external-admin.php:164
+msgid "Optimize this file"
+msgstr "Βελτιστοποίηση αυτού του αρχείου"
+
+#: includes/class-external-admin.php:170
+msgid "Next files"
+msgstr "Επόμενα αρχεία"
+
+#: includes/class-external-admin.php:171
+msgid "First files"
+msgstr "Πρώτα αρχεία"

@@ -426,6 +426,11 @@ class Settings
 
     public function render_page(): void
     {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only tab selector; the controller separately authorizes and nonces writes.
+        if (isset($_GET['external_folders']) && \class_exists(External_Admin::class)) {
+            External_Admin::render();
+            return;
+        }
         if (\class_exists(Library_Review::class) && Library_Review::selected()) {
             Library_Review::render();
             return;
@@ -535,20 +540,16 @@ class Settings
                     <?php endforeach; ?>
                 </dl>
             </div>
+            <?php First_Run::render($capabilities, $options); ?>
             <?php if (\class_exists(Library_Review::class)) : ?>
                 <section class="helios-card"><h2><?php \esc_html_e('Image library review', 'helios-images'); ?></h2>
                     <p><?php \esc_html_e('Find images worth reviewing, inspect storage and check recent actions.', 'helios-images'); ?></p>
                     <a class="button" href="<?php echo \esc_url(Library_Review::url()); ?>"><?php \esc_html_e('Open library review', 'helios-images'); ?></a>
+                    <?php if (\class_exists(External_Admin::class) && External_Inventory::available()) : ?>
+                        <a class="button" href="<?php echo \esc_url(External_Admin::url()); ?>"><?php \esc_html_e('Image folders outside Media Library', 'helios-images'); ?></a>
+                    <?php endif; ?>
                 </section>
             <?php endif; ?>
-            <details class="helios-card helios-help">
-                <summary><?php \esc_html_e('Optimize your library in 3 steps', 'helios-images'); ?></summary>
-                <ol class="helios-steps">
-                    <li><?php \esc_html_e('Choose compression and formats in Settings, then save.', 'helios-images'); ?></li>
-                    <li><?php \esc_html_e('Test one image in the Media Library and check how it looks.', 'helios-images'); ?></li>
-                    <li><?php \esc_html_e('Start bulk optimization here. You can pause and resume.', 'helios-images'); ?></li>
-                </ol>
-            </details>
             <div class="helios-card helios-download-card" data-helios-download-summary><?php echo Dashboard::download_summary(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped shared component. ?></div>
             <div data-helios-attention aria-live="polite"><?php echo $this->render_attention($counts, $status); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where it is built. ?></div>
         </section>

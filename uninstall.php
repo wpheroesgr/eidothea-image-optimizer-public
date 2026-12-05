@@ -8,6 +8,7 @@
 
 function helios_images_uninstall_site(): void
 {
+    // External folder roots, journal and private originals are retained so reinstall can recover existing files.
     foreach (['helios_images_settings', 'helios_images_bulk_state', 'helios_images_bulk_queue', 'helios_images_bulk_pause', 'helios_images_capabilities', 'helios_images_backup_access', 'helios_images_rules_version'] as $option) {
         delete_option($option);
     }

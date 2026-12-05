@@ -183,6 +183,7 @@ class Server_Environment
                 <?php \wp_nonce_field('helios_server_recheck'); ?>
                 <p><button class="button button-secondary" type="submit"><?php \esc_html_e('Recheck server', 'helios-images'); ?></button></p>
             </form>
+            <?php Support_Bundle::render($report); ?>
         </section>
         <?php
     }

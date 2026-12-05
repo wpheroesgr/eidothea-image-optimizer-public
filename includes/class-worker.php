@@ -57,7 +57,12 @@ class Worker
             $remaining=$seconds-(\microtime(true)-$started);
             if ($remaining<=0) return ['ok'=>false,'reason'=>'time_limit','elapsed'=>\microtime(true)-$started];
             $result=self::process($environment['binary'],$job,$remaining,$environment['watchdog'],$lock);
-            return ['ok'=>!empty($result['data']['ok']),'reason'=>$result['timeout']?'time_limit':(!empty($result['data']['ok'])?'':'encoder'),'elapsed'=>\microtime(true)-$started, 'sample'=>$result['data']['sample']??[]];
+            $reason = $result['timeout'] ? 'time_limit' : (!empty($result['data']['ok']) ? '' : 'encoder');
+            $animation = $result['data']['animation'] ?? '';
+            if ('encoder' === $reason && 'animate' === ($job['op'] ?? '') && \in_array($animation, ['codec', 'limits', 'unsupported', 'no_gain'], true)) {
+                $reason = 'animation_' . $animation;
+            }
+            return ['ok'=>!empty($result['data']['ok']),'reason'=>$reason,'elapsed'=>\microtime(true)-$started, 'sample'=>$result['data']['sample']??[]];
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Native lock/pipe handles are required for inherited encoder isolation; WP_Filesystem cannot represent OS handles.
         } finally {\flock($lock,LOCK_UN);\fclose($lock);}
     }

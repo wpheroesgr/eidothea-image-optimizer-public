@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Helios Image Optimizer 1.9.1\n"
+"Project-Id-Version: Helios Image Optimizer 1.12.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/helios-images\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -319,6 +319,7 @@ msgstr ""
 msgid "Open Helios"
 msgstr ""
 
+#: includes/class-first-run.php:142
 #: includes/class-dashboard.php:86
 msgid "Media Library"
 msgstr ""
@@ -1612,6 +1613,7 @@ msgstr ""
 msgid "Replace this image"
 msgstr ""
 
+#: includes/class-external-admin.php:100
 #: includes/class-replacement.php:374
 msgid "Back to overview"
 msgstr ""
@@ -1837,6 +1839,7 @@ msgstr ""
 msgid "Optional fallback"
 msgstr ""
 
+#: includes/class-first-run.php:232
 #: includes/class-server-environment.php:132
 #: includes/class-settings.php:458
 msgid "Server checks"
@@ -2125,6 +2128,7 @@ msgstr ""
 msgid "Overview"
 msgstr ""
 
+#: includes/class-first-run.php:232
 #: includes/class-settings.php:456
 #: includes/class-settings.php:569
 #: includes/class-settings.php:939
@@ -2172,14 +2176,6 @@ msgstr ""
 
 #: includes/class-settings.php:541
 msgid "Open library review"
-msgstr ""
-
-#: includes/class-settings.php:545
-msgid "Optimize your library in 3 steps"
-msgstr ""
-
-#: includes/class-settings.php:549
-msgid "Start bulk optimization here. You can pause and resume."
 msgstr ""
 
 #: includes/class-settings.php:574
@@ -3171,4 +3167,310 @@ msgstr ""
 
 #: includes/stoa/class-registry.php:506
 msgid "WooCommerce cancellation-notification controls and message context."
+msgstr ""
+
+#: includes/class-support-bundle.php:153
+msgid "You are not allowed to download this report."
+msgstr ""
+
+#: includes/class-support-bundle.php:161
+#: includes/class-support-bundle.php:187
+msgid "The support report could not be prepared."
+msgstr ""
+
+#: includes/class-support-bundle.php:180
+msgid "Prepare a support report"
+msgstr ""
+
+#: includes/class-support-bundle.php:182
+msgid "If the problem involves delivery, run a delivery check first."
+msgstr ""
+
+#: includes/class-support-bundle.php:183
+msgid "Review the preview for settings, recent errors and delivery results."
+msgstr ""
+
+#: includes/class-support-bundle.php:184
+msgid "Download the report and share it with support if you choose."
+msgstr ""
+
+#: includes/class-support-bundle.php:189
+msgid "Support report preview"
+msgstr ""
+
+#: includes/class-support-bundle.php:193
+msgid "Download support report"
+msgstr ""
+
+#: includes/class-first-run.php:141
+msgid "No eligible recent images. Choose a JPEG or PNG up to 10 MB and 10 megapixels, or upload one to the Media Library."
+msgstr ""
+
+#: includes/class-first-run.php:150
+msgid "Choose one recent image"
+msgstr ""
+
+#: includes/class-first-run.php:152
+msgid "Select an image"
+msgstr ""
+
+#. translators: 1: image title, 2: attachment number.
+#: includes/class-first-run.php:155
+#, php-format
+msgid "%1$s (#%2$d)"
+msgstr ""
+
+#: includes/class-first-run.php:159
+msgid "Review selected image"
+msgstr ""
+
+#: includes/class-first-run.php:168
+msgid "Sample optimized."
+msgstr ""
+
+#: includes/class-first-run.php:169
+msgid "Sample optimized with some limitations."
+msgstr ""
+
+#: includes/class-first-run.php:170
+msgid "Sample left unchanged."
+msgstr ""
+
+#: includes/class-first-run.php:171
+msgid "The sample could not be optimized."
+msgstr ""
+
+#: includes/class-first-run.php:172
+msgid "Another image job is running. Try again when it finishes."
+msgstr ""
+
+#: includes/class-first-run.php:173
+msgid "This image already uses the saved settings."
+msgstr ""
+
+#: includes/class-first-run.php:174
+msgid "The sample requires a working image worker and original backups."
+msgstr ""
+
+#: includes/class-first-run.php:175
+msgid "This image is unavailable for the sample. Choose another."
+msgstr ""
+
+#. translators: 1: original size, 2: compressed size.
+#: includes/class-first-run.php:188
+#, php-format
+msgid "Before: %1$s. After: %2$s."
+msgstr ""
+
+#: includes/class-first-run.php:205
+msgid "Resume the first image check"
+msgstr ""
+
+#: includes/class-first-run.php:220
+msgid "Try Helios on one image"
+msgstr ""
+
+#: includes/class-first-run.php:223
+msgid "Check your server and settings."
+msgstr ""
+
+#: includes/class-first-run.php:224
+msgid "Balanced compression is a good starting point. Keep original backups and enable WebP or AVIF if your server supports them."
+msgstr ""
+
+#: includes/class-first-run.php:225
+msgid "Your server is not ready to process images safely."
+msgstr ""
+
+#. translators: %s: unsupported image formats.
+#: includes/class-first-run.php:229
+#, php-format
+msgid "Unavailable formats: %s. Open Server checks for help."
+msgstr ""
+
+#: includes/class-first-run.php:235
+msgid "Optimize one sample."
+msgstr ""
+
+#. translators: %s: processing time limit in seconds.
+#: includes/class-first-run.php:237
+#, php-format
+msgid "The trial uses your saved settings and keeps an original backup. The time limit is %s seconds, including thumbnails."
+msgstr ""
+
+#: includes/class-first-run.php:243
+msgid "Optimize only this image"
+msgstr ""
+
+#: includes/class-first-run.php:247
+msgid "Choose a different image"
+msgstr ""
+
+#: includes/class-first-run.php:253
+msgid "Enable original backups and resolve required server checks before running a sample."
+msgstr ""
+
+#: includes/class-first-run.php:257
+msgid "Review the result before optimizing the library."
+msgstr ""
+
+#: includes/class-first-run.php:258
+msgid "Review the chosen image on a page that uses it. A single image cannot predict savings for the whole library."
+msgstr ""
+
+#: includes/class-first-run.php:259
+msgid "Check how images are delivered"
+msgstr ""
+
+#: includes/class-first-run.php:260
+msgid "Open bulk optimization"
+msgstr ""
+
+#: includes/class-first-run.php:264
+msgid "Skip the sample for now"
+msgstr ""
+
+#: includes/class-converter.php:2014
+msgid "The server needs an Imagick build with animated WebP support. Helios kept the animation as uploaded."
+msgstr ""
+
+#: includes/class-converter.php:2015
+msgid "This animation exceeds the safe limits or uses an unsupported frame layout. Helios kept the original."
+msgstr ""
+
+#: includes/class-converter.php:2016
+msgid "Helios kept the original because it could not verify an equivalent WebP animation."
+msgstr ""
+
+#: includes/class-converter.php:2017
+msgid "Helios kept the animation as uploaded because the verified WebP would not save space."
+msgstr ""
+
+#: includes/class-external-admin.php:55
+msgid "Allowed folders saved."
+msgstr ""
+
+#: includes/class-external-admin.php:56
+msgid "Inventory updated. Review the files before processing them."
+msgstr ""
+
+#: includes/class-external-admin.php:57
+msgid "Enter up to five distinct, local image folders under wp-content. Protected folders and overlapping roots are excluded."
+msgstr ""
+
+#: includes/class-external-admin.php:58
+msgid "The folder or file is unavailable, or a folder operation is busy."
+msgstr ""
+
+#: includes/class-external-admin.php:59
+msgid "This file already has a verified optimized version."
+msgstr ""
+
+#: includes/class-external-admin.php:60
+msgid "File optimized at the same URL. Original stored privately."
+msgstr ""
+
+#: includes/class-external-admin.php:61
+msgid "Original restored at the same URL."
+msgstr ""
+
+#: includes/class-external-admin.php:62
+msgid "Interrupted operation checked. Review the file status before continuing."
+msgstr ""
+
+#: includes/class-external-admin.php:63
+msgid "There is no optimized file to restore."
+msgstr ""
+
+#: includes/class-external-admin.php:64
+msgid "The file changed outside Helios. Its existing bytes and backup were kept."
+msgstr ""
+
+#: includes/class-external-admin.php:65
+msgid "Refresh the inventory and review this file before optimizing."
+msgstr ""
+
+#: includes/class-external-admin.php:66
+msgid "Processing is outside the configured schedule or another image was just processed. Try again when the queue allows work."
+msgstr ""
+
+#: includes/class-external-admin.php:67
+msgid "File kept because compression saved less than 2%."
+msgstr ""
+
+#: includes/class-external-admin.php:68
+msgid "Helios could not confirm the operation. Review the pending recovery entry."
+msgstr ""
+
+#: includes/class-settings.php:549
+#: includes/class-external-admin.php:99
+msgid "Image folders outside Media Library"
+msgstr ""
+
+#: includes/class-external-admin.php:103
+msgid "Allowed folders"
+msgstr ""
+
+#: includes/class-external-admin.php:104
+msgid "Enter paths relative to wp-content, one per line. Use dedicated image folders such as site-images. Media Library uploads and protected directories are excluded."
+msgstr ""
+
+#: includes/class-external-admin.php:105
+msgid "Remove a path to stop all operations in that folder. Existing private backups remain available if the folder is allowed again."
+msgstr ""
+
+#: includes/class-external-admin.php:107
+msgid "Approved image folder paths"
+msgstr ""
+
+#: includes/class-external-admin.php:109
+msgid "Save allowed folders"
+msgstr ""
+
+#: includes/class-external-admin.php:114
+msgid "Preview folder images"
+msgstr ""
+
+#: includes/class-external-admin.php:115
+msgid "Scan a folder, then choose JPEG, PNG or WebP files up to 4 MB and 12 megapixels. Each file keeps its URL. Originals stay private in the WordPress database."
+msgstr ""
+
+#: includes/class-external-admin.php:140
+msgid "Scan next batch"
+msgstr ""
+
+#: includes/class-external-admin.php:144
+msgid "Restart inventory"
+msgstr ""
+
+#: includes/class-external-admin.php:149
+msgid "The scan reached a limit. Allow a smaller folder if you need to review more files."
+msgstr ""
+
+#: includes/class-external-admin.php:151
+msgid "Inventory scan finished."
+msgstr ""
+
+#: includes/class-external-admin.php:152
+msgid "No eligible files in this inventory yet."
+msgstr ""
+
+#: includes/class-external-admin.php:163
+msgid "Check interrupted operation"
+msgstr ""
+
+#: includes/class-external-admin.php:164
+msgid "Restore original file"
+msgstr ""
+
+#: includes/class-external-admin.php:164
+msgid "Optimize this file"
+msgstr ""
+
+#: includes/class-external-admin.php:170
+msgid "Next files"
+msgstr ""
+
+#: includes/class-external-admin.php:171
+msgid "First files"
 msgstr ""

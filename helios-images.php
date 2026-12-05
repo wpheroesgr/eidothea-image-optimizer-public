@@ -3,7 +3,7 @@
  * Plugin Name: Helios Image Optimizer
  * Plugin URI: https://wpheroes.gr/plugins/helios-image-optimizer/
  * Description: Advanced WordPress image optimization plugin. Converts images to modern formats (WebP/AVIF), compresses and optimizes media automatically on upload.
- * Version: 1.9.1
+ * Version: 1.12.0
  * Requires at least: 6.8
  * Tested up to: 7.1
  * Requires PHP: 7.4
@@ -18,7 +18,7 @@ namespace WPHeroes\Helios;
 \defined('ABSPATH') || exit;
 
 if (! \defined('HELIOS_IMAGES_VERSION')) {
-    \define('HELIOS_IMAGES_VERSION', '1.9.1');
+    \define('HELIOS_IMAGES_VERSION', '1.12.0');
     \define('HELIOS_IMAGES_FILE', __FILE__);
     \define('HELIOS_IMAGES_PATH', plugin_dir_path(__FILE__));
     \define('HELIOS_IMAGES_URL', plugin_dir_url(__FILE__));
@@ -45,9 +45,15 @@ require_once HELIOS_IMAGES_PATH . 'includes/class-delivery-audit.php';
 require_once HELIOS_IMAGES_PATH . 'includes/class-responsive-cleanup.php';
 require_once HELIOS_IMAGES_PATH . 'includes/class-delivery.php';
 require_once HELIOS_IMAGES_PATH . 'includes/class-server-environment.php';
+require_once HELIOS_IMAGES_PATH . 'includes/class-support-bundle.php';
 require_once HELIOS_IMAGES_PATH . 'includes/class-site-health.php';
 require_once HELIOS_IMAGES_PATH . 'includes/class-replacement.php';
 require_once HELIOS_IMAGES_PATH . 'includes/class-settings.php';
+require_once HELIOS_IMAGES_PATH . 'includes/class-first-run.php';
+require_once HELIOS_IMAGES_PATH . 'includes/class-external-paths.php';
+require_once HELIOS_IMAGES_PATH . 'includes/class-external-inventory.php';
+require_once HELIOS_IMAGES_PATH . 'includes/class-external-files.php';
+require_once HELIOS_IMAGES_PATH . 'includes/class-external-admin.php';
 require_once HELIOS_IMAGES_PATH . 'includes/class-dashboard.php';
 require_once HELIOS_IMAGES_PATH . 'includes/class-download-stats.php';
 require_once HELIOS_IMAGES_PATH . 'includes/class-library-index.php';
@@ -92,6 +98,8 @@ function bootstrap(): void
 
     $converter->register_hooks();
     $settings->register_hooks();
+    (new First_Run($converter))->register();
+    External_Admin::register();
     (new Dashboard($settings))->register_hooks();
     (new Download_Stats())->register_hooks();
     Library_Review::register();
@@ -107,6 +115,7 @@ function bootstrap(): void
     (new Backup_Access($converter))->register_hooks();
     (new Site_Health())->register_hooks();
     (new Server_Environment())->register_hooks();
+    Support_Bundle::register();
     (new Replacement())->register_hooks();
     if (\class_exists(Plugin_Details::class)) {
         (new Plugin_Details())->register_hooks();
@@ -114,6 +123,8 @@ function bootstrap(): void
     if (\defined('WP_CLI') && \WP_CLI) {
         require_once HELIOS_IMAGES_PATH . 'includes/class-cli-command.php';
         \WP_CLI::add_command('helios', new Cli_Command($converter, $settings));
+        require_once HELIOS_IMAGES_PATH . 'includes/class-external-cli.php';
+        \WP_CLI::add_command('helios folders', new External_CLI());
     }
     \add_action('init', static function () use ($settings): void {
         // Bundle Greek as a fallback in both builds; WordPress language packs can supply other locales.

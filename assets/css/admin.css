@@ -371,3 +371,19 @@ body.stoa-workspace .wrap.helios-admin .helios-toggle input:checked + span { box
 .helios-library-record dt { font-weight: 600; }
 .helios-library-record dd { margin: 6px 0 0; }
 .helios-library nav [aria-current="page"] { font-weight: 600; text-decoration: underline; }
+
+#helios-first-run-image {
+    max-width: 100%;
+}
+
+.helios-external-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.helios-external-files > li {
+    padding: 8px 0;
+    border-bottom: 1px solid #dcdcde;
+    overflow-wrap: anywhere;
+}

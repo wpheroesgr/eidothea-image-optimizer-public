@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Helios Image Optimizer 1.9.0\n"
+"Project-Id-Version: Helios Image Optimizer 1.9.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/helios-images\n"
 "POT-Creation-Date: 2026-12-04T11:02:29+00:00\n"
 "PO-Revision-Date: 2026-12-04 00:40+0200\n"
@@ -324,34 +324,31 @@ msgstr "Helios · Βελτιστοποίηση εικόνων"
 msgid "Add images to see optimization and savings here."
 msgstr "Προσθέστε εικόνες για να δείτε εδώ τη βελτίωση και την εξοικονόμηση."
 
-#: includes/class-dashboard.php:59
-msgid "Original file reduction"
-msgstr "Μείωση αρχικών αρχείων"
+#: includes/class-dashboard.php:57
+msgid "Original files on your server"
+msgstr "Αρχικά αρχεία στον διακομιστή"
 
+#. translators: %s: percentage reduction of original files.
 #: includes/class-dashboard.php:63
-msgid "Space saved"
-msgstr "Εξοικονόμηση χώρου"
+#, php-format
+msgid "saved by compressing originals (%s%%)"
+msgstr "λιγότερος χώρος χάρη στη συμπίεση (%s%%)"
 
-#: includes/class-dashboard.php:68
+#: includes/class-dashboard.php:67
 msgid "Before compression"
 msgstr "Πριν από τη συμπίεση"
 
-#: includes/class-dashboard.php:69
+#: includes/class-dashboard.php:68
 msgid "After compression"
 msgstr "Μετά τη συμπίεση"
 
-#: includes/class-dashboard.php:71
-msgid ""
-"Recorded original images and thumbnails, excluding modern-format copies."
-msgstr ""
-"Καταγεγραμμένες αρχικές εικόνες και μικρογραφίες, χωρίς τα αντίγραφα "
-"σύγχρονων μορφών."
+#: includes/class-dashboard.php:70
+msgid "Original images and thumbnails only. WebP/AVIF copies and backups are separate."
+msgstr "Μόνο αρχικές εικόνες και μικρογραφίες. Τα αντίγραφα WebP/AVIF και τα αντίγραφα ασφαλείας είναι ξεχωριστά αρχεία."
 
-#: includes/class-dashboard.php:73
+#: includes/class-dashboard.php:72
 msgid "No compression results yet. Open Helios to optimize your library."
-msgstr ""
-"Δεν υπάρχουν ακόμη αποτελέσματα συμπίεσης. Ανοίξτε το Helios για να "
-"βελτιστοποιήσετε τη βιβλιοθήκη σας."
+msgstr "Δεν υπάρχουν ακόμη αποτελέσματα συμπίεσης. Ανοίξτε το Helios για να βελτιστοποιήσετε τη βιβλιοθήκη σας."
 
 #. translators: 1: current images, 2: library image count, 3: percentage.
 #: includes/class-dashboard.php:76
@@ -383,69 +380,51 @@ msgstr "Άνοιγμα Helios"
 msgid "Media Library"
 msgstr "Βιβλιοθήκη πολυμέσων"
 
-#: includes/class-dashboard.php:103
-msgid "Estimated visitor downloads"
-msgstr "Εκτιμώμενες λήψεις επισκεπτών"
-
 #: includes/class-dashboard.php:104
-msgid "Visitor downloads · estimate"
-msgstr "Λήψεις επισκεπτών · εκτίμηση"
+msgid "Image downloads for visitors"
+msgstr "Λήψεις εικόνων από επισκέπτες"
 
 #: includes/class-dashboard.php:106
-msgid ""
-"Preparing statistics. Refresh shortly; images are not being recompressed."
-msgstr ""
-"Ετοιμάζονται τα στατιστικά. Ανανεώστε σε λίγο· οι εικόνες δεν συμπιέζονται "
-"ξανά."
+msgid "Preparing statistics. Refresh shortly; images are not being recompressed."
+msgstr "Ετοιμάζονται τα στατιστικά. Ανανεώστε σε λίγο· οι εικόνες δεν συμπιέζονται ξανά."
 
 #: includes/class-dashboard.php:108
 msgid "Optimize images to see estimated download savings."
-msgstr ""
-"Βελτιστοποιήστε εικόνες για να δείτε την εκτιμώμενη εξοικονόμηση στις λήψεις."
-
-#: includes/class-dashboard.php:111
-msgid "Smaller downloads vs. before compression"
-msgstr "Μικρότερες λήψεις σε σχέση με πριν από τη συμπίεση"
+msgstr "Βελτιστοποιήστε εικόνες για να δείτε την εκτιμώμενη εξοικονόμηση στις λήψεις."
 
 #: includes/class-dashboard.php:112
-msgid "Download bytes avoided"
-msgstr "Λιγότερα δεδομένα λήψης"
+msgid "less data to download (estimate)"
+msgstr "λιγότερα δεδομένα στις λήψεις (εκτίμηση)"
 
 #: includes/class-dashboard.php:115
-msgid "Estimated download size"
-msgstr "Εκτιμώμενο μέγεθος λήψεων"
+msgid "Before optimization"
+msgstr "Πριν τη βελτιστοποίηση"
 
 #: includes/class-dashboard.php:116
-msgid "Extra savings from WebP/AVIF"
-msgstr "Πρόσθετη εξοικονόμηση από WebP/AVIF"
+msgid "With Helios (estimated)"
+msgstr "Με το Helios (εκτίμηση)"
 
-#. translators: %s: recorded attachment count.
-#: includes/class-dashboard.php:119
-msgid "Estimated file savings, not measured visitor traffic."
-msgstr "Εκτίμηση εξοικονόμησης αρχείων, όχι μέτρηση πραγματικής κίνησης."
+#. translators: 1: total download savings, 2: the part saved by WebP and AVIF.
+#: includes/class-dashboard.php:121
+#, php-format
+msgid "%1$s less to download, including %2$s saved by WebP/AVIF."
+msgstr "Συνολικά %1$s λιγότερα, από τα οποία %2$s χάρη σε WebP/AVIF."
 
-#: includes/class-dashboard.php:120
+#. translators: %s: total download savings.
+#: includes/class-dashboard.php:124
+#, php-format
+msgid "%s less to download from compression. WebP/AVIF delivery is off."
+msgstr "%s λιγότερα χάρη στη συμπίεση. Η προβολή WebP/AVIF είναι απενεργοποιημένη."
+
+#: includes/class-dashboard.php:127
 msgid "How these savings are estimated"
 msgstr "Πώς υπολογίζεται η εκτίμηση"
 
 #. translators: %s: recorded attachment count.
-#: includes/class-dashboard.php:122
+#: includes/class-dashboard.php:129
 #, php-format
-msgid ""
-"Based on %s recorded images and their thumbnails, counted once each. Enabled "
-"AVIF is preferred, then WebP/original fallback. Actual traffic depends on "
-"browser, page and cache; delivery must be verified."
-msgstr ""
-"Με βάση %s καταγεγραμμένες εικόνες και τις μικρογραφίες τους, με κάθε αρχείο "
-"να μετρά μία φορά. Προτιμάται το ενεργοποιημένο AVIF και έπειτα το WebP ή το "
-"αρχικό αρχείο. Η πραγματική κίνηση εξαρτάται από τον browser, τη σελίδα και "
-"την cache. Η παράδοση πρέπει να επαληθευτεί."
-
-#: includes/class-dashboard.php:124
-msgid "Modern-format delivery is off. This estimate uses original files only."
-msgstr ""
-"Η παράδοση σύγχρονων μορφών είναι ανενεργή. Αυτή η εκτίμηση χρησιμοποιεί "
-"μόνο τα αρχικά αρχεία."
+msgid "Helios counts each file once across %s recorded images and their thumbnails, using the formats selected in your delivery settings. Actual downloads vary by page, browser and cache."
+msgstr "Το Helios υπολογίζει το μέγεθος κάθε αρχείου μία φορά, για %s καταγεγραμμένες εικόνες και τις μικρογραφίες τους, με βάση τις ρυθμίσεις προβολής. Οι πραγματικές λήψεις διαφέρουν ανά σελίδα, πρόγραμμα περιήγησης και προσωρινή μνήμη."
 
 #: includes/class-delivery-audit.php:25
 msgid "Helios delivery sample"

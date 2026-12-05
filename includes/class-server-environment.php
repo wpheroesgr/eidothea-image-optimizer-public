@@ -85,7 +85,7 @@ class Server_Environment
         return $html . '</ul>';
     }
 
-    public static function render_summary(): void
+    public static function render_summary(bool $inline = true): void
     {
         $report = self::report();
         if (! $report['issues']) {
@@ -93,7 +93,8 @@ class Server_Environment
         }
         $tone = 'critical' === $report['status'] ? 'error' : 'warning';
         $missing = \implode(', ', \array_column($report['issues'], 'label'));
-        echo '<div class="notice notice-' . \esc_attr($tone) . ' inline"><p><strong>' . \esc_html__('Helios found server features that need attention.', 'helios-images') . '</strong> ' . \esc_html($missing) . '. <a href="' . \esc_url(self::instructions_url()) . '">' . \esc_html__('See what is missing and how to enable it', 'helios-images') . '</a></p></div>';
+        $classes = 'notice is-dismissible notice-' . $tone . ($inline ? ' inline' : '');
+        echo '<div class="' . \esc_attr($classes) . '"><p><strong>' . \esc_html__('Helios found server features that need attention.', 'helios-images') . '</strong> ' . \esc_html($missing) . '. <a href="' . \esc_url(self::instructions_url()) . '">' . \esc_html__('See what is missing and how to enable it', 'helios-images') . '</a></p></div>';
     }
 
     public function admin_notice(): void
@@ -105,7 +106,7 @@ class Server_Environment
         if (! $screen || ! \in_array($screen->base, ['dashboard', 'plugins', 'upload'], true)) {
             return;
         }
-        self::render_summary();
+        self::render_summary(false);
     }
 
     public function recheck(): void

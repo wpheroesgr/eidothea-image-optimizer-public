@@ -4,7 +4,7 @@ Tags: image optimization, webp, avif, compress images, performance
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.9.0
+Stable tag: 1.9.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,11 @@ Picture tags need no special CDN support. With server rules, the CDN must respec
 No, GD also works. Imagick compresses PNG better and is required for wide-gamut photos.
 
 == Changelog ==
+
+= 1.9.1 =
+* Place the server notice below the WordPress screen title and add the native close button.
+* Show before-and-after download estimates, explain how much of the savings comes from WebP/AVIF, and distinguish downloads from compression of original files on the server.
+* Use the clearer wording in English and Greek in the WordPress widget and Helios Overview.
 
 = 1.9.0 =
 * Rank optimization opportunities using recorded sizes, sampled delivery, dimensions, format gaps and actionable failures.

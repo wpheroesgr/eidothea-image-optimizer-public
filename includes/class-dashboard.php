@@ -53,25 +53,25 @@ class Dashboard
                 <p><?php \esc_html_e('Add images to see optimization and savings here.', 'helios-images'); ?></p>
             <?php else : ?>
                 <?php echo self::download_summary(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped shared component. ?>
-                <div class="helios-dashboard__highlights">
-                    <div class="helios-dashboard__reduction">
-                        <strong><?php echo \esc_html($source > 0 ? \number_format_i18n($reduction, 1) . '%' : '—'); ?></strong>
-                        <span><?php \esc_html_e('Original file reduction', 'helios-images'); ?></span>
-                    </div>
-                    <div class="helios-dashboard__saved">
-                        <strong><?php echo \esc_html(self::bytes($saved)); ?></strong>
-                        <span><?php \esc_html_e('Space saved', 'helios-images'); ?></span>
-                    </div>
-                </div>
-                <?php if ($source > 0) : ?>
-                    <dl class="helios-dashboard__sizes">
-                        <div><dt><?php \esc_html_e('Before compression', 'helios-images'); ?></dt><dd><?php echo \esc_html(self::bytes($source)); ?></dd></div>
-                        <div><dt><?php \esc_html_e('After compression', 'helios-images'); ?></dt><dd><?php echo \esc_html(self::bytes(\max(0, $source - $saved))); ?></dd></div>
-                    </dl>
-                    <p class="description"><?php \esc_html_e('Recorded original images and thumbnails, excluding modern-format copies.', 'helios-images'); ?></p>
-                <?php else : ?>
-                    <p><?php \esc_html_e('No compression results yet. Open Helios to optimize your library.', 'helios-images'); ?></p>
-                <?php endif; ?>
+                <section class="helios-dashboard__section">
+                    <h3><?php \esc_html_e('Original files on your server', 'helios-images'); ?></h3>
+                    <?php if ($source > 0) : ?>
+                        <p class="helios-dashboard__headline">
+                            <strong><?php echo \esc_html(self::bytes($saved)); ?></strong>
+                            <?php
+                            /* translators: %s: percentage reduction of original files. */
+                            echo \esc_html(\sprintf(__('saved by compressing originals (%s%%)', 'helios-images'), \number_format_i18n($reduction, 1)));
+                            ?>
+                        </p>
+                        <dl class="helios-dashboard__comparison">
+                            <div><dt><?php \esc_html_e('Before compression', 'helios-images'); ?></dt><dd><?php echo \esc_html(self::bytes($source)); ?></dd></div>
+                            <div><dt><?php \esc_html_e('After compression', 'helios-images'); ?></dt><dd><?php echo \esc_html(self::bytes(\max(0, $source - $saved))); ?></dd></div>
+                        </dl>
+                        <p class="description"><?php \esc_html_e('Original images and thumbnails only. WebP/AVIF copies and backups are separate.', 'helios-images'); ?></p>
+                    <?php else : ?>
+                        <p><?php \esc_html_e('No compression results yet. Open Helios to optimize your library.', 'helios-images'); ?></p>
+                    <?php endif; ?>
+                </section>
                 <?php /* translators: 1: current images, 2: library image count, 3: percentage. */ ?>
                 <p class="helios-dashboard__progress-label"><?php echo \esc_html(\sprintf(__('Library up to date: %1$s of %2$s images (%3$s%%)', 'helios-images'), \number_format_i18n($current), \number_format_i18n($total), \number_format_i18n($percent))); ?></p>
                 <progress class="helios-dashboard__progress" max="100" value="<?php echo \esc_attr((string) $percent); ?>" aria-label="<?php \esc_attr_e('Library up to date', 'helios-images'); ?>"><?php echo \esc_html($percent . '%'); ?></progress>
@@ -100,28 +100,34 @@ class Dashboard
         $stats = (new Download_Stats())->totals();
         \ob_start();
         ?>
-        <section class="helios-dashboard__downloads" aria-label="<?php \esc_attr_e('Estimated visitor downloads', 'helios-images'); ?>">
-            <h3><?php \esc_html_e('Visitor downloads · estimate', 'helios-images'); ?></h3>
+        <section class="helios-dashboard__section helios-dashboard__downloads">
+            <h3><?php \esc_html_e('Image downloads for visitors', 'helios-images'); ?></h3>
             <?php if (!$stats['ready']) : ?>
                 <p><?php \esc_html_e('Preparing statistics. Refresh shortly; images are not being recompressed.', 'helios-images'); ?></p>
             <?php elseif (empty($stats['source'])) : ?>
                 <p><?php \esc_html_e('Optimize images to see estimated download savings.', 'helios-images'); ?></p>
             <?php else : ?>
-                <div class="helios-dashboard__highlights">
-                    <div class="helios-dashboard__reduction"><strong><?php echo \esc_html(\number_format_i18n((float) $stats['percent'], 1) . '%'); ?></strong><span><?php \esc_html_e('Smaller downloads vs. before compression', 'helios-images'); ?></span></div>
-                    <div class="helios-dashboard__saved"><strong><?php echo \esc_html(self::bytes((int) $stats['saved'])); ?></strong><span><?php \esc_html_e('Download bytes avoided', 'helios-images'); ?></span></div>
-                </div>
-                <dl class="helios-dashboard__sizes">
-                    <div><dt><?php \esc_html_e('Estimated download size', 'helios-images'); ?></dt><dd><?php echo \esc_html(self::bytes((int) $stats['download'])); ?></dd></div>
-                    <div><dt><?php \esc_html_e('Extra savings from WebP/AVIF', 'helios-images'); ?></dt><dd><?php echo \esc_html(self::bytes((int) $stats['extra'])); ?></dd></div>
+                <p class="helios-dashboard__headline">
+                    <strong><?php echo \esc_html(\number_format_i18n((float) $stats['percent'], 1) . '%'); ?></strong>
+                    <?php \esc_html_e('less data to download (estimate)', 'helios-images'); ?>
+                </p>
+                <dl class="helios-dashboard__comparison">
+                    <div><dt><?php \esc_html_e('Before optimization', 'helios-images'); ?></dt><dd><?php echo \esc_html(self::bytes((int) $stats['source'])); ?></dd></div>
+                    <div><dt><?php \esc_html_e('With Helios (estimated)', 'helios-images'); ?></dt><dd><?php echo \esc_html(self::bytes((int) $stats['download'])); ?></dd></div>
                 </dl>
-                <?php /* translators: %s: recorded attachment count. */ ?>
-                <p class="description"><?php \esc_html_e('Estimated file savings, not measured visitor traffic.', 'helios-images'); ?></p>
+                <p class="helios-dashboard__breakdown">
+                    <?php if ($stats['active']) : ?>
+                        <?php /* translators: 1: total download savings, 2: the part saved by WebP and AVIF. */ ?>
+                        <?php echo \esc_html(\sprintf(__('%1$s less to download, including %2$s saved by WebP/AVIF.', 'helios-images'), self::bytes((int) $stats['saved']), self::bytes((int) $stats['extra']))); ?>
+                    <?php else : ?>
+                        <?php /* translators: %s: total download savings. */ ?>
+                        <?php echo \esc_html(\sprintf(__('%s less to download from compression. WebP/AVIF delivery is off.', 'helios-images'), self::bytes((int) $stats['saved']))); ?>
+                    <?php endif; ?>
+                </p>
                 <details class="helios-help"><summary><?php \esc_html_e('How these savings are estimated', 'helios-images'); ?></summary>
                     <?php /* translators: %s: recorded attachment count. */ ?>
-                    <p class="description"><?php echo \esc_html(\sprintf(__('Based on %s recorded images and their thumbnails, counted once each. Enabled AVIF is preferred, then WebP/original fallback. Actual traffic depends on browser, page and cache; delivery must be verified.', 'helios-images'), \number_format_i18n((int) $stats['records']))); ?></p>
+                    <p class="description"><?php echo \esc_html(\sprintf(__('Helios counts each file once across %s recorded images and their thumbnails, using the formats selected in your delivery settings. Actual downloads vary by page, browser and cache.', 'helios-images'), \number_format_i18n((int) $stats['records']))); ?></p>
                 </details>
-                <?php if (!$stats['active']) : ?><p><?php \esc_html_e('Modern-format delivery is off. This estimate uses original files only.', 'helios-images'); ?></p><?php endif; ?>
             <?php endif; ?>
         </section>
         <?php

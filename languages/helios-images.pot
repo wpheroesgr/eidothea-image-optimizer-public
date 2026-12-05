@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Helios Image Optimizer 1.9.0\n"
+"Project-Id-Version: Helios Image Optimizer 1.9.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/helios-images\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -267,27 +267,29 @@ msgstr ""
 msgid "Add images to see optimization and savings here."
 msgstr ""
 
-#: includes/class-dashboard.php:59
-msgid "Original file reduction"
+#: includes/class-dashboard.php:57
+msgid "Original files on your server"
 msgstr ""
 
+#. translators: %s: percentage reduction of original files.
 #: includes/class-dashboard.php:63
-msgid "Space saved"
+#, php-format
+msgid "saved by compressing originals (%s%%)"
 msgstr ""
 
-#: includes/class-dashboard.php:68
+#: includes/class-dashboard.php:67
 msgid "Before compression"
 msgstr ""
 
-#: includes/class-dashboard.php:69
+#: includes/class-dashboard.php:68
 msgid "After compression"
 msgstr ""
 
-#: includes/class-dashboard.php:71
-msgid "Recorded original images and thumbnails, excluding modern-format copies."
+#: includes/class-dashboard.php:70
+msgid "Original images and thumbnails only. WebP/AVIF copies and backups are separate."
 msgstr ""
 
-#: includes/class-dashboard.php:73
+#: includes/class-dashboard.php:72
 msgid "No compression results yet. Open Helios to optimize your library."
 msgstr ""
 
@@ -321,12 +323,8 @@ msgstr ""
 msgid "Media Library"
 msgstr ""
 
-#: includes/class-dashboard.php:103
-msgid "Estimated visitor downloads"
-msgstr ""
-
 #: includes/class-dashboard.php:104
-msgid "Visitor downloads · estimate"
+msgid "Image downloads for visitors"
 msgstr ""
 
 #: includes/class-dashboard.php:106
@@ -337,39 +335,38 @@ msgstr ""
 msgid "Optimize images to see estimated download savings."
 msgstr ""
 
-#: includes/class-dashboard.php:111
-msgid "Smaller downloads vs. before compression"
-msgstr ""
-
 #: includes/class-dashboard.php:112
-msgid "Download bytes avoided"
+msgid "less data to download (estimate)"
 msgstr ""
 
 #: includes/class-dashboard.php:115
-msgid "Estimated download size"
+msgid "Before optimization"
 msgstr ""
 
 #: includes/class-dashboard.php:116
-msgid "Extra savings from WebP/AVIF"
+msgid "With Helios (estimated)"
 msgstr ""
 
-#. translators: %s: recorded attachment count.
-#: includes/class-dashboard.php:119
-msgid "Estimated file savings, not measured visitor traffic."
+#. translators: 1: total download savings, 2: the part saved by WebP and AVIF.
+#: includes/class-dashboard.php:121
+#, php-format
+msgid "%1$s less to download, including %2$s saved by WebP/AVIF."
 msgstr ""
 
-#: includes/class-dashboard.php:120
+#. translators: %s: total download savings.
+#: includes/class-dashboard.php:124
+#, php-format
+msgid "%s less to download from compression. WebP/AVIF delivery is off."
+msgstr ""
+
+#: includes/class-dashboard.php:127
 msgid "How these savings are estimated"
 msgstr ""
 
 #. translators: %s: recorded attachment count.
-#: includes/class-dashboard.php:122
+#: includes/class-dashboard.php:129
 #, php-format
-msgid "Based on %s recorded images and their thumbnails, counted once each. Enabled AVIF is preferred, then WebP/original fallback. Actual traffic depends on browser, page and cache; delivery must be verified."
-msgstr ""
-
-#: includes/class-dashboard.php:124
-msgid "Modern-format delivery is off. This estimate uses original files only."
+msgid "Helios counts each file once across %s recorded images and their thumbnails, using the formats selected in your delivery settings. Actual downloads vary by page, browser and cache."
 msgstr ""
 
 #: includes/class-delivery-audit.php:25

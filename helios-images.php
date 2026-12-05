@@ -1,11 +1,10 @@
 <?php
 /**
  * Plugin Name: Helios Image Optimizer
- * Plugin URI: https://wpheroes.gr/plugins/helios-image-optimizer/
+ * Plugin URI: https://github.com/wpheroesgr/helios-image-optimizer-public
  * Description: Advanced WordPress image optimization plugin. Converts images to modern formats (WebP/AVIF), compresses and optimizes media automatically on upload.
- * Version: 1.16.0
+ * Version: 1.16.1
  * Requires at least: 6.8
- * Tested up to: 7.1
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
@@ -18,7 +17,7 @@ namespace WPHeroes\Helios;
 \defined('ABSPATH') || exit;
 
 if (! \defined('HELIOS_IMAGES_VERSION')) {
-    \define('HELIOS_IMAGES_VERSION', '1.16.0');
+    \define('HELIOS_IMAGES_VERSION', '1.16.1');
     \define('HELIOS_IMAGES_FILE', __FILE__);
     \define('HELIOS_IMAGES_PATH', plugin_dir_path(__FILE__));
     \define('HELIOS_IMAGES_URL', plugin_dir_url(__FILE__));

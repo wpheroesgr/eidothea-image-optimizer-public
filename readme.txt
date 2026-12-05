@@ -4,7 +4,7 @@ Tags: image optimization, webp, avif, compress images, performance
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.16.0
+Stable tag: 1.16.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,7 +21,7 @@ Helios makes the images on your site smaller without sending them anywhere. Ever
 * Works with WordPress images, WooCommerce galleries and variations, and page builders such as Elementor.
 * Optimizes new uploads in the background and existing images in bulk. You can close the page.
 * Keeps a verified original and restores it byte for byte.
-* Keeps wide-gamut colours, such as photos from an iPhone, when Imagick is available.
+* Preserves wide-gamut colour profiles when the selected format is supported by Imagick.
 * Removes its backups and copies when you delete an image.
 
 = Control =
@@ -52,7 +52,7 @@ Make an independent backup of your site before optimizing a large library.
 
 = Are my images sent to another server? =
 
-No. Helios makes no requests to other servers. It only requests two small test files from your own site to check that originals are private. All processing happens on your server.
+Image processing runs on your server. Helios requests two small test files to verify backup privacy. When you run delivery or image-size checks, it requests pages or public image URLs from your site, including URLs served by your configured CDN. Browser-based checks load your selected pages and their usual resources. Helios does not send files to an image optimization service.
 
 = Can I undo everything? =
 
@@ -86,12 +86,6 @@ Picture tags need no special CDN support. With server rules, the CDN must respec
 2. Provide a PHP CLI that matches the site's PHP version and has the image extensions enabled. Helios needs PHP process functions including `proc_open` and `proc_terminate`, plus the `timeout` utility or CLI `pcntl_alarm` and `pcntl_signal` to stop slow work safely.
 3. Open Helios → Server checks to see what the site detected and what to ask your host to enable.
 
-== Screenshots ==
-
-1. Overview of image optimization, download estimates, and library progress.
-2. One-image trial with the result, file sizes, and the next step for the library.
-3. Server checks with detected image formats, hosting requirements, and diagnostics.
-
 = Which diagnostics can WordPress tools read? =
 
 On WordPress 6.9 or later, administrators can discover the read-only abilities
@@ -101,7 +95,18 @@ manage_options capability for the selected site. The abilities read existing
 records. They do not start an optimization, run a delivery check or change settings.
 The existing Helios REST API and WP-CLI commands still work on WordPress 6.8.
 
+== Screenshots ==
+
+1. Overview of image optimization, download estimates, and library progress.
+2. One-image trial with the result, file sizes, and the next step for the library.
+3. Server checks with detected image formats, hosting requirements, and diagnostics.
+
 == Changelog ==
+
+= 1.16.1 =
+* Keep the compatibility listing in the WordPress readme and link to the public Helios project as the plugin homepage.
+* Place the diagnostics question in the FAQ and explain when backup privacy, image sizing and delivery checks make requests. Clarify format requirements for preserving colour profiles.
+* Validate the Directory package with Plugin Check 2.2.0.
 
 = 1.16.0 =
 * Expose saved queue status, recorded WebP and AVIF support and the latest delivery sample summary to authorized administrators on WordPress 6.9 or newer (#93).

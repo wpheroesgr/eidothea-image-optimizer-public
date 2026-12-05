@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Helios Image Optimizer 1.16.0\n"
+"Project-Id-Version: Helios Image Optimizer 1.16.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/helios-images\n"
 "POT-Creation-Date: 2026-12-04T11:02:29+00:00\n"
 "PO-Revision-Date: 2026-12-04 00:40+0200\n"

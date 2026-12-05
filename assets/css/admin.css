@@ -361,6 +361,11 @@ body.stoa-workspace .wrap.helios-admin .helios-toggle input:checked + span { box
 .helios-panel .helios-help > summary { cursor: pointer; }
 
 #helios-audit-frame { max-width: 100%; max-height: 430px; overflow: auto; }
+#helios-baseline { border-top: 1px solid var(--helios-line); margin-top: 1rem; padding-top: 0.75rem; }
+.helios-baseline-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.helios-baseline-result { margin-block: 0.75rem; }
+.helios-baseline-images > li { border-top: 1px solid var(--helios-line); padding-block: 0.5rem; }
+#helios-baseline code { overflow-wrap: anywhere; }
 
 
 .helios-library .helios-card { margin-block: 16px; }

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Helios Image Optimizer 1.14.0\n"
+"Project-Id-Version: Helios Image Optimizer 1.15.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/helios-images\n"
 "POT-Creation-Date: 2026-12-04T11:02:29+00:00\n"
 "PO-Revision-Date: 2026-12-04 00:40+0200\n"
@@ -4491,3 +4491,191 @@ msgstr "Δεν ήταν δυνατή η αποθήκευση των νέων δ�
 #: includes/class-replacement.php:114
 msgid "Restore the image dimensions before replacing this file."
 msgstr "Επαναφέρετε τις διαστάσεις της εικόνας πριν αντικαταστήσετε αυτό το αρχείο."
+
+#: includes/class-delivery-audit.php:30
+msgid "Saved page is no longer available for sampling:"
+msgstr "Η αποθηκευμένη σελίδα δεν είναι πλέον διαθέσιμη για έλεγχο:"
+
+#: includes/class-delivery-audit.php:31
+msgid "Delivery baseline saved."
+msgstr "Η βάση σύγκρισης αποθηκεύτηκε."
+
+#: includes/class-delivery-audit.php:32
+msgid "Delivery baseline removed."
+msgstr "Η βάση σύγκρισης διαγράφηκε."
+
+#: includes/class-delivery-audit.php:33
+msgid "Page check finished."
+msgstr "Ο έλεγχος σελίδων ολοκληρώθηκε."
+
+#: includes/class-delivery-audit.php:93
+msgid "Save a delivery baseline before running a recheck."
+msgstr "Αποθηκεύστε μια βάση σύγκρισης πριν τον επανέλεγχο."
+
+#: includes/class-delivery-audit.php:299
+msgid "The delivery baseline could not be saved."
+msgstr "Δεν ήταν δυνατή η αποθήκευση της βάσης σύγκρισης."
+
+#: includes/class-delivery-audit.php:452
+msgid "Delivery baseline"
+msgstr "Βάση σύγκρισης παράδοσης"
+
+#: includes/class-delivery-audit.php:453
+msgid "Save the current sample, then recheck the same pages after a change to your theme, CDN or cache."
+msgstr "Αποθηκεύστε το τρέχον δείγμα. Μετά από αλλαγή στο θέμα, στο CDN ή στην cache, ελέγξτε ξανά τις ίδιες σελίδες."
+
+#: includes/class-delivery-audit.php:454
+msgid "Saving again replaces the previous baseline."
+msgstr "Κάθε νέα αποθήκευση αντικαθιστά την προηγούμενη βάση."
+
+#: includes/class-delivery-audit.php:455
+msgid "Sample scope and retention"
+msgstr "Τι καλύπτει το δείγμα και πόσο διατηρείται"
+
+#: includes/class-delivery-audit.php:456
+msgid "Helios keeps one dated baseline on this site for up to 30 days. It samples up to six images per viewport on each of three pages. Use the same browser and device for a comparable recheck."
+msgstr "Το Helios κρατά μία χρονολογημένη βάση σε αυτόν τον ιστότοπο για έως 30 ημέρες. Ελέγχει έως έξι εικόνες ανά προβολή σε καθεμία από τις τρεις σελίδες. Για συγκρίσιμο επανέλεγχο, χρησιμοποιήστε τον ίδιο browser και την ίδια συσκευή."
+
+#: includes/class-delivery-audit.php:457
+msgid "Browser observations are separate from anonymous HTTP probes. These manual checks do not measure visitor traffic, change images or clear caches."
+msgstr "Οι παρατηρήσεις στον συνδεδεμένο browser και οι ανώνυμοι έλεγχοι HTTP εμφανίζονται χωριστά. Οι χειροκίνητοι έλεγχοι αφήνουν τις εικόνες και την cache άθικτες. Για την κίνηση επισκεπτών χρειάζεστε στοιχεία επισκεψιμότητας."
+
+#: includes/class-delivery-audit.php:463
+msgid "Check and save baseline"
+msgstr "Έλεγχος και αποθήκευση βάσης"
+
+#: includes/class-delivery-audit.php:464
+msgid "Recheck saved pages"
+msgstr "Επανέλεγχος αποθηκευμένων σελίδων"
+
+#: includes/class-delivery-audit.php:465
+msgid "Remove baseline"
+msgstr "Διαγραφή βάσης σύγκρισης"
+
+#: includes/class-delivery-baseline.php:114
+msgid "No delivery baseline saved."
+msgstr "Δεν υπάρχει αποθηκευμένη βάση σύγκρισης."
+
+#. translators: %s: date and time a delivery baseline was saved.
+#: includes/class-delivery-baseline.php:116
+#, php-format
+msgid "Baseline saved %s"
+msgstr "Η βάση αποθηκεύτηκε στις %s"
+
+#: includes/class-delivery-baseline.php:125
+msgid "Signed-in browser comparison"
+msgstr "Σύγκριση στον συνδεδεμένο browser"
+
+#. translators: 1: sample viewport width; 2: sample viewport height, both in CSS pixels.
+#: includes/class-delivery-baseline.php:131
+#, php-format
+msgid "Mobile · %1$d × %2$d px"
+msgstr "Κινητό · %1$d × %2$d px"
+
+#. translators: 1: sample viewport width; 2: sample viewport height, both in CSS pixels.
+#: includes/class-delivery-baseline.php:131
+#, php-format
+msgid "Desktop · %1$d × %2$d px"
+msgstr "Υπολογιστής · %1$d × %2$d px"
+
+#: includes/class-delivery-baseline.php:134
+msgid "Browser evidence unavailable in one or both checks."
+msgstr "Δεν υπάρχουν στοιχεία του browser σε έναν ή και στους δύο ελέγχους."
+
+#: includes/class-delivery-baseline.php:138
+msgid "Browser or viewport settings differ. Browser results are not comparable."
+msgstr "Ο browser ή οι ρυθμίσεις προβολής διαφέρουν. Η σύγκριση δεν είναι διαθέσιμη."
+
+#: includes/class-delivery-baseline.php:142
+msgid "Partial sample. Some images were outside the scope or did not finish loading."
+msgstr "Μερικό δείγμα. Κάποιες εικόνες έμειναν εκτός ελέγχου ή δεν φορτώθηκαν πλήρως."
+
+#: includes/class-delivery-baseline.php:156
+msgid "Baseline"
+msgstr "Βάση σύγκρισης"
+
+#: includes/class-delivery-baseline.php:157
+msgid "Recheck"
+msgstr "Επανέλεγχος"
+
+#: includes/class-delivery-baseline.php:158
+msgid "Selected URL changed."
+msgstr "Το URL που επιλέχθηκε άλλαξε."
+
+#: includes/class-delivery-baseline.php:161
+msgid "Now falls back to an original format."
+msgstr "Τώρα χρησιμοποιείται η αρχική μορφή εικόνας."
+
+#: includes/class-delivery-baseline.php:162
+msgid "Now selects the original URL. Response format is inferred from the URL."
+msgstr "Τώρα επιλέγεται το αρχικό URL. Η μορφή εκτιμάται από το URL."
+
+#: includes/class-delivery-baseline.php:169
+msgid "No images could be matched across these samples."
+msgstr "Δεν βρέθηκαν εικόνες που να αντιστοιχούν μεταξύ των δύο δειγμάτων."
+
+#: includes/class-delivery-baseline.php:171
+msgid "Unmatched image observations"
+msgstr "Εικόνες χωρίς αντιστοίχιση"
+
+#: includes/class-delivery-baseline.php:172
+msgid "Baseline only"
+msgstr "Μόνο στη βάση σύγκρισης"
+
+#: includes/class-delivery-baseline.php:172
+msgid "Recheck only"
+msgstr "Μόνο στον επανέλεγχο"
+
+#: includes/class-delivery-baseline.php:185
+msgid "Unknown format"
+msgstr "Άγνωστη μορφή"
+
+#. translators: %s: image format suggested by the observed URL, such as WEBP.
+#: includes/class-delivery-baseline.php:188
+#, php-format
+msgid "%s from URL"
+msgstr "%s βάσει URL"
+
+#: includes/class-delivery-baseline.php:190
+msgid "Size unavailable"
+msgstr "Μέγεθος μη διαθέσιμο"
+
+#: includes/class-delivery-baseline.php:196
+msgid "Comparable byte change unavailable."
+msgstr "Δεν υπάρχουν συγκρίσιμα μεγέθη αρχείων."
+
+#: includes/class-delivery-baseline.php:198
+msgid "Observed file size did not change."
+msgstr "Το μέγεθος του αρχείου στο δείγμα έμεινε ίδιο."
+
+#. translators: %s: amount of image body data by which the new sample is larger or smaller.
+#: includes/class-delivery-baseline.php:200
+#, php-format
+msgid "Observed file is %s larger."
+msgstr "Το αρχείο στο δείγμα είναι κατά %s μεγαλύτερο."
+
+#. translators: %s: amount of image body data by which the new sample is larger or smaller.
+#: includes/class-delivery-baseline.php:200
+#, php-format
+msgid "Observed file is %s smaller."
+msgstr "Το αρχείο στο δείγμα είναι κατά %s μικρότερο."
+
+#: includes/class-delivery-baseline.php:206
+msgid "Separate anonymous HTTP probes"
+msgstr "Ξεχωριστοί ανώνυμοι έλεγχοι HTTP"
+
+#: includes/class-delivery-baseline.php:207
+msgid "Baseline probes"
+msgstr "HTTP έλεγχοι βάσης"
+
+#: includes/class-delivery-baseline.php:207
+msgid "Recheck probes"
+msgstr "HTTP έλεγχοι επανελέγχου"
+
+#: includes/class-delivery-baseline.php:209
+msgid "No public probe evidence."
+msgstr "Δεν υπάρχουν στοιχεία ανώνυμου ελέγχου."
+
+#: includes/class-delivery-baseline.php:218
+msgid "Response differs from disk. It may be cached or served in another format."
+msgstr "Η απόκριση διαφέρει από το αρχείο στον διακομιστή. Ίσως προέρχεται από cache ή χρησιμοποιεί άλλη μορφή."

@@ -4,7 +4,7 @@ Tags: image optimization, webp, avif, compress images, performance
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.14.0
+Stable tag: 1.15.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,11 @@ Picture tags need no special CDN support. With server rules, the CDN must respec
 3. Server checks with detected image formats, hosting requirements, and diagnostics.
 
 == Changelog ==
+
+= 1.15.0 =
+* Save one dated delivery baseline for up to three published pages, including the WooCommerce shop and product pages. Recheck the same pages at fixed mobile and desktop viewport sizes (#92).
+* See changed image URLs, fallbacks and known response-size differences. Browser evidence stays separate from anonymous HTTP probes, with explicit partial and unavailable results (#92).
+* The English and Greek workflow is manual. Baselines stay on the site for up to 30 days and can be removed at any time. Rechecks leave images and cache settings untouched.
 
 = 1.14.0 =
 * Select up to five existing Media Library images and preview the proposed dimensions, an actual sample and separate size estimates. Review and apply one image at a time (#91).

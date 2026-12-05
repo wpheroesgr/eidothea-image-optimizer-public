@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Helios Image Optimizer 1.14.0\n"
+"Project-Id-Version: Helios Image Optimizer 1.15.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/helios-images\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3847,4 +3847,192 @@ msgstr ""
 
 #: includes/class-replacement.php:114
 msgid "Restore the image dimensions before replacing this file."
+msgstr ""
+
+#: includes/class-delivery-audit.php:30
+msgid "Saved page is no longer available for sampling:"
+msgstr ""
+
+#: includes/class-delivery-audit.php:31
+msgid "Delivery baseline saved."
+msgstr ""
+
+#: includes/class-delivery-audit.php:32
+msgid "Delivery baseline removed."
+msgstr ""
+
+#: includes/class-delivery-audit.php:33
+msgid "Page check finished."
+msgstr ""
+
+#: includes/class-delivery-audit.php:93
+msgid "Save a delivery baseline before running a recheck."
+msgstr ""
+
+#: includes/class-delivery-audit.php:299
+msgid "The delivery baseline could not be saved."
+msgstr ""
+
+#: includes/class-delivery-audit.php:452
+msgid "Delivery baseline"
+msgstr ""
+
+#: includes/class-delivery-audit.php:453
+msgid "Save the current sample, then recheck the same pages after a change to your theme, CDN or cache."
+msgstr ""
+
+#: includes/class-delivery-audit.php:454
+msgid "Saving again replaces the previous baseline."
+msgstr ""
+
+#: includes/class-delivery-audit.php:455
+msgid "Sample scope and retention"
+msgstr ""
+
+#: includes/class-delivery-audit.php:456
+msgid "Helios keeps one dated baseline on this site for up to 30 days. It samples up to six images per viewport on each of three pages. Use the same browser and device for a comparable recheck."
+msgstr ""
+
+#: includes/class-delivery-audit.php:457
+msgid "Browser observations are separate from anonymous HTTP probes. These manual checks do not measure visitor traffic, change images or clear caches."
+msgstr ""
+
+#: includes/class-delivery-audit.php:463
+msgid "Check and save baseline"
+msgstr ""
+
+#: includes/class-delivery-audit.php:464
+msgid "Recheck saved pages"
+msgstr ""
+
+#: includes/class-delivery-audit.php:465
+msgid "Remove baseline"
+msgstr ""
+
+#: includes/class-delivery-baseline.php:114
+msgid "No delivery baseline saved."
+msgstr ""
+
+#. translators: %s: date and time a delivery baseline was saved.
+#: includes/class-delivery-baseline.php:116
+#, php-format
+msgid "Baseline saved %s"
+msgstr ""
+
+#: includes/class-delivery-baseline.php:125
+msgid "Signed-in browser comparison"
+msgstr ""
+
+#. translators: 1: sample viewport width; 2: sample viewport height, both in CSS pixels.
+#: includes/class-delivery-baseline.php:131
+#, php-format
+msgid "Mobile · %1$d × %2$d px"
+msgstr ""
+
+#. translators: 1: sample viewport width; 2: sample viewport height, both in CSS pixels.
+#: includes/class-delivery-baseline.php:131
+#, php-format
+msgid "Desktop · %1$d × %2$d px"
+msgstr ""
+
+#: includes/class-delivery-baseline.php:134
+msgid "Browser evidence unavailable in one or both checks."
+msgstr ""
+
+#: includes/class-delivery-baseline.php:138
+msgid "Browser or viewport settings differ. Browser results are not comparable."
+msgstr ""
+
+#: includes/class-delivery-baseline.php:142
+msgid "Partial sample. Some images were outside the scope or did not finish loading."
+msgstr ""
+
+#: includes/class-delivery-baseline.php:156
+msgid "Baseline"
+msgstr ""
+
+#: includes/class-delivery-baseline.php:157
+msgid "Recheck"
+msgstr ""
+
+#: includes/class-delivery-baseline.php:158
+msgid "Selected URL changed."
+msgstr ""
+
+#: includes/class-delivery-baseline.php:161
+msgid "Now falls back to an original format."
+msgstr ""
+
+#: includes/class-delivery-baseline.php:162
+msgid "Now selects the original URL. Response format is inferred from the URL."
+msgstr ""
+
+#: includes/class-delivery-baseline.php:169
+msgid "No images could be matched across these samples."
+msgstr ""
+
+#: includes/class-delivery-baseline.php:171
+msgid "Unmatched image observations"
+msgstr ""
+
+#: includes/class-delivery-baseline.php:172
+msgid "Baseline only"
+msgstr ""
+
+#: includes/class-delivery-baseline.php:172
+msgid "Recheck only"
+msgstr ""
+
+#: includes/class-delivery-baseline.php:185
+msgid "Unknown format"
+msgstr ""
+
+#. translators: %s: image format suggested by the observed URL, such as WEBP.
+#: includes/class-delivery-baseline.php:188
+#, php-format
+msgid "%s from URL"
+msgstr ""
+
+#: includes/class-delivery-baseline.php:190
+msgid "Size unavailable"
+msgstr ""
+
+#: includes/class-delivery-baseline.php:196
+msgid "Comparable byte change unavailable."
+msgstr ""
+
+#: includes/class-delivery-baseline.php:198
+msgid "Observed file size did not change."
+msgstr ""
+
+#. translators: %s: amount of image body data by which the new sample is larger or smaller.
+#: includes/class-delivery-baseline.php:200
+#, php-format
+msgid "Observed file is %s larger."
+msgstr ""
+
+#. translators: %s: amount of image body data by which the new sample is larger or smaller.
+#: includes/class-delivery-baseline.php:200
+#, php-format
+msgid "Observed file is %s smaller."
+msgstr ""
+
+#: includes/class-delivery-baseline.php:206
+msgid "Separate anonymous HTTP probes"
+msgstr ""
+
+#: includes/class-delivery-baseline.php:207
+msgid "Baseline probes"
+msgstr ""
+
+#: includes/class-delivery-baseline.php:207
+msgid "Recheck probes"
+msgstr ""
+
+#: includes/class-delivery-baseline.php:209
+msgid "No public probe evidence."
+msgstr ""
+
+#: includes/class-delivery-baseline.php:218
+msgid "Response differs from disk. It may be cached or served in another format."
 msgstr ""

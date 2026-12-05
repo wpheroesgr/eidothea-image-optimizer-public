@@ -26,6 +26,7 @@ function helios_images_uninstall_site(): void
     wp_unschedule_hook('helios_images_process_upload');
     wp_unschedule_hook('helios_images_index_downloads');
     delete_option('helios_images_download_index');
+    delete_transient('helios_delivery_baseline_v1');
     foreach (['source', 'original', 'webp', 'avif', 'avif_webp'] as $field) {
         delete_post_meta_by_key('_helios_download_' . $field);
     }

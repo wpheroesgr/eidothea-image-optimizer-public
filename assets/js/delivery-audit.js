@@ -7,6 +7,12 @@
     const status = document.getElementById('helios-audit-status');
     const results = document.getElementById('helios-audit-results');
     const host = document.getElementById('helios-audit-frame');
+    const save = document.getElementById('helios-baseline-save');
+    const recheck = document.getElementById('helios-baseline-recheck');
+    const remove = document.getElementById('helios-baseline-remove');
+    const baselineStatus = document.getElementById('helios-baseline-status');
+    const baselineResults = document.getElementById('helios-baseline-results');
+    let hasBaseline = !recheck.disabled;
     const post = async (action, data) => {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 25000);
@@ -60,9 +66,10 @@
             const isImage = el.tagName === 'IMG';
             const inline = /background-image\s*:/i.test(el.getAttribute('style') || '');
             if (!isImage && !inline && !(el === lcpElement && lcpUrl)) return;
-            let selected = '', candidates = [], sizes = '', candidateWidths = [];
+            let selected = '', image = '', candidates = [], sizes = '', candidateWidths = [];
             if (isImage) {
                 selected = el.currentSrc || '';
+                image = el.src || '';
                 const sources = el.parentElement?.tagName === 'PICTURE' ? [...el.parentElement.querySelectorAll('source')].slice(0, 8) : [];
                 const active = sources.find(node => (!node.media || win.matchMedia(node.media).matches) &&
                     node.srcset.split(',').slice(0, 32).some(item => absolute(item.trim().split(/\s+/)[0], doc.baseURI) === selected));
@@ -83,6 +90,8 @@
             const resource = resources.get(selected);
             rows.push({
                 kind: isImage ? 'img' : 'background', selected: selected.length <= 2048 ? selected : '',
+                image: image.length <= 2048 ? image : '', slot: el.id.slice(0, 101),
+                contentType: (resource?.contentType || '').slice(0, 32),
                 candidates: [...new Set(candidates.filter(Boolean))].slice(0, 4).filter(url => url.length <= 330),
                 requested: !!resource, encodedBytes: resource?.encodedBodySize || null,
                 rendered: [Math.round(rect.width), Math.round(rect.height)],
@@ -105,7 +114,8 @@
             if (element === lcpElement && lcpUrl) continue;
             if (element.tagName === 'IMG' || element.hasAttribute('style')) add(element);
         }
-        return { rows, ...responsiveReferences(doc, resources), dpr: win.devicePixelRatio || 1, lcp: {
+        return { rows, ...responsiveReferences(doc, resources), dpr: win.devicePixelRatio || 1,
+            coverage: rows.length >= 6 || visited > 1000 || rows.some(row => !row.selected || !row.requested) ? 'partial' : 'observed', lcp: {
             kind: lcpUrl ? 'image' : (lcpElement ? 'text' : 'unknown'), time: lcpStart,
         } };
     };
@@ -118,17 +128,18 @@
         frame.title = cfg.frameTitle;
         frame.style.cssText = `display:block;width:${width}px;height:${height}px;max-width:none;border:0`;
         frame.setAttribute('sandbox', 'allow-same-origin allow-scripts');
-        let done = false, observer, candidate, settle;
+        let done = false, loaded = false, observer, candidate, settle;
         const finish = () => {
             if (done) return;
             done = true;
-            let evidence = { rows: [], lcp: { kind: 'unknown' } };
+            let evidence = { rows: [], coverage: 'unavailable', lcp: { kind: 'unknown' } };
             try {
-                if (frame.contentWindow.location.href === url) {
+                if (frame.contentWindow.location.href === url && frame.contentWindow.innerWidth === width && frame.contentWindow.innerHeight === height) {
                     const records = observer?.takeRecords() || [];
                     candidate = records[records.length - 1] || candidate;
                     frame.contentWindow.stop();
                     evidence = observe(frame.contentWindow, candidate);
+                    if (!loaded) evidence.coverage = 'partial';
                 }
             } catch (_) { /* Inaccessible or navigated documents remain untested. */ }
             observer?.disconnect();
@@ -142,6 +153,7 @@
             try {
                 const win = frame.contentWindow;
                 if (win.location.href !== url) return;
+                loaded = true;
                 observer = new win.PerformanceObserver(list => {
                     const entries = list.getEntries();
                     candidate = entries[entries.length - 1] || candidate;
@@ -167,23 +179,54 @@
             control.disabled = false;
         }
     });
-    button.addEventListener('click',async()=>{
-        button.disabled=true; status.textContent=cfg.working;
+    const busy = active => {
+        button.disabled = save.disabled = active;
+        recheck.disabled = remove.disabled = active || !hasBaseline;
+    };
+    const updateBaseline = output => {
+        document.getElementById('helios-baseline-summary').innerHTML = output.baseline;
+        hasBaseline = true;
+    };
+    const runAudit = async mode => {
+        const message = mode === 'audit' ? status : baselineStatus;
+        const output = mode === 'audit' ? results : baselineResults;
+        busy(true);
+        message.textContent = cfg.working;
         try {
-            const run=await post('helios_audit_start',{pages:document.getElementById('helios-audit-pages').value});
-            results.replaceChildren();
+            const run=await post('helios_audit_start',{mode,pages:document.getElementById('helios-audit-pages').value});
+            output.replaceChildren();
+            for (const url of run.unavailable) {
+                const item = document.createElement('p');
+                item.textContent = cfg.unavailable + ' ' + url;
+                output.append(item);
+            }
             for (const page of run.pages) {
-                status.textContent=cfg.working+' '+page;
+                message.textContent=cfg.working+' '+page;
                 const observations = [];
                 for (const [width, height] of [[390, 844], [1366, 768]]) {
                     observations.push(await sample(page, width, height));
                 }
                 const report=await post('helios_audit_record',{token:run.token,page,observations:JSON.stringify(observations)});
                 // Server builds and escapes this administrator-only report.
-                results.insertAdjacentHTML('beforeend',report.html);
+                output.insertAdjacentHTML('beforeend',report.html);
+                if (report.baseline) updateBaseline(report);
             }
-            status.textContent='✓';
-        } catch (e) { status.textContent=e.message || cfg.failed; }
-        finally { host.replaceChildren(); button.disabled=false; }
+            message.textContent=mode === 'save' ? cfg.saved : cfg.finished;
+        } catch (e) { message.textContent=e.message || cfg.failed; }
+        finally { host.replaceChildren(); busy(false); }
+    };
+    button.addEventListener('click', () => runAudit('audit'));
+    save.addEventListener('click', () => runAudit('save'));
+    recheck.addEventListener('click', () => runAudit('recheck'));
+    remove.addEventListener('click', async () => {
+        busy(true);
+        try {
+            updateBaseline(await post('helios_baseline_remove', {}));
+            hasBaseline = false;
+            baselineResults.replaceChildren();
+            baselineStatus.textContent = cfg.removed;
+        } catch (error) {
+            baselineStatus.textContent = error.message || cfg.failed;
+        } finally { busy(false); }
     });
 })();

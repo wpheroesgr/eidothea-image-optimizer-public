@@ -14,6 +14,7 @@ class Delivery_Audit
     {
         \add_action('wp_ajax_helios_audit_start',[$this,'start']);
         \add_action('wp_ajax_helios_audit_record',[$this,'record']);
+        \add_action('wp_ajax_helios_baseline_remove',[$this,'remove_baseline']);
         \add_action('wp_ajax_helios_audit_size', [$this, 'create_size']);
         \add_action('admin_enqueue_scripts',[$this,'assets']);
     }
@@ -22,7 +23,15 @@ class Delivery_Audit
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin screen selection, no mutation.
         if (!\current_user_can('manage_options') || \sanitize_key(\wp_unslash($_GET['page']??''))!==Settings::PAGE_SLUG) return;
         \wp_enqueue_script('helios-audit',HELIOS_IMAGES_URL.'assets/js/delivery-audit.js',[],HELIOS_IMAGES_VERSION,true);
-        \wp_localize_script('helios-audit','HeliosAudit',['url'=>\admin_url('admin-ajax.php'),'nonce'=>\wp_create_nonce('helios_audit'),'frameTitle'=>__('Helios delivery sample','helios-images'),'working'=>__('Checking selected pages…','helios-images'),'failed'=>__('Check stopped. Review the error and try again.','helios-images')]);
+        \wp_localize_script('helios-audit', 'HeliosAudit', [
+            'url'=>\admin_url('admin-ajax.php'), 'nonce'=>\wp_create_nonce('helios_audit'),
+            'frameTitle'=>__('Helios delivery sample','helios-images'), 'working'=>__('Checking selected pages…','helios-images'),
+            'failed'=>__('Check stopped. Review the error and try again.','helios-images'),
+            'unavailable'=>__('Saved page is no longer available for sampling:', 'helios-images'),
+            'saved'=>__('Delivery baseline saved.', 'helios-images'),
+            'removed'=>__('Delivery baseline removed.', 'helios-images'),
+            'finished'=>__('Page check finished.', 'helios-images'),
+        ]);
     }
 
 
@@ -63,6 +72,12 @@ class Delivery_Audit
         if (!Page_Cache::public_url($url)) return '';
         $home=\home_url('/');
         if (\untrailingslashit($url)===\untrailingslashit($home)) return $home;
+        if (\post_type_exists('product') && \is_post_type_viewable('product') && ($archive = \get_post_type_archive_link('product')) &&
+            \untrailingslashit($url) === \untrailingslashit($archive)) {
+            $shop_id = \function_exists('wc_get_page_id') ? \wc_get_page_id('shop') : 0;
+            $shop = $shop_id > 0 ? \get_post($shop_id) : null;
+            return !$shop || ('publish' === $shop->post_status && !$shop->post_password) ? $archive : '';
+        }
         $id=(int)\url_to_postid($url); $post=$id?\get_post($id):null;
         if (!$post || 'publish'!==$post->post_status || !empty($post->post_password) || !\is_post_type_viewable($post->post_type)) return '';
         $canonical=(string)\get_permalink($id);
@@ -72,14 +87,43 @@ class Delivery_Audit
     {
         if (!\current_user_can('manage_options')) \wp_send_json_error(['message'=>'Forbidden'],403);
         \check_ajax_referer('helios_audit','nonce');
-        $input=\sanitize_textarea_field(\wp_unslash($_POST['pages']??''));
+        $mode = \sanitize_key(\wp_unslash($_POST['mode'] ?? ''));
+        $baseline = 'recheck' === $mode ? Delivery_Baseline::get() : [];
+        if ('recheck' === $mode && !$baseline) {
+            \wp_send_json_error(['message'=>__('Save a delivery baseline before running a recheck.', 'helios-images')], 409);
+        }
+        $input = $baseline ? \implode("\n", \array_keys($baseline['pages'])) : \sanitize_textarea_field(\wp_unslash($_POST['pages']??''));
         if (!\is_string($input)||\strlen($input)>6000) \wp_send_json_error(['message'=>__('Enter up to three published page URLs.','helios-images')],400);
         $lines=\array_values(\array_unique(\array_filter(\array_map('trim',\preg_split('/\R/',$input)))));
         if (!$lines||\count($lines)>self::MAX_PAGES) \wp_send_json_error(['message'=>__('Enter one to three published page URLs.','helios-images')],400);
-        $pages=[]; foreach ($lines as $line) { $page=self::page($line); if (''===$page) \wp_send_json_error(['message'=>__('Use canonical published page URLs on this site, without queries or passwords.','helios-images')],400); $pages[]=$page; }
-        $run=['token'=>\wp_generate_password(24,false),'pages'=>$pages,'done'=>[],'started'=>\time()];
+        $pages = [];
+        $unavailable = [];
+        foreach ($lines as $line) {
+            $page = self::page($line);
+            if ($page) {
+                $pages[] = $page;
+            } elseif ($baseline) {
+                $unavailable[] = $line;
+            } else {
+                \wp_send_json_error(['message'=>__('Use canonical published page URLs on this site, without queries or passwords.','helios-images')],400);
+            }
+        }
+        $pages = \array_values(\array_unique($pages));
+        $run=['token'=>\wp_generate_password(24,false),'pages'=>$pages,'done'=>[],'started'=>\time(),
+            'mode'=>\in_array($mode, ['save','recheck'], true) ? $mode : 'audit',
+            'client'=>\hash('sha256', \substr(\sanitize_text_field(\wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? '')),0,512)),
+            'captured'=>[], 'baseline'=>$baseline];
         \set_transient(self::KEY.'run_'.\get_current_user_id(),$run,300);
-        \wp_send_json_success($run);
+        \wp_send_json_success(['token'=>$run['token'], 'pages'=>$pages, 'unavailable'=>$unavailable]);
+    }
+
+    public function remove_baseline(): void
+    {
+        if (!\current_user_can('manage_options')) \wp_send_json_error(['message'=>'Forbidden'],403);
+        \check_ajax_referer('helios_audit','nonce');
+        \delete_transient(self::KEY.'run_'.\get_current_user_id());
+        Delivery_Baseline::remove();
+        \wp_send_json_success(['baseline'=>Delivery_Baseline::summary([])]);
     }
 
     /** Reject private networks even when WordPress would exempt its own host. */
@@ -96,7 +140,7 @@ class Delivery_Audit
 
     public static function asset(string $url): string
     {
-        if (!Page_Cache::public_url($url)) return '';
+        if (\strlen($url) > 2048 || !Page_Cache::public_url($url)) return '';
         $u=\wp_get_upload_dir(); $base=\rtrim($u['baseurl'],'/').'/';
         if (0!==\strpos($url,$base) || !\preg_match('/\.(?:png|jpe?g|gif|webp|avif)$/iD',$url)) return '';
         $path=$u['basedir'].'/'.\rawurldecode(\substr($url,\strlen($base)));
@@ -114,7 +158,17 @@ class Delivery_Audit
         $format=Delivery_Diagnostics::format($body); $mime=\strtolower((string)\wp_remote_retrieve_header($r,'content-type'));
         $dimensions=@\getimagesizefromstring($body);
         $status=(int)\wp_remote_retrieve_response_code($r);
-        return ['state'=>$complete&&$status===200&&$format!=='unknown'&&0===\strpos($mime,'image/'.$format)?'sample_verified':'unverified','status'=>$status,'format'=>$format,'mime'=>$mime,'body_bytes'=>$length,'complete'=>$complete,'dimensions'=>$dimensions?[(int)$dimensions[0],(int)$dimensions[1]]:null,'sha256'=>$complete?\hash('sha256',$body):null,'cache'=>(string)\wp_remote_retrieve_header($r,'cf-cache-status'),'age'=>(string)\wp_remote_retrieve_header($r,'age')];
+        $probe = ['state'=>$complete&&$status===200&&$format!=='unknown'&&0===\strpos($mime,'image/'.$format)?'sample_verified':'unverified','status'=>$status,'format'=>$format,'mime'=>$mime,'body_bytes'=>$length,'complete'=>$complete,'dimensions'=>$dimensions?[(int)$dimensions[0],(int)$dimensions[1]]:null,'sha256'=>$complete?\hash('sha256',$body):null,'cache'=>(string)\wp_remote_retrieve_header($r,'cf-cache-status'),'age'=>(string)\wp_remote_retrieve_header($r,'age')];
+        if ($complete && $status === 200 && self::asset($url)) {
+            $uploads = \wp_get_upload_dir();
+            $base = \rtrim($uploads['baseurl'], '/') . '/';
+            $path = $uploads['basedir'] . '/' . \rawurldecode(\substr($url, \strlen($base)));
+            $expected = \is_file($path) && \wp_filesize($path) <= self::MAX_BYTES ? \hash_file('sha256', $path) : false;
+            $probe['matches_current_disk'] = \is_string($expected) ? \hash_equals($expected, $probe['sha256']) : null;
+            $probe['freshness'] = $probe['matches_current_disk'] === null ? 'unknown' :
+                ($probe['matches_current_disk'] ? 'verified_current_bytes' : 'stale_or_negotiated_bytes');
+        }
+        return $probe;
     }
 
     public function record(): void
@@ -124,7 +178,7 @@ class Delivery_Audit
         $run=\get_transient(self::KEY.'run_'.\get_current_user_id());
         $token=\is_string($_POST['token']??null)?\sanitize_text_field(\wp_unslash($_POST['token'])):'';
         $page=\is_string($_POST['page']??null)?self::page(\esc_url_raw(\wp_unslash($_POST['page']))):'';
-        if (!\is_array($run)||!\hash_equals($run['token'],$token)||''===$page||!\in_array($page,$run['pages'],true)||isset($run['done'][$page])||\time()-$run['started']>300) \wp_send_json_error(['message'=>__('Expired or invalid page sample.','helios-images')],400);
+        if (!\is_array($run)||!isset($run['mode'])||!\hash_equals($run['token'],$token)||''===$page||!\in_array($page,$run['pages'],true)||isset($run['done'][$page])||\time()-$run['started']>300) \wp_send_json_error(['message'=>__('Expired or invalid page sample.','helios-images')],400);
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Bounded JSON decoded below; each field is allowlisted before network or escaped output.
         $raw=\wp_unslash($_POST['observations']??'');
         if (!\is_string($raw)||\strlen($raw)>49152) \wp_send_json_error(['message'=>__('Sample too large.','helios-images')],400);
@@ -145,7 +199,10 @@ class Delivery_Audit
             $target = \max($dpr, $width === 390 ? 2 : 1);
             $lcp = \is_array($sample['lcp'] ?? null) ? $sample['lcp'] : [];
             $kind = $lcp['kind'] ?? '';
-            $viewports[$width] = ['width' => $width, 'dpr' => $dpr, 'target_dpr' => $target,
+            $coverage = $sample['coverage'] ?? '';
+            $viewports[$width] = ['width' => $width, 'height' => (int) self::number($sample['height'] ?? null, 1500),
+                'coverage' => \in_array($coverage, ['observed', 'partial', 'unavailable'], true) ? $coverage : 'unavailable',
+                'dpr' => $dpr, 'target_dpr' => $target,
                 'lcp' => \in_array($kind, ['image', 'text'], true) ? $kind : 'unknown', 'time' => self::number($lcp['time'] ?? null, 10000)];
             $filenames = \array_slice((array) ($sample['responsiveFiles'] ?? []), 0, 80);
             $viewports[$width]['responsive_files'] = \array_values(\array_filter($filenames, static function ($file): bool {
@@ -165,16 +222,10 @@ class Delivery_Audit
                 foreach (\array_slice((array)($observation['candidates']??[]),0,8) as $candidate) if (\is_string($candidate)&&\strlen($candidate)<=2048&&Page_Cache::public_url($candidate)) $candidates[]=$candidate;
                 if ($safe && !isset($probes[$safe])) $probes[$safe]=!$public?['state'=>'unavailable','reason'=>__('Private/local destination; public probe blocked.','helios-images')]:(\microtime(true)>$deadline-2?['state'=>'untested','reason'=>__('Page probe time budget reached.','helios-images')]:$this->probe($safe));
                 $http=$safe?$probes[$safe]:['state'=>'untested','reason'=>__('Outside same-site public uploads scope.','helios-images')];
-                if ($safe && isset($http['sha256']) && !empty($http['complete'])) {
-                    $uploads=\wp_get_upload_dir(); $base=\rtrim($uploads['baseurl'],'/').'/';
-                    $path=$uploads['basedir'].'/'.\rawurldecode(\substr($safe,\strlen($base)));
-                    $expected=\is_file($path) && \filesize($path)<=self::MAX_BYTES ? \hash_file('sha256',$path) : null;
-                    $http['matches_current_disk']=$expected===null?null:\hash_equals($expected,$http['sha256']);
-                    $http['freshness']=$expected===null?'unknown':($http['matches_current_disk']?'verified_current_bytes':'stale_or_negotiated_bytes');
-                }
                 $modern=(bool)\preg_match('/\.helios\.(?:avif|webp)$/i',$url);
                 $reason=!$safe?__('Selection unknown or outside same-site uploads scope; untested.','helios-images'):($modern?__('Browser selected a modern URL.','helios-images'):(!$url?__('No unambiguous browser selection observed.','helios-images'):($disk?__('Original selected; modern copy exists. Check candidates, browser support and delivery policy.','helios-images'):__('Original selected; no eligible on-disk modern copy found for this URL.','helios-images'))));
                 $row=['kind'=>($observation['kind']??'')==='background'?'inline_background':'img','browser_url'=>\substr($safe,0,2048),'candidates'=>$candidates,'disk'=>$disk,'browser_requested'=>!empty($observation['requested']),'browser_encoded_bytes'=>isset($observation['encodedBytes'])&&\is_numeric($observation['encodedBytes'])&&$observation['encodedBytes']>0?\min(1073741824,(int)$observation['encodedBytes']):null,'intrinsic'=>self::pair($observation['intrinsic']??[]),'rendered'=>self::pair($observation['rendered']??[]),'fallback'=>$safe?!$modern:null,'reason'=>$reason,'http'=>$http];
+                if ('audit' !== $run['mode']) $row += self::baseline_evidence($observation, $safe, $original);
                 $id = $original ? self::attachment($original) : 0;
                 if ($id) $ids[] = $id;
                 $row['attachment'] = $id;
@@ -193,14 +244,62 @@ class Delivery_Audit
                 $rows[] = $row;
             }
         }
-        Page_Cache::remember($page,$ids);
         $report=['page'=>$page,'time'=>\time(),'scope'=>__('Administrator signed-in browser; anonymous HTTP probes are separate samples. Up to six images per viewport, first 1000 elements, one page at a time. External CSS, arbitrary dynamic states and unloaded images are untested. Zero/unavailable Resource Timing bytes are unknown, not zero-byte downloads.','helios-images'),'elapsed_seconds'=>\round(\microtime(true)-$started,2),'rows'=>$rows,'viewports'=>$viewports];
+        if ('audit' !== $run['mode']) {
+            $this->record_baseline($run, $report);
+        }
+        Page_Cache::remember($page,$ids);
         $reports=\get_transient(self::KEY.\get_current_user_id()); $reports=\is_array($reports)?$reports:[];
         $reports[$page]=$report; $reports=\array_slice($reports,-3,null,true);
         \set_transient(self::KEY.\get_current_user_id(),$reports,HOUR_IN_SECONDS);
         Responsive_Cleanup::record_page($page, $report['time'], $viewports);
         \do_action('helios_images_delivery_sample', $report);
         \wp_send_json_success(['html'=>self::html($report)]);
+    }
+
+    private static function baseline_evidence(array $observation, string $url, string $original): array
+    {
+        $asset = $observation['image'] ?? '';
+        $asset = \is_string($asset) && \strlen($asset) <= 2048 ? self::asset($asset) : '';
+        $slot = $observation['slot'] ?? '';
+        $slot = \is_string($slot) && \preg_match('/^[a-zA-Z0-9_:.\-]{1,100}$/D', $slot) ? $slot : '';
+        $type = $observation['contentType'] ?? '';
+        $mime = !empty($observation['requested']) && \is_string($type) ? $type : '';
+        $format = ['image/avif'=>'avif', 'image/webp'=>'webp', 'image/jpeg'=>'jpeg', 'image/png'=>'png', 'image/gif'=>'gif'][$mime] ?? '';
+        $source = $format !== '' ? 'timing' : '';
+        if (!$format && \preg_match('/\.(avif|webp|jpe?g|png|gif)$/iD', $url, $parts)) {
+            $format = \strtolower($parts[1]);
+            if ('jpg' === $format) $format = 'jpeg';
+            $source = 'url';
+        }
+        return [
+            'browser_image'=>\preg_replace('/\.helios\.(?:avif|webp)$/i', '', $asset ?: $original),
+            'browser_slot'=>$slot, 'browser_format'=>$format, 'browser_format_source'=>$source,
+        ];
+    }
+
+    private function record_baseline(array $run, array $report): void
+    {
+        $page = $report['page'];
+        $sample = Delivery_Baseline::capture($report);
+        if ('recheck' === $run['mode']) {
+            $baseline = $run['baseline'];
+            \wp_send_json_success(['html'=>Delivery_Baseline::comparison($page, $baseline['pages'][$page], $sample, \hash_equals($baseline['client'], $run['client']))]);
+        }
+        $active = \get_transient(self::KEY.'run_'.\get_current_user_id());
+        if (!\is_array($active) || !\hash_equals($active['token'], $run['token'])) {
+            \wp_send_json_error(['message'=>__('Expired or invalid page sample.', 'helios-images')], 409);
+        }
+        $run['captured'][$page] = $sample;
+        if (\count($run['captured']) < \count($run['pages'])) {
+            \set_transient(self::KEY.'run_'.\get_current_user_id(), $run, 300);
+            \wp_send_json_success(['html'=>'']);
+        }
+        if (!Delivery_Baseline::save($run)) {
+            \wp_send_json_error(['message'=>__('The delivery baseline could not be saved.', 'helios-images')], 500);
+        }
+        \delete_transient(self::KEY.'run_'.\get_current_user_id());
+        \wp_send_json_success(['html'=>'', 'baseline'=>Delivery_Baseline::summary(Delivery_Baseline::get())]);
     }
     private static function number($value, int $max): float
     {
@@ -328,6 +427,7 @@ class Delivery_Audit
     public static function render(): void
     {
         if (!\current_user_can('manage_options')) return;
+        $baseline = Delivery_Baseline::get();
         ?>
         <details class="helios-note helios-help helios-delivery-diagnostics" id="helios-page-audit">
             <summary><?php \esc_html_e('Check delivery on selected pages', 'helios-images'); ?></summary>
@@ -348,6 +448,25 @@ class Delivery_Audit
                 <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- html() builds escaped HTML, including every stored field. ?>
                 <?php foreach ((array)\get_transient(self::KEY.\get_current_user_id()) as $report) if (\is_array($report)) echo self::html($report); // Escaped by html(). ?>
             </div>
+            <section id="helios-baseline">
+                <h3><?php \esc_html_e('Delivery baseline', 'helios-images'); ?></h3>
+                <p><?php \esc_html_e('Save the current sample, then recheck the same pages after a change to your theme, CDN or cache.', 'helios-images'); ?></p>
+                <p><?php \esc_html_e('Saving again replaces the previous baseline.', 'helios-images'); ?></p>
+                <details class="helios-help"><summary><?php \esc_html_e('Sample scope and retention', 'helios-images'); ?></summary>
+                    <p><?php \esc_html_e('Helios keeps one dated baseline on this site for up to 30 days. It samples up to six images per viewport on each of three pages. Use the same browser and device for a comparable recheck.', 'helios-images'); ?></p>
+                    <p><?php \esc_html_e('Browser observations are separate from anonymous HTTP probes. These manual checks do not measure visitor traffic, change images or clear caches.', 'helios-images'); ?></p>
+                </details>
+                <div id="helios-baseline-summary">
+                    <?php echo Delivery_Baseline::summary($baseline); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- summary() escapes every value. ?>
+                </div>
+                <p class="helios-baseline-actions">
+                    <button id="helios-baseline-save" type="button" class="button"><?php \esc_html_e('Check and save baseline', 'helios-images'); ?></button>
+                    <button id="helios-baseline-recheck" type="button" class="button" <?php \disabled(!$baseline); ?>><?php \esc_html_e('Recheck saved pages', 'helios-images'); ?></button>
+                    <button id="helios-baseline-remove" type="button" class="button" <?php \disabled(!$baseline); ?>><?php \esc_html_e('Remove baseline', 'helios-images'); ?></button>
+                </p>
+                <p id="helios-baseline-status" role="status" aria-live="polite"></p>
+                <div id="helios-baseline-results"></div>
+            </section>
             <div id="helios-audit-frame"></div>
         </details>
         <?php

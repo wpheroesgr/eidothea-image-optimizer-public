@@ -4,7 +4,7 @@ Tags: image optimization, webp, avif, compress images, performance
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.17.0
+Stable tag: 1.17.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -102,6 +102,10 @@ The existing Helios REST API and WP-CLI commands still work on WordPress 6.8.
 3. Server checks with detected image formats, hosting requirements, and diagnostics.
 
 == Changelog ==
+
+= 1.17.1 =
+* Run the first-image trial with backups off when WebP or AVIF is enabled and available. The original and its thumbnails remain unchanged (#99).
+* Compare full-size WebP and AVIF copies with the matching fallback. Explain when no smaller copy is available and distinguish required checks from optional format support in English and Greek (#99).
 
 = 1.17.0 =
 * Read bulk queue progress without scanning the media library. Refresh library totals separately and load image IDs in small pages while retaining existing queued jobs (#101).

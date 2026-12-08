@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Helios Image Optimizer 1.17.0\n"
+"Project-Id-Version: Helios Image Optimizer 1.17.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/helios-image-optimizer\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-08T12:14:41+00:00\n"
+"POT-Creation-Date: 2026-12-08T12:36:48+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: helios-images\n"
@@ -167,14 +167,14 @@ msgid "Restore interrupted. Retry restore to complete recovery."
 msgstr ""
 
 #: includes/class-converter.php:2110
-#: includes/class-settings.php:2330
+#: includes/class-settings.php:2340
 msgid "Not optimized yet"
 msgstr ""
 
 #: includes/class-converter.php:2110
 #: includes/class-library-review.php:280
 #: includes/class-queue-policy.php:110
-#: includes/class-settings.php:2330
+#: includes/class-settings.php:2340
 msgid "Left unchanged"
 msgstr ""
 
@@ -316,7 +316,7 @@ msgstr ""
 
 #: includes/class-dashboard.php:89
 #: includes/class-existing-resize-admin.php:141
-#: includes/class-first-run.php:142
+#: includes/class-first-run.php:203
 msgid "Media Library"
 msgstr ""
 
@@ -929,7 +929,7 @@ msgid "Review usage and duplicates"
 msgstr ""
 
 #: includes/class-library-review.php:187
-#: includes/class-settings.php:2364
+#: includes/class-settings.php:2374
 msgid "View history"
 msgstr ""
 
@@ -944,8 +944,8 @@ msgstr ""
 #: includes/class-library-review.php:192
 #: includes/class-replacement.php:409
 #: includes/class-replacement.php:455
-#: includes/class-settings.php:1802
-#: includes/class-settings.php:2339
+#: includes/class-settings.php:1811
+#: includes/class-settings.php:2349
 msgid "Replace image"
 msgstr ""
 
@@ -1071,12 +1071,12 @@ msgstr ""
 
 #: includes/class-library-review.php:280
 #: includes/class-settings.php:304
-#: includes/class-settings.php:2332
+#: includes/class-settings.php:2342
 msgid "Optimized"
 msgstr ""
 
 #: includes/class-library-review.php:280
-#: includes/class-settings.php:2332
+#: includes/class-settings.php:2342
 msgid "Partly optimized"
 msgstr ""
 
@@ -1117,28 +1117,28 @@ msgstr ""
 #: includes/class-library-review.php:309
 #: includes/class-settings-profile.php:270
 #: includes/class-settings.php:621
-#: includes/class-settings.php:2181
+#: includes/class-settings.php:2191
 msgid "Balanced"
 msgstr ""
 
 #: includes/class-library-review.php:309
 #: includes/class-settings-profile.php:270
 #: includes/class-settings.php:622
-#: includes/class-settings.php:2182
+#: includes/class-settings.php:2192
 msgid "Maximum savings"
 msgstr ""
 
 #: includes/class-library-review.php:310
 #: includes/class-settings-profile.php:270
 #: includes/class-settings.php:623
-#: includes/class-settings.php:2183
+#: includes/class-settings.php:2193
 msgid "Lossless"
 msgstr ""
 
 #: includes/class-library-review.php:310
 #: includes/class-settings-profile.php:270
 #: includes/class-settings.php:624
-#: includes/class-settings.php:2184
+#: includes/class-settings.php:2194
 msgid "Custom quality"
 msgstr ""
 
@@ -1664,7 +1664,7 @@ msgstr ""
 
 #: includes/class-responsive-cleanup.php:143
 #: includes/class-responsive-cleanup.php:144
-#: includes/class-settings.php:2360
+#: includes/class-settings.php:2370
 msgid "Manage added image sizes"
 msgstr ""
 
@@ -1847,7 +1847,7 @@ msgstr ""
 msgid "Optional fallback"
 msgstr ""
 
-#: includes/class-first-run.php:232
+#: includes/class-first-run.php:314
 #: includes/class-server-environment.php:133
 #: includes/class-settings.php:503
 msgid "Server checks"
@@ -1969,7 +1969,7 @@ msgstr ""
 #: includes/class-settings.php:305
 #: includes/class-settings.php:785
 #: includes/class-settings.php:996
-#: includes/class-settings.php:2352
+#: includes/class-settings.php:2362
 msgid "Revert to original"
 msgstr ""
 
@@ -2071,7 +2071,7 @@ msgid "The full-size image was not changed."
 msgstr ""
 
 #: includes/class-settings.php:330
-#: includes/class-settings.php:1621
+#: includes/class-settings.php:1630
 msgid "Enter a number of days between 0 and 3650."
 msgstr ""
 
@@ -2136,7 +2136,7 @@ msgstr ""
 msgid "Overview"
 msgstr ""
 
-#: includes/class-first-run.php:232
+#: includes/class-first-run.php:314
 #: includes/class-settings.php:501
 #: includes/class-settings.php:612
 #: includes/class-settings.php:983
@@ -2193,7 +2193,7 @@ msgstr ""
 #: includes/class-settings-profile.php:224
 #: includes/class-settings.php:620
 #: includes/class-settings.php:714
-#: includes/class-settings.php:2192
+#: includes/class-settings.php:2202
 msgid "Compression"
 msgstr ""
 
@@ -2219,19 +2219,19 @@ msgstr ""
 
 #: includes/class-settings-profile.php:224
 #: includes/class-settings.php:629
-#: includes/class-settings.php:2200
+#: includes/class-settings.php:2210
 msgid "JPEG quality"
 msgstr ""
 
 #: includes/class-settings-profile.php:225
 #: includes/class-settings.php:630
-#: includes/class-settings.php:2200
+#: includes/class-settings.php:2210
 msgid "WebP quality"
 msgstr ""
 
 #: includes/class-settings-profile.php:225
 #: includes/class-settings.php:631
-#: includes/class-settings.php:2200
+#: includes/class-settings.php:2210
 msgid "AVIF quality"
 msgstr ""
 
@@ -2521,166 +2521,166 @@ msgid "Another queue request is active. Retry after it finishes."
 msgstr ""
 
 #. translators: 1: attachment ID, 2: reason.
-#: includes/class-settings.php:1312
+#: includes/class-settings.php:1321
 #, php-format
 msgid "Attachment #%1$d could not be optimized. %2$s"
 msgstr ""
 
-#: includes/class-settings.php:1456
-#: includes/class-settings.php:1674
+#: includes/class-settings.php:1465
+#: includes/class-settings.php:1683
 msgid "Missing attachment id."
 msgstr ""
 
-#: includes/class-settings.php:1466
-#: includes/class-settings.php:1568
+#: includes/class-settings.php:1475
+#: includes/class-settings.php:1577
 msgid "Helios could not optimize this attachment."
 msgstr ""
 
-#: includes/class-settings.php:1490
-#: includes/class-settings.php:1505
-#: includes/class-settings.php:1528
+#: includes/class-settings.php:1499
+#: includes/class-settings.php:1514
+#: includes/class-settings.php:1537
 msgid "You cannot edit this image."
 msgstr ""
 
-#: includes/class-settings.php:1497
+#: includes/class-settings.php:1506
 msgid "Unavailable or too large to preview"
 msgstr ""
 
-#: includes/class-settings.php:1512
+#: includes/class-settings.php:1521
 msgid "A safe preview is unavailable. Try again when the image is idle, or choose quality manually."
 msgstr ""
 
-#: includes/class-settings.php:1515
+#: includes/class-settings.php:1524
 msgid "The sample has transparency. Start with Lossless to protect edges."
 msgstr ""
 
-#: includes/class-settings.php:1516
+#: includes/class-settings.php:1525
 msgid "The sample has flat areas or sharp edges. Start with Lossless for text and graphics."
 msgstr ""
 
-#: includes/class-settings.php:1517
+#: includes/class-settings.php:1526
 msgid "The sample looks like a continuous-tone photo. Try Balanced and review fine detail."
 msgstr ""
 
-#: includes/class-settings.php:1518
+#: includes/class-settings.php:1527
 msgid "The sample is inconclusive. Start with Lossless and review it before choosing."
 msgstr ""
 
-#: includes/class-settings.php:1537
+#: includes/class-settings.php:1546
 msgid "Choose a preset or enter quality values within the displayed ranges."
 msgstr ""
 
-#: includes/class-settings.php:1540
+#: includes/class-settings.php:1549
 msgid "Image quality could not be saved. Check for pending media work and try again."
 msgstr ""
 
-#: includes/class-settings.php:1542
+#: includes/class-settings.php:1551
 msgid "Image quality saved. Optimize this image to apply it."
 msgstr ""
 
-#: includes/class-settings.php:1593
+#: includes/class-settings.php:1602
 msgid "Which image is the correct one?"
 msgstr ""
 
-#: includes/class-settings.php:1594
+#: includes/class-settings.php:1603
 msgid "Choose one and Helios optimizes it right away."
 msgstr ""
 
-#: includes/class-settings.php:1599
+#: includes/class-settings.php:1608
 msgid "Current image"
 msgstr ""
 
-#: includes/class-settings.php:1599
+#: includes/class-settings.php:1608
 msgid "Keep and optimize"
 msgstr ""
 
-#: includes/class-settings.php:1600
+#: includes/class-settings.php:1609
 msgid "Older file"
 msgstr ""
 
-#: includes/class-settings.php:1600
+#: includes/class-settings.php:1609
 msgid "Use and optimize"
 msgstr ""
 
-#: includes/class-settings.php:1603
+#: includes/class-settings.php:1612
 msgid "Some thumbnails have an older file"
 msgstr ""
 
-#: includes/class-settings.php:1604
+#: includes/class-settings.php:1613
 msgid "The thumbnails in use are kept."
 msgstr ""
 
-#: includes/class-settings.php:1605
+#: includes/class-settings.php:1614
 msgid "Keep thumbnails and optimize"
 msgstr ""
 
-#: includes/class-settings.php:1608
+#: includes/class-settings.php:1617
 msgid "Nothing is deleted. The other file is kept in the same folder under another name."
 msgstr ""
 
 #. translators: %s: total size of backups.
-#: includes/class-settings.php:1649
+#: includes/class-settings.php:1658
 #, php-format
 msgid "Backups use about %s. They are what makes exact restore possible."
 msgstr ""
 
-#: includes/class-settings.php:1680
+#: includes/class-settings.php:1689
 msgid "Helios could not restore the original image."
 msgstr ""
 
 #. translators: %s: number of images.
-#: includes/class-settings.php:1787
+#: includes/class-settings.php:1796
 #, php-format
 msgid "%s image needs attention"
 msgid_plural "%s images need attention"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-settings.php:1788
-#: includes/class-settings.php:2346
+#: includes/class-settings.php:1797
+#: includes/class-settings.php:2356
 msgid "Try again"
 msgstr ""
 
-#: includes/class-settings.php:1791
+#: includes/class-settings.php:1800
 msgid "Helios could not optimize these images."
 msgstr ""
 
-#: includes/class-settings.php:1793
+#: includes/class-settings.php:1802
 msgid "Open an image, compare the files, then choose which to keep. Neither file is deleted."
 msgstr ""
 
 #. translators: %s: number of images not listed.
-#: includes/class-settings.php:1809
+#: includes/class-settings.php:1818
 #, php-format
 msgid "And %s more."
 msgstr ""
 
-#: includes/class-settings.php:1885
+#: includes/class-settings.php:1895
 msgid "You do not have permission to manage Helios."
 msgstr ""
 
-#: includes/class-settings.php:2060
+#: includes/class-settings.php:2070
 msgid "Optimizing your images"
 msgstr ""
 
-#: includes/class-settings.php:2063
+#: includes/class-settings.php:2073
 msgid "Optimization is paused"
 msgstr ""
 
-#: includes/class-settings.php:2067
+#: includes/class-settings.php:2077
 msgid "Add your first image"
 msgstr ""
 
-#: includes/class-settings.php:2070
+#: includes/class-settings.php:2080
 msgid "Every image is up to date"
 msgstr ""
 
-#: includes/class-settings.php:2074
+#: includes/class-settings.php:2084
 msgid "Nothing left to optimize"
 msgstr ""
 
 #. translators: %s: number of images.
-#: includes/class-settings.php:2078
+#: includes/class-settings.php:2088
 #, php-format
 msgid "%s image to optimize"
 msgid_plural "%s images to optimize"
@@ -2688,205 +2688,205 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: next allowed site-local queue timestamp.
-#: includes/class-settings.php:2108
+#: includes/class-settings.php:2118
 #, php-format
 msgid "Queue waiting until %s (site time). Explicit single-image actions remain available."
 msgstr ""
 
-#: includes/class-settings.php:2112
+#: includes/class-settings.php:2122
 msgid "The queue is paused and can continue from the current position."
 msgstr ""
 
-#: includes/class-settings.php:2115
+#: includes/class-settings.php:2125
 msgid "You can close this page. Helios continues in the background."
 msgstr ""
 
-#: includes/class-settings.php:2119
+#: includes/class-settings.php:2129
 msgid "Your library has no JPEG, PNG or WebP images yet."
 msgstr ""
 
-#: includes/class-settings.php:2123
+#: includes/class-settings.php:2133
 msgid "The other images are up to date. See below what needs you."
 msgstr ""
 
 #. translators: 1: optimized image count, 2: unchanged image count, 3: error count.
-#: includes/class-settings.php:2128
+#: includes/class-settings.php:2138
 #, php-format
 msgid "Finished %1$d images, %2$d left unchanged, %3$d errors."
 msgstr ""
 
-#: includes/class-settings.php:2135
+#: includes/class-settings.php:2145
 msgid "New uploads follow your settings."
 msgstr ""
 
-#: includes/class-settings.php:2140
+#: includes/class-settings.php:2150
 msgid "They have not been optimized yet."
 msgstr ""
 
-#: includes/class-settings.php:2143
+#: includes/class-settings.php:2153
 msgid "They were optimized with earlier settings."
 msgstr ""
 
 #. translators: 1: images never optimized, 2: images optimized with earlier settings.
-#: includes/class-settings.php:2147
+#: includes/class-settings.php:2157
 #, php-format
 msgid "New: %1$s. Optimized with earlier settings: %2$s."
 msgstr ""
 
 #. translators: 1: processed image count, 2: total image count.
-#: includes/class-settings.php:2157
+#: includes/class-settings.php:2167
 #, php-format
 msgid "%1$d of %2$d processed"
 msgstr ""
 
 #. translators: %d: error count.
-#: includes/class-settings.php:2171
+#: includes/class-settings.php:2181
 #, php-format
 msgid "%d error"
 msgid_plural "%d errors"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-settings.php:2180
+#: includes/class-settings.php:2190
 msgid "Use global settings"
 msgstr ""
 
-#: includes/class-settings.php:2189
+#: includes/class-settings.php:2199
 msgid "Quality for this image"
 msgstr ""
 
-#: includes/class-settings.php:2191
+#: includes/class-settings.php:2201
 msgid "Applies to this image and its included thumbnails the next time it is optimized. This setting stays with the image if you replace its file."
 msgstr ""
 
-#: includes/class-settings.php:2206
+#: includes/class-settings.php:2216
 msgid "Save image quality"
 msgstr ""
 
-#: includes/class-settings.php:2208
+#: includes/class-settings.php:2218
 msgid "Generate a private preview to see a suggested preset before saving."
 msgstr ""
 
-#: includes/class-settings.php:2209
+#: includes/class-settings.php:2219
 msgid "Preview suggested quality"
 msgstr ""
 
-#: includes/class-settings.php:2213
-#: includes/class-settings.php:2228
+#: includes/class-settings.php:2223
+#: includes/class-settings.php:2238
 msgid "Original"
 msgstr ""
 
-#: includes/class-settings.php:2214
+#: includes/class-settings.php:2224
 msgid "Suggested compression"
 msgstr ""
 
-#: includes/class-settings.php:2216
+#: includes/class-settings.php:2226
 msgid "Select this preset"
 msgstr ""
 
-#: includes/class-settings.php:2229
+#: includes/class-settings.php:2239
 msgid "Current JPEG, PNG or WebP"
 msgstr ""
 
-#: includes/class-settings.php:2230
+#: includes/class-settings.php:2240
 msgid "WebP copy"
 msgstr ""
 
-#: includes/class-settings.php:2231
+#: includes/class-settings.php:2241
 msgid "AVIF copy"
 msgstr ""
 
-#: includes/class-settings.php:2236
+#: includes/class-settings.php:2246
 msgid "Compare image formats"
 msgstr ""
 
-#: includes/class-settings.php:2238
+#: includes/class-settings.php:2248
 msgid "Compare two available files. The preview loads files up to 16 MB and keeps their original pixels."
 msgstr ""
 
-#: includes/class-settings.php:2243
+#: includes/class-settings.php:2253
 msgid "Left image"
 msgstr ""
 
-#: includes/class-settings.php:2243
+#: includes/class-settings.php:2253
 msgid "Right image"
 msgstr ""
 
-#: includes/class-settings.php:2258
+#: includes/class-settings.php:2268
 msgid "Comparison divider"
 msgstr ""
 
-#: includes/class-settings.php:2259
+#: includes/class-settings.php:2269
 msgid "Zoom"
 msgstr ""
 
-#: includes/class-settings.php:2260
+#: includes/class-settings.php:2270
 msgid "Horizontal pan"
 msgstr ""
 
-#: includes/class-settings.php:2261
+#: includes/class-settings.php:2271
 msgid "Vertical pan"
 msgstr ""
 
-#: includes/class-settings.php:2273
+#: includes/class-settings.php:2283
 msgid "Visitors cannot open the originals."
 msgstr ""
 
-#: includes/class-settings.php:2280
+#: includes/class-settings.php:2290
 msgid "Original backups are publicly accessible, including location data. Ask your host to protect them."
 msgstr ""
 
-#: includes/class-settings.php:2281
+#: includes/class-settings.php:2291
 msgid "Backup privacy could not be verified. Ask your host to check access and apply the rule below."
 msgstr ""
 
-#: includes/class-settings.php:2285
+#: includes/class-settings.php:2295
 msgid "Send the protection rule below to your host."
 msgstr ""
 
-#: includes/class-settings.php:2286
+#: includes/class-settings.php:2296
 msgid "After they apply it, click Check again."
 msgstr ""
 
-#: includes/class-settings.php:2288
+#: includes/class-settings.php:2298
 msgid "Protection rule for your host"
 msgstr ""
 
-#: includes/class-settings.php:2289
+#: includes/class-settings.php:2299
 msgid "Server rule that protects the originals"
 msgstr ""
 
-#: includes/class-settings.php:2291
+#: includes/class-settings.php:2301
 msgid "Check again"
 msgstr ""
 
-#: includes/class-settings.php:2302
+#: includes/class-settings.php:2312
 msgid "This server has no image library. Ask your host to enable Imagick or GD, then come back."
 msgstr ""
 
-#: includes/class-settings.php:2313
+#: includes/class-settings.php:2323
 msgid "Original files stay unchanged."
 msgstr ""
 
-#: includes/class-settings.php:2314
+#: includes/class-settings.php:2324
 msgid "Backups are kept for restoring originals."
 msgstr ""
 
 #. translators: %s: comma separated list of missing server features.
-#: includes/class-settings.php:2317
+#: includes/class-settings.php:2327
 #, php-format
 msgid "Helios works here. For the best results, ask your host to enable: %s."
 msgstr ""
 
-#: includes/class-settings.php:2328
+#: includes/class-settings.php:2338
 msgid "Restore interrupted"
 msgstr ""
 
-#: includes/class-settings.php:2346
+#: includes/class-settings.php:2356
 msgid "Optimize image"
 msgstr ""
 
-#: includes/class-settings.php:2346
+#: includes/class-settings.php:2356
 msgid "Optimize again"
 msgstr ""
 
@@ -3215,131 +3215,103 @@ msgstr ""
 msgid "Download support report"
 msgstr ""
 
-#: includes/class-first-run.php:141
+#: includes/class-first-run.php:202
 msgid "No eligible recent images. Choose a JPEG or PNG up to 10 MB and 10 megapixels, or upload one to the Media Library."
 msgstr ""
 
-#: includes/class-first-run.php:150
+#: includes/class-first-run.php:211
 msgid "Choose one recent image"
 msgstr ""
 
-#: includes/class-first-run.php:152
+#: includes/class-first-run.php:213
 msgid "Select an image"
 msgstr ""
 
 #. translators: 1: image title, 2: attachment number.
-#: includes/class-first-run.php:155
+#: includes/class-first-run.php:216
 #, php-format
 msgid "%1$s (#%2$d)"
 msgstr ""
 
-#: includes/class-first-run.php:159
+#: includes/class-first-run.php:220
 msgid "Review selected image"
 msgstr ""
 
-#: includes/class-first-run.php:168
+#: includes/class-first-run.php:229
 msgid "Sample optimized."
 msgstr ""
 
-#: includes/class-first-run.php:169
+#: includes/class-first-run.php:230
 msgid "Sample optimized with some limitations."
 msgstr ""
 
-#: includes/class-first-run.php:170
+#: includes/class-first-run.php:231
 msgid "Sample left unchanged."
 msgstr ""
 
-#: includes/class-first-run.php:171
+#: includes/class-first-run.php:232
 msgid "The sample could not be optimized."
 msgstr ""
 
-#: includes/class-first-run.php:172
+#: includes/class-first-run.php:233
 msgid "Another image job is running. Try again when it finishes."
 msgstr ""
 
-#: includes/class-first-run.php:173
+#: includes/class-first-run.php:234
 msgid "This image already uses the saved settings."
 msgstr ""
 
-#: includes/class-first-run.php:174
-msgid "The sample requires a working image worker and original backups."
-msgstr ""
-
-#: includes/class-first-run.php:175
+#: includes/class-first-run.php:236
 msgid "This image is unavailable for the sample. Choose another."
 msgstr ""
 
 #. translators: 1: original size, 2: compressed size.
-#: includes/class-first-run.php:188
+#: includes/class-first-run.php:250
 #, php-format
 msgid "Before: %1$s. After: %2$s."
 msgstr ""
 
-#: includes/class-first-run.php:205
+#: includes/class-first-run.php:288
 msgid "Resume the first image check"
 msgstr ""
 
-#: includes/class-first-run.php:220
+#: includes/class-first-run.php:302
 msgid "Try Helios on one image"
 msgstr ""
 
-#: includes/class-first-run.php:223
+#: includes/class-first-run.php:305
 msgid "Check your server and settings."
 msgstr ""
 
-#: includes/class-first-run.php:224
-msgid "Balanced compression is a good starting point. Keep original backups and enable WebP or AVIF if your server supports them."
-msgstr ""
-
-#: includes/class-first-run.php:225
-msgid "Your server is not ready to process images safely."
-msgstr ""
-
-#. translators: %s: unsupported image formats.
-#: includes/class-first-run.php:229
-#, php-format
-msgid "Unavailable formats: %s. Open Server checks for help."
-msgstr ""
-
-#: includes/class-first-run.php:235
+#: includes/class-first-run.php:317
 msgid "Optimize one sample."
 msgstr ""
 
-#. translators: %s: processing time limit in seconds.
-#: includes/class-first-run.php:237
-#, php-format
-msgid "The trial uses your saved settings and keeps an original backup. The time limit is %s seconds, including thumbnails."
-msgstr ""
-
-#: includes/class-first-run.php:243
+#: includes/class-first-run.php:329
 msgid "Optimize only this image"
 msgstr ""
 
-#: includes/class-first-run.php:247
+#: includes/class-first-run.php:333
 msgid "Choose a different image"
 msgstr ""
 
-#: includes/class-first-run.php:253
-msgid "Enable original backups and resolve required server checks before running a sample."
-msgstr ""
-
-#: includes/class-first-run.php:257
+#: includes/class-first-run.php:341
 msgid "Review the result before optimizing the library."
 msgstr ""
 
-#: includes/class-first-run.php:258
+#: includes/class-first-run.php:342
 msgid "Review the chosen image on a page that uses it. A single image cannot predict savings for the whole library."
 msgstr ""
 
-#: includes/class-first-run.php:259
+#: includes/class-first-run.php:343
 msgid "Check how images are delivered"
 msgstr ""
 
-#: includes/class-first-run.php:260
+#: includes/class-first-run.php:344
 msgid "Open bulk optimization"
 msgstr ""
 
-#: includes/class-first-run.php:264
+#: includes/class-first-run.php:348
 msgid "Skip the sample for now"
 msgstr ""
 
@@ -3721,7 +3693,7 @@ msgstr ""
 
 #: includes/class-existing-resize-admin.php:140
 #: includes/class-settings.php:994
-#: includes/class-settings.php:2357
+#: includes/class-settings.php:2367
 msgid "Resize existing images"
 msgstr ""
 
@@ -3754,7 +3726,7 @@ msgid "Cancel preview"
 msgstr ""
 
 #: includes/class-existing-resize-admin.php:186
-#: includes/class-settings.php:2357
+#: includes/class-settings.php:2367
 msgid "Restore previous dimensions"
 msgstr ""
 
@@ -4104,17 +4076,67 @@ msgid "The browser downloaded this image more than once, including a preload. Ch
 msgstr ""
 
 #. translators: %s: next attempt in site-local time.
-#: includes/class-settings.php:1981
+#: includes/class-settings.php:1991
 #, php-format
 msgid "Server memory is low. Helios will try again at %s (site time)."
 msgstr ""
 
-#: includes/class-settings.php:1986
+#: includes/class-settings.php:1996
 msgid "WordPress background processing is late. Keep this page open to continue the queue."
 msgstr ""
 
 #. translators: %s: last completed work in site-local time.
-#: includes/class-settings.php:1996
+#: includes/class-settings.php:2006
 #, php-format
 msgid "Last progress at %s (site time)."
+msgstr ""
+
+#: includes/class-first-run.php:87
+msgid "Enable GD or Imagick in PHP to run this test."
+msgstr ""
+
+#: includes/class-first-run.php:89
+msgid "Enable WebP or AVIF in Settings to test with backups off."
+msgstr ""
+
+#: includes/class-first-run.php:91
+msgid "The server cannot create any of the enabled formats. Check WebP and AVIF support under Server checks."
+msgstr ""
+
+#: includes/class-first-run.php:93
+msgid "The image worker is unavailable. Open Server checks before testing."
+msgstr ""
+
+#: includes/class-first-run.php:235
+msgid "Your backup setting changed. Review the test below before continuing."
+msgstr ""
+
+#: includes/class-first-run.php:260
+msgid "No smaller full-size WebP or AVIF copy is available for this sample."
+msgstr ""
+
+#. translators: 1: original/fallback size, 2: modern image format, 3: modern file size, 4: percent smaller.
+#: includes/class-first-run.php:271
+#, php-format
+msgid "At full size, the fallback is %1$s and %2$s is %3$s (%4$s%% smaller)."
+msgstr ""
+
+#. translators: %s: unsupported image formats.
+#: includes/class-first-run.php:311
+#, php-format
+msgid "This test can run. The server will skip %s."
+msgstr ""
+
+#: includes/class-first-run.php:319
+msgid "Helios uses your saved settings and backs up each original before compressing it."
+msgstr ""
+
+#: includes/class-first-run.php:320
+msgid "Helios creates separate WebP or AVIF copies. The original and its thumbnails stay unchanged."
+msgstr ""
+
+#. translators: %s: processing time limit in seconds.
+#: includes/class-first-run.php:322
+#, php-format
+msgid "The time limit is %s seconds, including thumbnails."
 msgstr ""

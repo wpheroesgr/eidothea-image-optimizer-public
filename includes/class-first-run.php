@@ -54,9 +54,45 @@ final class First_Run
             && $bytes > 0 && $bytes <= self::SAMPLE_BYTES;
     }
 
-    private static function ready(array $capabilities): bool
+    /** Enabled output formats and their server support, kept distinct from raster compression. */
+    private static function formats(array $options): array
     {
-        return !empty($capabilities['imagick']) || !empty($capabilities['gd']);
+        return \array_filter(['webp' => 'WebP', 'avif' => 'AVIF'], static function (string $format) use ($options): bool {
+            return !empty($options['enable_' . $format]);
+        }, ARRAY_FILTER_USE_KEY);
+    }
+
+    private static function blocker(array $capabilities, array $options, array $formats): string
+    {
+        if (empty($capabilities['imagick']) && empty($capabilities['gd'])) {
+            return 'image_library';
+        }
+        if (empty($options['keep_original'])) {
+            if (!$formats) {
+                return 'no_format';
+            }
+            if (!\array_filter($formats, static function (string $format) use ($capabilities): bool {
+                return !empty($capabilities[$format]);
+            }, ARRAY_FILTER_USE_KEY)) {
+                return 'format_unavailable';
+            }
+        }
+        return Worker::environment()['ready'] ? '' : 'worker_unavailable';
+    }
+
+    private static function blocker_label(string $blocker): string
+    {
+        switch ($blocker) {
+            case 'image_library':
+                return __('Enable GD or Imagick in PHP to run this test.', 'helios-images');
+            case 'no_format':
+                return __('Enable WebP or AVIF in Settings to test with backups off.', 'helios-images');
+            case 'format_unavailable':
+                return __('The server cannot create any of the enabled formats. Check WebP and AVIF support under Server checks.', 'helios-images');
+            case 'worker_unavailable':
+                return __('The image worker is unavailable. Open Server checks before testing.', 'helios-images');
+        }
+        return '';
     }
 
     private static function current(int $id): bool
@@ -70,16 +106,37 @@ final class First_Run
         if (!self::eligible($id)) {
             return ['id' => $id, 'outcome' => 'unavailable'];
         }
+
+        $options = Settings::get_options();
+        $formats = self::formats($options);
+        $result = ['id' => $id, 'backups' => !empty($options['keep_original'])];
         if (self::current($id)) {
-            return ['id' => $id, 'outcome' => 'current'];
-        }
-        if (!self::ready(Converter::get_capabilities()) || !Worker::environment()['ready']
-            || !Settings::is_enabled('keep_original')) {
-            return ['id' => $id, 'outcome' => 'blocked'];
+            $result['outcome'] = 'current';
+        } else {
+            $blocker = self::blocker(Converter::get_capabilities(), $options, $formats);
+            if ('' !== $blocker) {
+                return $result + ['outcome' => 'blocked', 'blocker' => $blocker];
+            }
+            $this->converter->optimize_attachment($id);
+            $result['outcome'] = $this->converter->get_last_outcome();
+            $result['reason'] = $this->converter->get_last_reason();
         }
 
-        $this->converter->optimize_attachment($id);
-        return ['id' => $id, 'outcome' => $this->converter->get_last_outcome(), 'reason' => $this->converter->get_last_reason()];
+        if ($formats && \in_array($result['outcome'], ['optimized', 'partial', 'skipped', 'current'], true)) {
+            // Use the verified, full-size comparison files. Attachment totals also count thumbnails.
+            $files = $this->converter->get_comparison($id);
+            $fallback = $files['current'] ?? [];
+            $copies = [];
+            foreach (\array_keys($formats) as $format) {
+                $copy = $files[$format] ?? [];
+                if ($copy && $fallback && $copy['width'] === $fallback['width'] && $copy['height'] === $fallback['height']
+                    && $copy['bytes'] < $fallback['bytes']) {
+                    $copies[$format] = $copy['bytes'];
+                }
+            }
+            $result['modern'] = ['fallback' => (int) ($fallback['bytes'] ?? 0), 'copies' => $copies];
+        }
+        return $result;
     }
 
     public function handle(): void
@@ -105,7 +162,11 @@ final class First_Run
             $choice = isset($_POST['helios_sample']) && \is_string($_POST['helios_sample']) ? \absint(\wp_unslash($_POST['helios_sample'])) : 0;
             $state = self::eligible($choice) ? ['id' => $choice] : ['outcome' => 'unavailable'];
         } elseif ('run' === $step && $id && empty($state['dismissed'])) {
-            $state = $this->run_sample($id);
+            $backup_mode = isset($_POST['helios_sample_backups']) && \is_string($_POST['helios_sample_backups'])
+                ? \sanitize_key(\wp_unslash($_POST['helios_sample_backups'])) : '';
+            $state = $backup_mode === (Settings::is_enabled('keep_original') ? 'on' : 'off')
+                ? $this->run_sample($id)
+                : ['id' => $id, 'outcome' => 'settings_changed'];
         } else {
             \wp_die('', '', ['response' => 400]);
         }
@@ -171,7 +232,7 @@ final class First_Run
             'failed' => __('The sample could not be optimized.', 'helios-images'),
             'busy' => __('Another image job is running. Try again when it finishes.', 'helios-images'),
             'current' => __('This image already uses the saved settings.', 'helios-images'),
-            'blocked' => __('The sample requires a working image worker and original backups.', 'helios-images'),
+            'settings_changed' => __('Your backup setting changed. Review the test below before continuing.', 'helios-images'),
             'unavailable' => __('This image is unavailable for the sample. Choose another.', 'helios-images'),
         ];
         if (isset($labels[$outcome])) {
@@ -181,7 +242,8 @@ final class First_Run
             <?php
         }
         $report = (array) \get_post_meta($id, Converter::REPORT_META_KEY, true);
-        if (\in_array($outcome, ['optimized', 'partial', 'current'], true) && isset($report['source_bytes'], $report['optimized_bytes'])) {
+        if (!empty($state['backups'] ?? true) && \in_array($outcome, ['optimized', 'partial', 'current'], true)
+            && isset($report['source_bytes'], $report['optimized_bytes'])) {
             ?>
             <p><?php
                 /* translators: 1: original size, 2: compressed size. */
@@ -190,6 +252,27 @@ final class First_Run
             ?></p>
             <?php
         }
+        if (!isset($state['modern'])) {
+            return;
+        }
+        $comparison = $state['modern'];
+        if (empty($comparison['copies'])) {
+            echo '<p>' . \esc_html__('No smaller full-size WebP or AVIF copy is available for this sample.', 'helios-images') . '</p>';
+            return;
+        }
+        echo '<ul>';
+        foreach (['webp' => 'WebP', 'avif' => 'AVIF'] as $format => $label) {
+            if (empty($comparison['copies'][$format])) {
+                continue;
+            }
+            $before = (int) $comparison['fallback'];
+            $after = (int) $comparison['copies'][$format];
+            /* translators: 1: original/fallback size, 2: modern image format, 3: modern file size, 4: percent smaller. */
+            $line = \sprintf(__('At full size, the fallback is %1$s and %2$s is %3$s (%4$s%% smaller).', 'helios-images'),
+                \size_format($before, 1), $label, \size_format($after, 1), \number_format_i18n((1 - $after / $before) * 100, 1));
+            echo '<li>' . \esc_html($line) . '</li>';
+        }
+        echo '</ul>';
     }
 
     public static function render(array $capabilities, array $options): void
@@ -207,50 +290,51 @@ final class First_Run
             <?php
             return;
         }
-        $ready = self::ready($capabilities) && Worker::environment()['ready'];
+        $formats = self::formats($options);
+        $blocker = self::blocker($capabilities, $options, $formats);
+        $ready = '' === $blocker;
         $backups = !empty($options['keep_original']);
-        $missingFormats = [];
-        foreach (['webp' => 'WebP', 'avif' => 'AVIF'] as $format => $label) {
-            if (empty($capabilities[$format])) {
-                $missingFormats[] = $label;
-            }
-        }
+        $missingFormats = \array_filter($formats, static function (string $format) use ($capabilities): bool {
+            return empty($capabilities[$format]);
+        }, ARRAY_FILTER_USE_KEY);
         ?>
         <details id="helios-first-run" tabindex="-1" class="helios-card helios-help"<?php echo $state ? ' open' : ''; ?>>
             <summary><?php \esc_html_e('Try Helios on one image', 'helios-images'); ?></summary>
             <ol>
                 <li>
                     <strong><?php \esc_html_e('Check your server and settings.', 'helios-images'); ?></strong>
-                    <p><?php \esc_html_e('Balanced compression is a good starting point. Keep original backups and enable WebP or AVIF if your server supports them.', 'helios-images'); ?></p>
-                    <?php if (!$ready) : ?><p><?php \esc_html_e('Your server is not ready to process images safely.', 'helios-images'); ?></p><?php endif; ?>
-                    <?php if ($missingFormats) : ?>
+                    <?php if (!$ready) : ?>
+                        <p><?php echo \esc_html(self::blocker_label($blocker)); ?></p>
+                    <?php elseif ($missingFormats) : ?>
                         <p><?php
                             /* translators: %s: unsupported image formats. */
-                            echo \esc_html(\sprintf(__('Unavailable formats: %s. Open Server checks for help.', 'helios-images'), \implode(', ', $missingFormats)));
+                            echo \esc_html(\sprintf(__('This test can run. The server will skip %s.', 'helios-images'), \implode(', ', $missingFormats)));
                         ?></p>
                     <?php endif; ?>
                     <p><a href="#helios-server"><?php \esc_html_e('Server checks', 'helios-images'); ?></a> · <a href="#helios-settings"><?php \esc_html_e('Settings', 'helios-images'); ?></a></p>
                 </li>
                 <li>
                     <strong><?php \esc_html_e('Optimize one sample.', 'helios-images'); ?></strong>
+                    <p><?php echo \esc_html($backups
+                        ? __('Helios uses your saved settings and backs up each original before compressing it.', 'helios-images')
+                        : __('Helios creates separate WebP or AVIF copies. The original and its thumbnails stay unchanged.', 'helios-images')); ?></p>
                     <?php /* translators: %s: processing time limit in seconds. */ ?>
-                    <p><?php echo \esc_html(\sprintf(__('The trial uses your saved settings and keeps an original backup. The time limit is %s seconds, including thumbnails.', 'helios-images'), \number_format_i18n(Converter::time_limit()))); ?></p>
+                    <p><?php echo \esc_html(\sprintf(__('The time limit is %s seconds, including thumbnails.', 'helios-images'), \number_format_i18n(Converter::time_limit()))); ?></p>
                     <?php if ($id && self::eligible($id)) : ?>
                         <p><strong><?php echo \esc_html(\get_the_title($id)); ?></strong></p>
                         <?php self::render_result($id, $state); ?>
-                        <?php if ($ready && $backups && !self::current($id)) : ?>
+                        <?php if ($ready && !self::current($id)) : ?>
                             <?php self::form_start('run'); ?>
+                                <input type="hidden" name="helios_sample_backups" value="<?php echo $backups ? 'on' : 'off'; ?>">
                                 <p><button class="button button-primary" type="submit"><?php \esc_html_e('Optimize only this image', 'helios-images'); ?></button></p>
                             </form>
                         <?php endif; ?>
                         <?php self::form_start('reset'); ?>
                             <p><button class="button" type="submit"><?php \esc_html_e('Choose a different image', 'helios-images'); ?></button></p>
                         </form>
-                    <?php elseif ($ready && $backups) : ?>
+                    <?php elseif ($ready) : ?>
                         <?php if ($state) self::render_result(0, ['outcome' => 'unavailable']); ?>
                         <?php self::render_choice(); ?>
-                    <?php else : ?>
-                        <p><?php \esc_html_e('Enable original backups and resolve required server checks before running a sample.', 'helios-images'); ?></p>
                     <?php endif; ?>
                 </li>
                 <li>

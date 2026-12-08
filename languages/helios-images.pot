@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Helios Image Optimizer 1.18.0\n"
+"Project-Id-Version: Helios Image Optimizer 1.18.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/helios-image-optimizer\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -13,6 +13,34 @@ msgstr ""
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: helios-images\n"
+
+#. translators: %s: additional download savings from WebP and AVIF.
+#: includes/class-dashboard.php:120
+#, php-format
+msgid "WebP/AVIF save an extra %s."
+msgstr ""
+
+#: includes/class-dashboard.php:122
+msgid "WebP/AVIF delivery is off."
+msgstr ""
+
+#. translators: %s: total estimated download savings.
+#: includes/class-dashboard.php:131
+#, php-format
+msgid "%s less to download in total."
+msgstr ""
+
+#: includes/class-settings.php:575
+msgid "Storage on your server"
+msgstr ""
+
+#: includes/class-settings.php:578
+msgid "saved by compressing originals"
+msgstr ""
+
+#: includes/class-settings.php:581
+msgid "File sizes before and after"
+msgstr ""
 
 #. Plugin Name of the plugin
 #: helios-images.php
@@ -342,18 +370,6 @@ msgstr ""
 
 #: includes/class-dashboard.php:119
 msgid "With Helios (estimated)"
-msgstr ""
-
-#. translators: 1: total download savings, 2: the part saved by WebP and AVIF.
-#: includes/class-dashboard.php:124
-#, php-format
-msgid "%1$s less to download, including %2$s saved by WebP/AVIF."
-msgstr ""
-
-#. translators: %s: total download savings.
-#: includes/class-dashboard.php:127
-#, php-format
-msgid "%s less to download from compression. WebP/AVIF delivery is off."
 msgstr ""
 
 #: includes/class-dashboard.php:130
@@ -2139,22 +2155,6 @@ msgstr ""
 #: includes/class-settings.php:502
 #: includes/class-settings.php:736
 msgid "Original backups"
-msgstr ""
-
-#: includes/class-settings.php:531
-msgid "Images in library"
-msgstr ""
-
-#: includes/class-settings.php:532
-msgid "Before compression (images + thumbnails)"
-msgstr ""
-
-#: includes/class-settings.php:533
-msgid "Total space saved"
-msgstr ""
-
-#: includes/class-settings.php:534
-msgid "Average reduction"
 msgstr ""
 
 #: includes/class-settings.php:549

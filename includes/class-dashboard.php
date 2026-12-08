@@ -114,20 +114,21 @@ class Dashboard
                     <strong><?php echo \esc_html(\number_format_i18n((float) $stats['percent'], 1) . '%'); ?></strong>
                     <?php \esc_html_e('less data to download (estimate)', 'helios-images'); ?>
                 </p>
-                <dl class="helios-dashboard__comparison">
-                    <div><dt><?php \esc_html_e('Before optimization', 'helios-images'); ?></dt><dd><?php echo \esc_html(self::bytes((int) $stats['source'])); ?></dd></div>
-                    <div><dt><?php \esc_html_e('With Helios (estimated)', 'helios-images'); ?></dt><dd><?php echo \esc_html(self::bytes((int) $stats['download'])); ?></dd></div>
-                </dl>
                 <p class="helios-dashboard__breakdown">
                     <?php if ($stats['active']) : ?>
-                        <?php /* translators: 1: total download savings, 2: the part saved by WebP and AVIF. */ ?>
-                        <?php echo \esc_html(\sprintf(__('%1$s less to download, including %2$s saved by WebP/AVIF.', 'helios-images'), self::bytes((int) $stats['saved']), self::bytes((int) $stats['extra']))); ?>
+                        <?php /* translators: %s: additional download savings from WebP and AVIF. */ ?>
+                        <?php echo \esc_html(\sprintf(__('WebP/AVIF save an extra %s.', 'helios-images'), self::bytes((int) $stats['extra']))); ?>
                     <?php else : ?>
-                        <?php /* translators: %s: total download savings. */ ?>
-                        <?php echo \esc_html(\sprintf(__('%s less to download from compression. WebP/AVIF delivery is off.', 'helios-images'), self::bytes((int) $stats['saved']))); ?>
+                        <?php \esc_html_e('WebP/AVIF delivery is off.', 'helios-images'); ?>
                     <?php endif; ?>
                 </p>
                 <details class="helios-help"><summary><?php \esc_html_e('How these savings are estimated', 'helios-images'); ?></summary>
+                    <dl class="helios-dashboard__comparison">
+                        <div><dt><?php \esc_html_e('Before optimization', 'helios-images'); ?></dt><dd><?php echo \esc_html(self::bytes((int) $stats['source'])); ?></dd></div>
+                        <div><dt><?php \esc_html_e('With Helios (estimated)', 'helios-images'); ?></dt><dd><?php echo \esc_html(self::bytes((int) $stats['download'])); ?></dd></div>
+                    </dl>
+                    <?php /* translators: %s: total estimated download savings. */ ?>
+                    <p><?php echo \esc_html(\sprintf(__('%s less to download in total.', 'helios-images'), self::bytes((int) $stats['saved']))); ?></p>
                     <?php /* translators: %s: recorded attachment count. */ ?>
                     <p class="description"><?php echo \esc_html(\sprintf(__('Helios counts each file once across %s recorded images and their thumbnails, using the formats selected in your delivery settings. Actual downloads vary by page, browser and cache.', 'helios-images'), \number_format_i18n((int) $stats['records']))); ?></p>
                 </details>

@@ -63,15 +63,23 @@
 
         if (typeof counts.downloadsHtml === "string") {
             document.querySelectorAll("[data-helios-download-summary]").forEach((node) => {
+                const details = node.querySelector("details");
+                const focused = details && details.querySelector("summary") === document.activeElement;
                 node.innerHTML = counts.downloadsHtml;
+                const updatedDetails = node.querySelector("details");
+                if (updatedDetails && details) {
+                    updatedDetails.open = details.open;
+                    if (focused) {
+                        updatedDetails.querySelector("summary").focus({ preventScroll: true });
+                    }
+                }
             });
         }
 
         const labels = {
-            "total-images": counts.totalLabel,
             "source-total": counts.sourceTotalLabel,
             "total-saved": counts.savedTotalLabel,
-            "average-saved": counts.averageSavedLabel,
+            "current-total": counts.currentTotalLabel,
         };
 
         Object.keys(labels).forEach((name) => {

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Helios Image Optimizer 1.18.0\n"
+"Project-Id-Version: Helios Image Optimizer 1.18.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/helios-image-"
 "optimizer\n"
 "POT-Creation-Date: 2026-12-08T12:56:08+00:00\n"
@@ -12,6 +12,34 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. translators: %s: additional download savings from WebP and AVIF.
+#: includes/class-dashboard.php:120
+#, php-format
+msgid "WebP/AVIF save an extra %s."
+msgstr "Τα WebP/AVIF εξοικονομούν επιπλέον %s."
+
+#: includes/class-dashboard.php:122
+msgid "WebP/AVIF delivery is off."
+msgstr "Η προβολή WebP/AVIF είναι απενεργοποιημένη."
+
+#. translators: %s: total estimated download savings.
+#: includes/class-dashboard.php:131
+#, php-format
+msgid "%s less to download in total."
+msgstr "Συνολικά %s λιγότερα δεδομένα στις λήψεις."
+
+#: includes/class-settings.php:575
+msgid "Storage on your server"
+msgstr "Χώρος στον διακομιστή"
+
+#: includes/class-settings.php:578
+msgid "saved by compressing originals"
+msgstr "εξοικονομήθηκαν με τη συμπίεση των αρχικών αρχείων"
+
+#: includes/class-settings.php:581
+msgid "File sizes before and after"
+msgstr "Μεγέθη αρχείων πριν και μετά"
 
 #. Plugin Name of the plugin
 #: helios-images.php includes/class-settings.php:241
@@ -400,18 +428,6 @@ msgstr "Πριν τη βελτιστοποίηση"
 #: includes/class-dashboard.php:119
 msgid "With Helios (estimated)"
 msgstr "Με το Helios (εκτίμηση)"
-
-#. translators: 1: total download savings, 2: the part saved by WebP and AVIF.
-#: includes/class-dashboard.php:124
-#, php-format
-msgid "%1$s less to download, including %2$s saved by WebP/AVIF."
-msgstr "Συνολικά %1$s λιγότερα, από τα οποία %2$s χάρη σε WebP/AVIF."
-
-#. translators: %s: total download savings.
-#: includes/class-dashboard.php:127
-#, php-format
-msgid "%s less to download from compression. WebP/AVIF delivery is off."
-msgstr "%s λιγότερα χάρη στη συμπίεση. Η προβολή WebP/AVIF είναι απενεργοποιημένη."
 
 #: includes/class-dashboard.php:130
 msgid "How these savings are estimated"
@@ -2598,22 +2614,6 @@ msgstr "Υπάρχουν μη αποθηκευμένες αλλαγές."
 #: includes/class-settings.php:502 includes/class-settings.php:736
 msgid "Original backups"
 msgstr "Αντίγραφα πρωτοτύπων"
-
-#: includes/class-settings.php:531
-msgid "Images in library"
-msgstr "Εικόνες στη βιβλιοθήκη"
-
-#: includes/class-settings.php:532
-msgid "Before compression (images + thumbnails)"
-msgstr "Πριν από τη συμπίεση (εικόνες και μικρογραφίες)"
-
-#: includes/class-settings.php:533
-msgid "Total space saved"
-msgstr "Συνολική μείωση"
-
-#: includes/class-settings.php:534
-msgid "Average reduction"
-msgstr "Μέση μείωση"
 
 #: includes/class-settings.php:549
 msgid "of your images are up to date"

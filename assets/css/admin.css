@@ -58,8 +58,8 @@ body.stoa-workspace .wrap.helios-admin .button-primary:disabled { opacity: 0.6; 
 .helios-admin a:not(.button) { color: #7a4a00; }
 
 /* Overview: the sun rises with the share of images that are up to date. */
-.helios-overview { align-items: center; display: grid; gap: 24px 56px; grid-template-columns: minmax(220px, 320px) minmax(0, 1fr) 190px; }
-body.stoa-workspace .wrap.helios-admin .helios-overview { padding: 36px 40px; }
+.helios-overview { align-items: center; display: grid; gap: 24px 40px; grid-template-columns: minmax(220px, 275px) minmax(0, 1fr); }
+body.stoa-workspace .wrap.helios-admin .helios-overview { padding: 26px 32px; }
 .helios-gauge { position: relative; }
 .helios-gauge svg { display: block; height: auto; overflow: visible; width: 100%; }
 .helios-gauge path { fill: none; stroke-width: 18; }
@@ -83,10 +83,6 @@ body.stoa-workspace .wrap.helios-admin .helios-card .helios-queue h2 { font-size
 .helios-admin .helios-bulk-errors p { color: var(--helios-ink); font-size: 13px; margin: 0; }
 .helios-bulk-errors.is-hidden { display: none; }
 
-.helios-stats { border-inline-start: 1px solid var(--helios-line); display: grid; gap: 18px; margin: 0; padding-inline-start: 32px; }
-.helios-stats > div { display: flex; flex-direction: column-reverse; gap: 2px; }
-.helios-stats dd { font-size: 24px; font-variant-numeric: tabular-nums; font-weight: 650; line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
-.helios-stats dt { color: var(--helios-soft); font-size: 13px; }
 
 /* Problems the owner has to settle, grouped by cause. */
 body.stoa-workspace .wrap.helios-admin .helios-attention { border-inline-start: 4px solid #e39a00; }
@@ -176,12 +172,6 @@ body.stoa-workspace .wrap.helios-admin .helios-toggle input:checked + span { box
 .helios-prune__controls { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 12px; }
 .helios-prune__controls input { width: 100px; }
 
-@media (max-width: 1240px) {
-    .helios-overview { grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); }
-    .helios-stats { border-block-start: 1px solid var(--helios-line); border-inline-start: 0; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 20px 0 0; }
-    .helios-stats > div { justify-content: flex-end; }
-}
-
 @media (max-width: 1180px) {
     .helios-choices--row { grid-template-columns: minmax(0, 1fr); }
 }
@@ -208,7 +198,6 @@ body.stoa-workspace .wrap.helios-admin .helios-toggle input:checked + span { box
     body.stoa-workspace .wrap.helios-admin .helios-tabs a { flex: 0 0 auto; padding-inline: 9px; }
     .helios-choices--grid { grid-template-columns: minmax(0, 1fr); }
     .helios-custom > .helios-field { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-    .helios-stats dd { font-size: 19px; }
     .helios-queue__actions .button { width: 100%; text-align: center; }
     body.stoa-workspace .wrap.helios-admin .helios-card .helios-queue h2 { font-size: 24px; }
     /* The shared 44px touch target loses to a more specific 36px rule in the same stylesheet. */

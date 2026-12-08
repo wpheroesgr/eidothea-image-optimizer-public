@@ -4,7 +4,7 @@ Tags: image optimization, webp, avif, compress images, performance
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.18.0
+Stable tag: 1.18.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -102,6 +102,10 @@ The existing Helios REST API and WP-CLI commands still work on WordPress 6.8.
 3. Server checks with detected image formats, hosting requirements, and diagnostics.
 
 == Changelog ==
+
+= 1.18.1 =
+* Focus the Helios overview on library progress, storage saved on the server, and estimated visitor download savings.
+* Show additional WebP and AVIF savings in both dashboards. Put the before-and-after sizes and calculation details in expandable sections in English and Greek.
 
 = 1.18.0 =
 * Replace a PNG attachment with WebP while keeping the attachment ID. WordPress uses new WebP URLs and the existing full-size and thumbnail URLs stay usable (#100).

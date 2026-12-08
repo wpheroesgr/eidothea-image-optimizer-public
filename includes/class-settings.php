@@ -527,12 +527,8 @@ class Settings
         $status  = (string) $state['status'];
         $percent = $this->get_current_percent($counts);
         $done    = $this->get_bulk_progress_percent($state);
-        $stats   = [
-            ['data-helios-total-images', \number_format_i18n((int) $counts['total']), __('Images in library', 'helios-images')],
-            ['data-helios-source-total', $this->format_bytes((int) $counts['source_total']), __('Before compression (images + thumbnails)', 'helios-images')],
-            ['data-helios-total-saved', $this->format_bytes((int) $counts['saved_total']), __('Total space saved', 'helios-images')],
-            ['data-helios-average-saved', \number_format_i18n((float) $counts['average_saved_percent'], 1) . '%', __('Average reduction', 'helios-images')],
-        ];
+        $source  = (int) $counts['source_total'];
+        $saved   = (int) $counts['saved_total'];
         ?>
         <section id="helios-snapshot" tabindex="-1" class="helios-view" aria-labelledby="helios-bulk-title">
             <div class="helios-card helios-overview">
@@ -573,14 +569,24 @@ class Settings
                     <p><a href="<?php echo \esc_url(Migration_Admin::url()); ?>"><?php \esc_html_e('Switching from another image optimizer?', 'helios-images'); ?></a></p>
                 </div>
 
-                <dl class="helios-stats">
-                    <?php foreach ($stats as [$attribute, $value, $label]) : ?>
-                        <div>
-                            <dt><?php echo \esc_html($label); ?></dt>
-                            <dd <?php echo \esc_attr($attribute); ?>><?php echo \esc_html($value); ?></dd>
-                        </div>
-                    <?php endforeach; ?>
-                </dl>
+            </div>
+            <div class="helios-card helios-metrics">
+                <section class="helios-dashboard__section">
+                    <h3><?php \esc_html_e('Storage on your server', 'helios-images'); ?></h3>
+                    <p class="helios-dashboard__headline">
+                        <strong data-helios-total-saved><?php echo \esc_html($this->format_bytes($saved)); ?></strong>
+                        <?php \esc_html_e('saved by compressing originals', 'helios-images'); ?>
+                    </p>
+                    <details class="helios-help">
+                        <summary><?php \esc_html_e('File sizes before and after', 'helios-images'); ?></summary>
+                        <dl class="helios-dashboard__comparison">
+                            <div><dt><?php \esc_html_e('Before compression', 'helios-images'); ?></dt><dd data-helios-source-total><?php echo \esc_html($this->format_bytes($source)); ?></dd></div>
+                            <div><dt><?php \esc_html_e('After compression', 'helios-images'); ?></dt><dd data-helios-current-total><?php echo \esc_html($this->format_bytes(\max(0, $source - $saved))); ?></dd></div>
+                        </dl>
+                        <p class="description"><?php \esc_html_e('Original images and thumbnails only. WebP/AVIF copies and backups are separate.', 'helios-images'); ?></p>
+                    </details>
+                </section>
+                <div data-helios-download-summary><?php echo Dashboard::download_summary(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped shared component. ?></div>
             </div>
             <?php First_Run::render($capabilities, $options); ?>
             <?php if (\class_exists(Library_Review::class)) : ?>
@@ -592,7 +598,6 @@ class Settings
                     <?php endif; ?>
                 </section>
             <?php endif; ?>
-            <div class="helios-card helios-download-card" data-helios-download-summary><?php echo Dashboard::download_summary(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped shared component. ?></div>
             <div data-helios-attention aria-live="polite"><?php echo $this->render_attention($counts, $status); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where it is built. ?></div>
         </section>
         <?php
@@ -2036,6 +2041,7 @@ class Settings
             'currentPercent'    => $this->get_current_percent($counts),
             'totalLabel'        => \number_format_i18n((int) $counts['total']),
             'sourceTotalLabel'  => $this->format_bytes((int) $counts['source_total']),
+            'currentTotalLabel' => $this->format_bytes(\max(0, (int) $counts['source_total'] - (int) $counts['saved_total'])),
             'downloadsHtml'    => Dashboard::download_summary(),
             'savedTotalLabel'   => $this->format_bytes((int) $counts['saved_total']),
             'averageSavedLabel' => \number_format_i18n((float) $counts['average_saved_percent'], 1) . '%',

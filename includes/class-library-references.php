@@ -1,6 +1,6 @@
 <?php
 
-namespace WPHeroes\Helios;
+namespace WPHeroes\Kirke;
 
 \defined('ABSPATH') || exit;
 
@@ -105,7 +105,7 @@ final class Library_References
         $url = (string) \wp_parse_url((string) \wp_get_attachment_url($id), PHP_URL_PATH);
         $needles = \array_values(\array_filter([$url, $path]));
         $parent = (int) \wp_get_post_parent_id($id);
-        if ($parent) $result['posts'][$parent][] = __('Attachment parent', 'helios-images');
+        if ($parent) $result['posts'][$parent][] = __('Attachment parent', 'kirke-image-optimizer');
         foreach ((array) \get_option(Page_Cache::REFERENCES, []) as $page => $attachments) {
             if (\in_array($id, (array) $attachments, true) && Page_Cache::public_url($page)) $result['pages'][] = $page;
         }
@@ -132,7 +132,7 @@ final class Library_References
             $result['post_count']++;
             $result['limited'] = $result['limited'] || (bool) $row['truncated'];
             if (self::content_matches($row['content'] . "\n" . $row['excerpt'], $id, $needles)) {
-                $result['posts'][(int) $row['ID']][] = __('Stored content or inline CSS', 'helios-images');
+                $result['posts'][(int) $row['ID']][] = __('Stored content or inline CSS', 'kirke-image-optimizer');
             }
         }
         foreach (\array_slice($meta, 0, self::LIMIT) as $row) {
@@ -142,14 +142,14 @@ final class Library_References
             $signal = '';
             if ('_thumbnail_id' === $row['meta_key']) {
                 $match = (string) $id === $row['content'];
-                $signal = __('Featured image', 'helios-images');
+                $signal = __('Featured image', 'kirke-image-optimizer');
             } elseif ('_product_image_gallery' === $row['meta_key']) {
                 $match = \in_array((string) $id, \preg_split('/\s*,\s*/', $row['content']), true);
-                $signal = __('Product gallery', 'helios-images');
+                $signal = __('Product gallery', 'kirke-image-optimizer');
             } else {
                 $match = self::content_matches($row['content'], $id, $needles)
                     || 1 === \preg_match('/"id"\s*:\s*"?'. $id . '"?(?=\s*[,}])/', $row['content']);
-                $signal = __('Possible Elementor reference', 'helios-images');
+                $signal = __('Possible Elementor reference', 'kirke-image-optimizer');
             }
             if ($match) $result['posts'][(int) $row['post_id']][] = $signal;
         }

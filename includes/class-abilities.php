@@ -1,5 +1,5 @@
 <?php
-namespace WPHeroes\Helios;
+namespace WPHeroes\Kirke;
 
 \defined('ABSPATH') || exit;
 
@@ -23,8 +23,8 @@ final class Abilities
     public static function category(): void
     {
         \wp_register_ability_category(self::CATEGORY, [
-            'label' => __('Kirke diagnostics', 'helios-images'),
-            'description' => __('Read saved image optimization and delivery diagnostics for this site.', 'helios-images'),
+            'label' => __('Kirke diagnostics', 'kirke-image-optimizer'),
+            'description' => __('Read saved image optimization and delivery diagnostics for this site.', 'kirke-image-optimizer'),
         ]);
     }
 
@@ -37,24 +37,24 @@ final class Abilities
     {
         require_once __DIR__ . '/class-diagnostic-ability.php';
         $count = ['type'=>'integer', 'minimum'=>0];
-        $date = ['type'=>['integer', 'null'], 'minimum'=>1, 'description'=>__('Unix timestamp in seconds, when available.', 'helios-images')];
-        $format = ['type'=>['boolean', 'null'], 'description'=>__('Result of the recorded encoder check. Null means no evidence was recorded.', 'helios-images')];
+        $date = ['type'=>['integer', 'null'], 'minimum'=>1, 'description'=>__('Unix timestamp in seconds, when available.', 'kirke-image-optimizer')];
+        $format = ['type'=>['boolean', 'null'], 'description'=>__('Result of the recorded encoder check. Null means no evidence was recorded.', 'kirke-image-optimizer')];
 
-        self::add('queue-status', __('Kirke queue status', 'helios-images'),
-            __('Read the last saved optimization queue status and counts.', 'helios-images'), [self::class, 'queue'], [
+        self::add('queue-status', __('Kirke queue status', 'kirke-image-optimizer'),
+            __('Read the last saved optimization queue status and counts.', 'kirke-image-optimizer'), [self::class, 'queue'], [
                 'status'=>['type'=>'string', 'enum'=>self::QUEUE_STATES],
                 'total'=>$count, 'processed'=>$count, 'optimized'=>$count, 'skipped'=>$count, 'errors'=>$count,
             ]);
 
-        self::add('image-format-support', __('Kirke image format support', 'helios-images'),
-            __('Read the last recorded results for WebP and AVIF encoders, with their freshness and runtime status.', 'helios-images'), [Converter::class, 'recorded_capabilities'], [
+        self::add('image-format-support', __('Kirke image format support', 'kirke-image-optimizer'),
+            __('Read the last recorded results for WebP and AVIF encoders, with their freshness and runtime status.', 'kirke-image-optimizer'), [Converter::class, 'recorded_capabilities'], [
                 'status'=>['type'=>'string', 'enum'=>self::FORMAT_STATES],
                 'checked_at'=>$date,
                 'webp'=>$format, 'avif'=>$format, 'imagick_webp'=>$format, 'imagick_avif'=>$format,
             ]);
 
-        self::add('delivery-sample-status', __('Kirke delivery sample status', 'helios-images'),
-            __('Read the latest recorded homepage check or your own selected-page audit. Returns only a status summary.', 'helios-images'), [self::class, 'delivery'], [
+        self::add('delivery-sample-status', __('Kirke delivery sample status', 'kirke-image-optimizer'),
+            __('Read the latest recorded homepage check or your own selected-page audit. Returns only a status summary.', 'kirke-image-optimizer'), [self::class, 'delivery'], [
                 'source'=>['type'=>'string', 'enum'=>['none', 'homepage_http', 'page_audit']],
                 'status'=>['type'=>'string', 'enum'=>self::DELIVERY_STATES],
                 'checked_at'=>$date, 'sampled_images'=>$count,

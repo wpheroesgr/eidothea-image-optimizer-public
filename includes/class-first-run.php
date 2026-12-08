@@ -1,6 +1,6 @@
 <?php
 
-namespace WPHeroes\Helios;
+namespace WPHeroes\Kirke;
 
 \defined('ABSPATH') || exit;
 
@@ -84,13 +84,13 @@ final class First_Run
     {
         switch ($blocker) {
             case 'image_library':
-                return __('Enable GD or Imagick in PHP to run this test.', 'helios-images');
+                return __('Enable GD or Imagick in PHP to run this test.', 'kirke-image-optimizer');
             case 'no_format':
-                return __('Enable WebP or AVIF in Settings to test with backups off.', 'helios-images');
+                return __('Enable WebP or AVIF in Settings to test with backups off.', 'kirke-image-optimizer');
             case 'format_unavailable':
-                return __('The server cannot create any of the enabled formats. Check WebP and AVIF support under Server checks.', 'helios-images');
+                return __('The server cannot create any of the enabled formats. Check WebP and AVIF support under Server checks.', 'kirke-image-optimizer');
             case 'worker_unavailable':
-                return __('The image worker is unavailable. Open Server checks before testing.', 'helios-images');
+                return __('The image worker is unavailable. Open Server checks before testing.', 'kirke-image-optimizer');
         }
         return '';
     }
@@ -199,8 +199,8 @@ final class First_Run
         $choices = self::image_choices();
         if (!$choices) {
             ?>
-            <p><?php \esc_html_e('No eligible recent images. Choose a JPEG or PNG up to 10 MB and 10 megapixels, or upload one to the Media Library.', 'helios-images'); ?></p>
-            <p><a href="<?php echo \esc_url(\admin_url('upload.php')); ?>"><?php \esc_html_e('Media Library', 'helios-images'); ?></a></p>
+            <p><?php \esc_html_e('No eligible recent images. Choose a JPEG or PNG up to 10 MB and 10 megapixels, or upload one to the Media Library.', 'kirke-image-optimizer'); ?></p>
+            <p><a href="<?php echo \esc_url(\admin_url('upload.php')); ?>"><?php \esc_html_e('Media Library', 'kirke-image-optimizer'); ?></a></p>
             <?php
             return;
         }
@@ -208,16 +208,16 @@ final class First_Run
         self::form_start('choose');
         ?>
             <p>
-                <label for="helios-first-run-image"><?php \esc_html_e('Choose one recent image', 'helios-images'); ?></label><br>
+                <label for="helios-first-run-image"><?php \esc_html_e('Choose one recent image', 'kirke-image-optimizer'); ?></label><br>
                 <select id="helios-first-run-image" name="helios_sample" required>
-                    <option value=""><?php \esc_html_e('Select an image', 'helios-images'); ?></option>
+                    <option value=""><?php \esc_html_e('Select an image', 'kirke-image-optimizer'); ?></option>
                     <?php foreach ($choices as $image) : ?>
                         <?php /* translators: 1: image title, 2: attachment number. */ ?>
-                        <option value="<?php echo (int) $image->ID; ?>"><?php echo \esc_html(\sprintf(__('%1$s (#%2$d)', 'helios-images'), \get_the_title($image), $image->ID)); ?></option>
+                        <option value="<?php echo (int) $image->ID; ?>"><?php echo \esc_html(\sprintf(__('%1$s (#%2$d)', 'kirke-image-optimizer'), \get_the_title($image), $image->ID)); ?></option>
                     <?php endforeach; ?>
                 </select>
             </p>
-            <p><button class="button" type="submit"><?php \esc_html_e('Review selected image', 'helios-images'); ?></button></p>
+            <p><button class="button" type="submit"><?php \esc_html_e('Review selected image', 'kirke-image-optimizer'); ?></button></p>
         </form>
         <?php
     }
@@ -226,14 +226,14 @@ final class First_Run
     {
         $outcome = $state['outcome'] ?? '';
         $labels = [
-            'optimized' => __('Sample optimized.', 'helios-images'),
-            'partial' => __('Sample optimized with some limitations.', 'helios-images'),
-            'skipped' => __('Sample left unchanged.', 'helios-images'),
-            'failed' => __('The sample could not be optimized.', 'helios-images'),
-            'busy' => __('Another image job is running. Try again when it finishes.', 'helios-images'),
-            'current' => __('This image already uses the saved settings.', 'helios-images'),
-            'settings_changed' => __('Your backup setting changed. Review the test below before continuing.', 'helios-images'),
-            'unavailable' => __('This image is unavailable for the sample. Choose another.', 'helios-images'),
+            'optimized' => __('Sample optimized.', 'kirke-image-optimizer'),
+            'partial' => __('Sample optimized with some limitations.', 'kirke-image-optimizer'),
+            'skipped' => __('Sample left unchanged.', 'kirke-image-optimizer'),
+            'failed' => __('The sample could not be optimized.', 'kirke-image-optimizer'),
+            'busy' => __('Another image job is running. Try again when it finishes.', 'kirke-image-optimizer'),
+            'current' => __('This image already uses the saved settings.', 'kirke-image-optimizer'),
+            'settings_changed' => __('Your backup setting changed. Review the test below before continuing.', 'kirke-image-optimizer'),
+            'unavailable' => __('This image is unavailable for the sample. Choose another.', 'kirke-image-optimizer'),
         ];
         if (isset($labels[$outcome])) {
             $reason = Converter::reason_label((string) ($state['reason'] ?? ''));
@@ -247,7 +247,7 @@ final class First_Run
             ?>
             <p><?php
                 /* translators: 1: original size, 2: compressed size. */
-                echo \esc_html(\sprintf(__('Before: %1$s. After: %2$s.', 'helios-images'),
+                echo \esc_html(\sprintf(__('Before: %1$s. After: %2$s.', 'kirke-image-optimizer'),
                     \size_format((int) $report['source_bytes'], 1), \size_format((int) $report['optimized_bytes'], 1)));
             ?></p>
             <?php
@@ -257,7 +257,7 @@ final class First_Run
         }
         $comparison = $state['modern'];
         if (empty($comparison['copies'])) {
-            echo '<p>' . \esc_html__('No smaller full-size WebP or AVIF copy is available for this sample.', 'helios-images') . '</p>';
+            echo '<p>' . \esc_html__('No smaller full-size WebP or AVIF copy is available for this sample.', 'kirke-image-optimizer') . '</p>';
             return;
         }
         echo '<ul>';
@@ -268,7 +268,7 @@ final class First_Run
             $before = (int) $comparison['fallback'];
             $after = (int) $comparison['copies'][$format];
             /* translators: 1: original/fallback size, 2: modern image format, 3: modern file size, 4: percent smaller. */
-            $line = \sprintf(__('At full size, the fallback is %1$s and %2$s is %3$s (%4$s%% smaller).', 'helios-images'),
+            $line = \sprintf(__('At full size, the fallback is %1$s and %2$s is %3$s (%4$s%% smaller).', 'kirke-image-optimizer'),
                 \size_format($before, 1), $label, \size_format($after, 1), \number_format_i18n((1 - $after / $before) * 100, 1));
             echo '<li>' . \esc_html($line) . '</li>';
         }
@@ -285,7 +285,7 @@ final class First_Run
         if (!empty($state['dismissed'])) {
             self::form_start('resume');
             ?>
-                <p id="helios-first-run" tabindex="-1"><button class="button" type="submit"><?php \esc_html_e('Resume the first image check', 'helios-images'); ?></button></p>
+                <p id="helios-first-run" tabindex="-1"><button class="button" type="submit"><?php \esc_html_e('Resume the first image check', 'kirke-image-optimizer'); ?></button></p>
             </form>
             <?php
             return;
@@ -299,38 +299,38 @@ final class First_Run
         }, ARRAY_FILTER_USE_KEY);
         ?>
         <details id="helios-first-run" tabindex="-1" class="helios-card helios-help"<?php echo $state ? ' open' : ''; ?>>
-            <summary><?php \esc_html_e('Try Kirke on one image', 'helios-images'); ?></summary>
+            <summary><?php \esc_html_e('Try Kirke on one image', 'kirke-image-optimizer'); ?></summary>
             <ol>
                 <li>
-                    <strong><?php \esc_html_e('Check your server and settings.', 'helios-images'); ?></strong>
+                    <strong><?php \esc_html_e('Check your server and settings.', 'kirke-image-optimizer'); ?></strong>
                     <?php if (!$ready) : ?>
                         <p><?php echo \esc_html(self::blocker_label($blocker)); ?></p>
                     <?php elseif ($missingFormats) : ?>
                         <p><?php
                             /* translators: %s: unsupported image formats. */
-                            echo \esc_html(\sprintf(__('This test can run. The server will skip %s.', 'helios-images'), \implode(', ', $missingFormats)));
+                            echo \esc_html(\sprintf(__('This test can run. The server will skip %s.', 'kirke-image-optimizer'), \implode(', ', $missingFormats)));
                         ?></p>
                     <?php endif; ?>
-                    <p><a href="#helios-server"><?php \esc_html_e('Server checks', 'helios-images'); ?></a> · <a href="#helios-settings"><?php \esc_html_e('Settings', 'helios-images'); ?></a></p>
+                    <p><a href="#helios-server"><?php \esc_html_e('Server checks', 'kirke-image-optimizer'); ?></a> · <a href="#helios-settings"><?php \esc_html_e('Settings', 'kirke-image-optimizer'); ?></a></p>
                 </li>
                 <li>
-                    <strong><?php \esc_html_e('Optimize one sample.', 'helios-images'); ?></strong>
+                    <strong><?php \esc_html_e('Optimize one sample.', 'kirke-image-optimizer'); ?></strong>
                     <p><?php echo \esc_html($backups
-                        ? __('Kirke uses your saved settings and backs up each original before compressing it.', 'helios-images')
-                        : __('Kirke creates separate WebP or AVIF copies. The original and its thumbnails stay unchanged.', 'helios-images')); ?></p>
+                        ? __('Kirke uses your saved settings and backs up each original before compressing it.', 'kirke-image-optimizer')
+                        : __('Kirke creates separate WebP or AVIF copies. The original and its thumbnails stay unchanged.', 'kirke-image-optimizer')); ?></p>
                     <?php /* translators: %s: processing time limit in seconds. */ ?>
-                    <p><?php echo \esc_html(\sprintf(__('The time limit is %s seconds, including thumbnails.', 'helios-images'), \number_format_i18n(Converter::time_limit()))); ?></p>
+                    <p><?php echo \esc_html(\sprintf(__('The time limit is %s seconds, including thumbnails.', 'kirke-image-optimizer'), \number_format_i18n(Converter::time_limit()))); ?></p>
                     <?php if ($id && self::eligible($id)) : ?>
                         <p><strong><?php echo \esc_html(\get_the_title($id)); ?></strong></p>
                         <?php self::render_result($id, $state); ?>
                         <?php if ($ready && !self::current($id)) : ?>
                             <?php self::form_start('run'); ?>
                                 <input type="hidden" name="helios_sample_backups" value="<?php echo $backups ? 'on' : 'off'; ?>">
-                                <p><button class="button button-primary" type="submit"><?php \esc_html_e('Optimize only this image', 'helios-images'); ?></button></p>
+                                <p><button class="button button-primary" type="submit"><?php \esc_html_e('Optimize only this image', 'kirke-image-optimizer'); ?></button></p>
                             </form>
                         <?php endif; ?>
                         <?php self::form_start('reset'); ?>
-                            <p><button class="button" type="submit"><?php \esc_html_e('Choose a different image', 'helios-images'); ?></button></p>
+                            <p><button class="button" type="submit"><?php \esc_html_e('Choose a different image', 'kirke-image-optimizer'); ?></button></p>
                         </form>
                     <?php elseif ($ready) : ?>
                         <?php if ($state) self::render_result(0, ['outcome' => 'unavailable']); ?>
@@ -338,14 +338,14 @@ final class First_Run
                     <?php endif; ?>
                 </li>
                 <li>
-                    <strong><?php \esc_html_e('Review the result before optimizing the library.', 'helios-images'); ?></strong>
-                    <p><?php \esc_html_e('Review the chosen image on a page that uses it. A single image cannot predict savings for the whole library.', 'helios-images'); ?></p>
-                    <p><a href="#helios-page-audit"><?php \esc_html_e('Check how images are delivered', 'helios-images'); ?></a> ·
-                        <a href="#helios-bulk"><?php \esc_html_e('Open bulk optimization', 'helios-images'); ?></a></p>
+                    <strong><?php \esc_html_e('Review the result before optimizing the library.', 'kirke-image-optimizer'); ?></strong>
+                    <p><?php \esc_html_e('Review the chosen image on a page that uses it. A single image cannot predict savings for the whole library.', 'kirke-image-optimizer'); ?></p>
+                    <p><a href="#helios-page-audit"><?php \esc_html_e('Check how images are delivered', 'kirke-image-optimizer'); ?></a> ·
+                        <a href="#helios-bulk"><?php \esc_html_e('Open bulk optimization', 'kirke-image-optimizer'); ?></a></p>
                 </li>
             </ol>
             <?php self::form_start('dismiss'); ?>
-                <p><button class="button" type="submit"><?php \esc_html_e('Skip the sample for now', 'helios-images'); ?></button></p>
+                <p><button class="button" type="submit"><?php \esc_html_e('Skip the sample for now', 'kirke-image-optimizer'); ?></button></p>
             </form>
         </details>
         <?php

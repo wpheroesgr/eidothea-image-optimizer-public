@@ -1,5 +1,5 @@
 <?php
-namespace WPHeroes\Helios;
+namespace WPHeroes\Kirke;
 \defined('ABSPATH') || exit;
 
 /** Theme-aware observations: absence in a sample is never presented as proof of non-use. */
@@ -65,20 +65,20 @@ class Size_Usage
     {
         $data = self::data();
         $sizes = \wp_get_registered_image_subsizes();
-        echo '<div class="helios-field"><h3>' . \esc_html__('Sizes in use', 'helios-images') . '</h3><p>';
-        echo \esc_html__('A sample can miss sizes used by cached pages or page builders. Review before excluding. Existing image files remain available.', 'helios-images');
-        echo '</p><ol class="helios-steps"><li>'.\esc_html__('Scan sample pages to see which sizes appear.', 'helios-images').'</li><li>'.\esc_html__('Review the results, then select sizes to skip.', 'helios-images').'</li></ol><details class="helios-help"><summary>'.\esc_html__('Size observations and sample count', 'helios-images').'</summary><ul>';
+        echo '<div class="helios-field"><h3>' . \esc_html__('Sizes in use', 'kirke-image-optimizer') . '</h3><p>';
+        echo \esc_html__('A sample can miss sizes used by cached pages or page builders. Review before excluding. Existing image files remain available.', 'kirke-image-optimizer');
+        echo '</p><ol class="helios-steps"><li>'.\esc_html__('Scan sample pages to see which sizes appear.', 'kirke-image-optimizer').'</li><li>'.\esc_html__('Review the results, then select sizes to skip.', 'kirke-image-optimizer').'</li></ol><details class="helios-help"><summary>'.\esc_html__('Size observations and sample count', 'kirke-image-optimizer').'</summary><ul>';
         foreach ($sizes as $name => $size) {
-            echo '<li>' . \esc_html($name . ' (' . $size['width'] . ' × ' . $size['height'] . '): ' . (isset($data['seen'][$name]) ? __('Observed', 'helios-images') : __('Not observed', 'helios-images'))) . '</li>';
+            echo '<li>' . \esc_html($name . ' (' . $size['width'] . ' × ' . $size['height'] . '): ' . (isset($data['seen'][$name]) ? __('Observed', 'kirke-image-optimizer') : __('Not observed', 'kirke-image-optimizer'))) . '</li>';
         }
         /* translators: %d: number of frontend page renders observed for the active theme. */
-        echo '</ul><p>' . \esc_html(\sprintf(__('Recorded page renders: %d', 'helios-images'), $data['samples'])) . '</p>';
+        echo '</ul><p>' . \esc_html(\sprintf(__('Recorded page renders: %d', 'kirke-image-optimizer'), $data['samples'])) . '</p>';
         echo '</details>';
         $url = \wp_nonce_url(\admin_url('admin-post.php?action=helios_size_usage&task=scan'), 'helios-size-usage');
-        echo '<a class="button" href="' . \esc_url($url) . '">' . \esc_html__('Scan sample pages', 'helios-images') . '</a> ';
+        echo '<a class="button" href="' . \esc_url($url) . '">' . \esc_html__('Scan sample pages', 'kirke-image-optimizer') . '</a> ';
         if ($data['samples'] > 0) {
             $url = \wp_nonce_url(\admin_url('admin-post.php?action=helios_size_usage&task=exclude'), 'helios-size-usage');
-            echo '<a class="button" href="' . \esc_url($url) . '">' . \esc_html__('Exclude sizes not observed in sample', 'helios-images') . '</a>';
+            echo '<a class="button" href="' . \esc_url($url) . '">' . \esc_html__('Exclude sizes not observed in sample', 'kirke-image-optimizer') . '</a>';
         }
         echo '</div>';
     }

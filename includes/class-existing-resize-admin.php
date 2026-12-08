@@ -1,6 +1,6 @@
 <?php
 
-namespace WPHeroes\Helios;
+namespace WPHeroes\Kirke;
 
 \defined('ABSPATH') || exit;
 
@@ -60,8 +60,8 @@ final class Existing_Resize_Admin
             $nonce = isset($_POST['resize_review']) ? \sanitize_text_field(\wp_unslash($_POST['resize_review'])) : '';
             $result = self::change($resize,$op,$id,$ids,$nonce);
             $message = \is_wp_error($result) ? $result->get_error_message() : ('apply' === $op
-                ? __('Image resized. Its existing links are unchanged.', 'helios-images')
-                : __('The previous dimensions and image files were restored.', 'helios-images'));
+                ? __('Image resized. Its existing links are unchanged.', 'kirke-image-optimizer')
+                : __('The previous dimensions and image files were restored.', 'kirke-image-optimizer'));
             \set_transient(self::key().'_message',$message,MINUTE_IN_SECONDS);
         } else {
             \wp_die('', '', ['response'=>400]);
@@ -108,7 +108,7 @@ final class Existing_Resize_Admin
                 return $result;
             }
         }
-        return new \WP_Error('expired',__('This confirmation expired. Open a new preview and review the image again.', 'helios-images'));
+        return new \WP_Error('expired',__('This confirmation expired. Open a new preview and review the image again.', 'kirke-image-optimizer'));
     }
 
     private static function form(string $op,array $ids,int $id=0,string $revision=''): void
@@ -137,24 +137,24 @@ final class Existing_Resize_Admin
         \delete_transient(self::key().'_message');
         ?>
         <div class="wrap helios-admin helios-library helios-existing-resize">
-            <h1><?php \esc_html_e('Resize existing images', 'helios-images'); ?></h1>
-            <p><a href="<?php echo \esc_url(\admin_url('upload.php?mode=list')); ?>"><?php \esc_html_e('Media Library', 'helios-images'); ?></a></p>
+            <h1><?php \esc_html_e('Resize existing images', 'kirke-image-optimizer'); ?></h1>
+            <p><a href="<?php echo \esc_url(\admin_url('upload.php?mode=list')); ?>"><?php \esc_html_e('Media Library', 'kirke-image-optimizer'); ?></a></p>
             <?php if ($message) : ?><p role="status"><?php echo \esc_html($message); ?></p><?php endif; ?>
             <section class="helios-card">
-                <h2><?php \esc_html_e('1. Choose a maximum long edge', 'helios-images'); ?></h2>
-                <p><?php \esc_html_e('Select up to five images in the Media Library. Kirke checks how each image is used and keeps its existing URLs.', 'helios-images'); ?></p>
+                <h2><?php \esc_html_e('1. Choose a maximum long edge', 'kirke-image-optimizer'); ?></h2>
+                <p><?php \esc_html_e('Select up to five images in the Media Library. Kirke checks how each image is used and keeps its existing URLs.', 'kirke-image-optimizer'); ?></p>
                 <?php if ($ids) : ?>
                     <?php self::form('preview',$ids); ?>
-                        <label for="helios-resize-edge"><?php \esc_html_e('Maximum long edge (pixels)', 'helios-images'); ?></label>
+                        <label for="helios-resize-edge"><?php \esc_html_e('Maximum long edge (pixels)', 'kirke-image-optimizer'); ?></label>
                         <input id="helios-resize-edge" required name="long_edge" type="number" min="320" max="4096" value="<?php echo (int) (($preview['ids'] ?? []) === $ids ? \max(320,\min(4096,$preview['edge'])) : 1600); ?>">
-                        <button class="button button-secondary" type="submit"><?php \esc_html_e('Preview dimensions', 'helios-images'); ?></button>
+                        <button class="button button-secondary" type="submit"><?php \esc_html_e('Preview dimensions', 'kirke-image-optimizer'); ?></button>
                     </form>
                 <?php endif; ?>
             </section>
             <?php if ($ids) : ?>
             <section class="helios-card">
-                <h2><?php \esc_html_e('2. Review and apply one image at a time', 'helios-images'); ?></h2>
-                <p><?php \esc_html_e('Check that the smaller image will still suit every place you use it. The sample measures one real file. Other savings are rough estimates.', 'helios-images'); ?></p>
+                <h2><?php \esc_html_e('2. Review and apply one image at a time', 'kirke-image-optimizer'); ?></h2>
+                <p><?php \esc_html_e('Check that the smaller image will still suit every place you use it. The sample measures one real file. Other savings are rough estimates.', 'kirke-image-optimizer'); ?></p>
                 <ul class="helios-resize-results">
                     <?php foreach ($ids as $id) : ?>
                         <li>
@@ -165,7 +165,7 @@ final class Existing_Resize_Admin
                 </ul>
                 <?php if ($rows) : ?>
                     <?php self::form('cancel',$ids); ?>
-                        <button class="button" type="submit"><?php \esc_html_e('Cancel preview', 'helios-images'); ?></button>
+                        <button class="button" type="submit"><?php \esc_html_e('Cancel preview', 'kirke-image-optimizer'); ?></button>
                     </form>
                 <?php endif; ?>
             </section>
@@ -177,13 +177,13 @@ final class Existing_Resize_Admin
     private static function row(int $id,array $ids,array $row): void
     {
         if (\get_post_meta($id,Replacement::JOURNAL,true)) {
-            echo '<p><a href="' . \esc_url(Replacement::url($id)) . '">' . \esc_html__('Recover image', 'helios-images') . '</a></p>';
+            echo '<p><a href="' . \esc_url(Replacement::url($id)) . '">' . \esc_html__('Recover image', 'kirke-image-optimizer') . '</a></p>';
             return;
         }
         $marker = \get_post_meta($id,Replacement::RESIZE_MARKER,true);
         if (\is_array($marker) && !empty($marker['id'])) {
             self::form('restore',$ids,$id,$marker['id']);
-            echo '<p><button type="submit" class="button">' . \esc_html__('Restore previous dimensions', 'helios-images') . '</button></p></form>';
+            echo '<p><button type="submit" class="button">' . \esc_html__('Restore previous dimensions', 'kirke-image-optimizer') . '</button></p></form>';
             return;
         }
         if (!$row) return;
@@ -192,28 +192,28 @@ final class Existing_Resize_Admin
             return;
         }
         /* translators: 1: current width, 2: current height, 3: new width, 4: new height. */
-        $geometry = \sprintf(__('%1$d × %2$d px → %3$d × %4$d px', 'helios-images'),$row['before_width'],$row['before_height'],$row['width'],$row['height']);
+        $geometry = \sprintf(__('%1$d × %2$d px → %3$d × %4$d px', 'kirke-image-optimizer'),$row['before_width'],$row['before_height'],$row['width'],$row['height']);
         ?>
         <p><?php echo \esc_html($geometry); ?></p>
         <p><?php
             /* translators: %s: current file size. */
-            echo \esc_html(\sprintf(__('Current file: %s.', 'helios-images'),\size_format($row['bytes'],1)));
+            echo \esc_html(\sprintf(__('Current file: %s.', 'kirke-image-optimizer'),\size_format($row['bytes'],1)));
             echo ' ';
             if (isset($row['sample'])) {
                 /* translators: %s: measured sample file size. */
-                echo \esc_html(\sprintf(__('Measured sample: %s.', 'helios-images'),\size_format($row['sample'],1)));
+                echo \esc_html(\sprintf(__('Measured sample: %s.', 'kirke-image-optimizer'),\size_format($row['sample'],1)));
             } else {
                 /* translators: %s: estimated future file size. */
-                echo \esc_html(\sprintf(__('Estimated file: %s.', 'helios-images'),\size_format($row['estimate'],1)));
+                echo \esc_html(\sprintf(__('Estimated file: %s.', 'kirke-image-optimizer'),\size_format($row['estimate'],1)));
             }
         ?></p>
         <?php if (isset($row['sample_error'])) : ?>
             <p><?php echo \esc_html($row['sample_error']); ?></p>
         <?php elseif (isset($row['sample']) && $row['sample'] >= $row['bytes']) : ?>
-            <p><?php \esc_html_e('The sample saved no space. Choose a smaller long edge.', 'helios-images'); ?></p>
+            <p><?php \esc_html_e('The sample saved no space. Choose a smaller long edge.', 'kirke-image-optimizer'); ?></p>
         <?php else : ?>
             <?php self::form('apply',$ids,$id,$row['revision']); ?>
-                <button class="button button-primary" type="submit"><?php \esc_html_e('Apply this resize', 'helios-images'); ?></button>
+                <button class="button button-primary" type="submit"><?php \esc_html_e('Apply this resize', 'kirke-image-optimizer'); ?></button>
             </form>
         <?php endif;
     }

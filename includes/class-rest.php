@@ -1,5 +1,5 @@
 <?php
-namespace WPHeroes\Helios;
+namespace WPHeroes\Kirke;
 \defined('ABSPATH') || exit;
 
 /** Authenticated, bounded operations for automation; cookie auth also requires WP's REST nonce. */
@@ -27,7 +27,7 @@ class Rest
             'callback' => function ($request) {
                 $id = (int) $request['ids'][0];
                 if ('attachment' !== \get_post_type($id) || ! \current_user_can('edit_post', $id)) {
-                    return new \WP_Error('helios_denied', __('Attachment is not editable.', 'helios-images'), ['status' => 403]);
+                    return new \WP_Error('helios_denied', __('Attachment is not editable.', 'kirke-image-optimizer'), ['status' => 403]);
                 }
                 $ok = $this->converter->optimize_step($id);
                 $outcome = $this->converter->get_last_outcome();

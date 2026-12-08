@@ -4,8 +4,8 @@ if ('cli'!==PHP_SAPI) {http_response_code(403);exit;}
 \defined('ABSPATH') || exit; // Supplied only by the fixed parent CLI bootstrap.
 require __DIR__.'/class-encoder.php';
 require __DIR__.'/class-animation.php';
-use WPHeroes\Helios\Encoder;
-use WPHeroes\Helios\Animation;
+use WPHeroes\Kirke\Encoder;
+use WPHeroes\Kirke\Animation;
 
 
 (static function (): void {

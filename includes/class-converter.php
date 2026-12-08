@@ -1,6 +1,6 @@
 <?php
 
-namespace WPHeroes\Helios;
+namespace WPHeroes\Kirke;
 
 \defined('ABSPATH') || exit;
 require_once __DIR__ . '/class-queue-policy.php';
@@ -825,7 +825,7 @@ class Converter
      */
     public function register_media_column(array $columns): array
     {
-        $columns['helios_optimization'] = __('Kirke', 'helios-images');
+        $columns['helios_optimization'] = __('Kirke', 'kirke-image-optimizer');
 
         return $columns;
     }
@@ -2064,40 +2064,40 @@ class Converter
     public static function reason_label(string $reason): string
     {
         $labels = [
-            'budget'          => __('The processing checkpoint could not be saved. No encoder was started. Ask your administrator to check database writes.', 'helios-images'),
-            'time_limit'      => __('The image exceeded its processing time limit. Replace it with a smaller file using Replace image; its attachment ID and URLs are kept.', 'helios-images'),
-            'worker_unavailable' => __('Safe image processing is unavailable. Open Server checks and ask your host to enable the isolated PHP worker and its watchdog.', 'helios-images'),
-            'replace_pending' => __('An image replacement was interrupted. Open Replace image to recover it before optimizing.', 'helios-images'),
-            'too_large'       => __('The image is larger than 50 megapixels or 64 MB.', 'helios-images'),
-            'memory'          => __('The server does not have enough PHP memory for this image.', 'helios-images'),
-            'cmyk'            => __('CMYK images are left untouched to protect their colours.', 'helios-images'),
-            'animated'        => __('Animated images are left untouched.', 'helios-images'),
-            'animation_codec' => __('The server needs an Imagick build with animated WebP support. Kirke kept the animation as uploaded.', 'helios-images'),
-            'animation_limits' => __('This animation exceeds the safe limits or uses an unsupported frame layout. Kirke kept the original.', 'helios-images'),
-            'animation_unsupported' => __('Kirke kept the original because it could not verify an equivalent WebP animation.', 'helios-images'),
-            'animation_no_gain' => __('Kirke kept the animation as uploaded because the verified WebP would not save space.', 'helios-images'),
-            'profile'         => __('The image has a wide-gamut colour profile. Imagick is required to keep its colours.', 'helios-images'),
-            'variant_budget' => __('AVIF skipped because WebP is already small and little processing time remains.', 'helios-images'),
-            'variant_webp_smaller' => __('AVIF skipped because WebP is as small or smaller.', 'helios-images'),
-            'variant_small_gain' => __('AVIF skipped because the extra encoding time saved less than 5% over WebP.', 'helios-images'),
-            'original_unavailable' => __('The verified original is unavailable. The existing files were kept.', 'helios-images'),
-            'profile_variant' => __('This format cannot preserve the image colour profile with the installed Imagick codecs. The original and supported formats are kept.', 'helios-images'),
-            'changed'         => __('The file changed outside Kirke. Optimize this image individually to accept the new file.', 'helios-images'),
-            'backup'          => __('A verified backup could not be created or confirmed.', 'helios-images'),
-            'backup_unknown'  => __('An older backup has no Kirke record, so Kirke cannot tell which file is the original. That file was left as it is.', 'helios-images'),
-            'choice_changed'  => __('The files changed since they were shown. Reload the page and compare them again.', 'helios-images'),
-            'choice_shape'    => __('The older file has other dimensions or another type, so it cannot replace the image.', 'helios-images'),
-            'restore_pending' => __('A restore was interrupted. Retry the restore first.', 'helios-images'),
-            'busy'            => __('Another process is working on this image.', 'helios-images'),
-            'missing'         => __('The image file is missing, read-only or not supported.', 'helios-images'),
-            'missing_size'    => __('A thumbnail file is missing. Regenerate thumbnails and try again.', 'helios-images'),
-            'invalid'         => __('The file is not a valid image of its declared type.', 'helios-images'),
-            'variant'         => __('A WebP or AVIF copy could not be created.', 'helios-images'),
-            'encoder'         => __('The server image library could not encode this file.', 'helios-images'),
-            'excluded'        => __('The image is in an excluded folder.', 'helios-images'),
-            'disk'            => __('The disk is almost full. Free some space and try again.', 'helios-images'),
-            'crashed'         => __('The server interrupted image processing. Automatic retries are stopped. Use Replace image to provide a smaller file without changing site links.', 'helios-images'),
-            'denied'          => __('You are not allowed to edit this image.', 'helios-images'),
+            'budget'          => __('The processing checkpoint could not be saved. No encoder was started. Ask your administrator to check database writes.', 'kirke-image-optimizer'),
+            'time_limit'      => __('The image exceeded its processing time limit. Replace it with a smaller file using Replace image; its attachment ID and URLs are kept.', 'kirke-image-optimizer'),
+            'worker_unavailable' => __('Safe image processing is unavailable. Open Server checks and ask your host to enable the isolated PHP worker and its watchdog.', 'kirke-image-optimizer'),
+            'replace_pending' => __('An image replacement was interrupted. Open Replace image to recover it before optimizing.', 'kirke-image-optimizer'),
+            'too_large'       => __('The image is larger than 50 megapixels or 64 MB.', 'kirke-image-optimizer'),
+            'memory'          => __('The server does not have enough PHP memory for this image.', 'kirke-image-optimizer'),
+            'cmyk'            => __('CMYK images are left untouched to protect their colours.', 'kirke-image-optimizer'),
+            'animated'        => __('Animated images are left untouched.', 'kirke-image-optimizer'),
+            'animation_codec' => __('The server needs an Imagick build with animated WebP support. Kirke kept the animation as uploaded.', 'kirke-image-optimizer'),
+            'animation_limits' => __('This animation exceeds the safe limits or uses an unsupported frame layout. Kirke kept the original.', 'kirke-image-optimizer'),
+            'animation_unsupported' => __('Kirke kept the original because it could not verify an equivalent WebP animation.', 'kirke-image-optimizer'),
+            'animation_no_gain' => __('Kirke kept the animation as uploaded because the verified WebP would not save space.', 'kirke-image-optimizer'),
+            'profile'         => __('The image has a wide-gamut colour profile. Imagick is required to keep its colours.', 'kirke-image-optimizer'),
+            'variant_budget' => __('AVIF skipped because WebP is already small and little processing time remains.', 'kirke-image-optimizer'),
+            'variant_webp_smaller' => __('AVIF skipped because WebP is as small or smaller.', 'kirke-image-optimizer'),
+            'variant_small_gain' => __('AVIF skipped because the extra encoding time saved less than 5% over WebP.', 'kirke-image-optimizer'),
+            'original_unavailable' => __('The verified original is unavailable. The existing files were kept.', 'kirke-image-optimizer'),
+            'profile_variant' => __('This format cannot preserve the image colour profile with the installed Imagick codecs. The original and supported formats are kept.', 'kirke-image-optimizer'),
+            'changed'         => __('The file changed outside Kirke. Optimize this image individually to accept the new file.', 'kirke-image-optimizer'),
+            'backup'          => __('A verified backup could not be created or confirmed.', 'kirke-image-optimizer'),
+            'backup_unknown'  => __('An older backup has no Kirke record, so Kirke cannot tell which file is the original. That file was left as it is.', 'kirke-image-optimizer'),
+            'choice_changed'  => __('The files changed since they were shown. Reload the page and compare them again.', 'kirke-image-optimizer'),
+            'choice_shape'    => __('The older file has other dimensions or another type, so it cannot replace the image.', 'kirke-image-optimizer'),
+            'restore_pending' => __('A restore was interrupted. Retry the restore first.', 'kirke-image-optimizer'),
+            'busy'            => __('Another process is working on this image.', 'kirke-image-optimizer'),
+            'missing'         => __('The image file is missing, read-only or not supported.', 'kirke-image-optimizer'),
+            'missing_size'    => __('A thumbnail file is missing. Regenerate thumbnails and try again.', 'kirke-image-optimizer'),
+            'invalid'         => __('The file is not a valid image of its declared type.', 'kirke-image-optimizer'),
+            'variant'         => __('A WebP or AVIF copy could not be created.', 'kirke-image-optimizer'),
+            'encoder'         => __('The server image library could not encode this file.', 'kirke-image-optimizer'),
+            'excluded'        => __('The image is in an excluded folder.', 'kirke-image-optimizer'),
+            'disk'            => __('The disk is almost full. Free some space and try again.', 'kirke-image-optimizer'),
+            'crashed'         => __('The server interrupted image processing. Automatic retries are stopped. Use Replace image to provide a smaller file without changing site links.', 'kirke-image-optimizer'),
+            'denied'          => __('You are not allowed to edit this image.', 'kirke-image-optimizer'),
         ];
 
         return $labels[$reason] ?? '';
@@ -2109,7 +2109,7 @@ class Converter
             return '<span aria-hidden="true">&mdash;</span>';
         }
         if ($this->restore_interrupted($attachmentId)) {
-            return '<div class="helios-media-metric">' . \esc_html__('Restore interrupted. Retry restore to complete recovery.', 'helios-images') . '</div>';
+            return '<div class="helios-media-metric">' . \esc_html__('Restore interrupted. Retry restore to complete recovery.', 'kirke-image-optimizer') . '</div>';
         }
         $report = $this->load_attachment_report($attachmentId);
         $problem = self::reason_label((string) \get_post_meta($attachmentId, self::ERROR_META_KEY, true));
@@ -2118,7 +2118,7 @@ class Converter
 
         if ([] === $report) {
             // The panel names the state itself.
-            $title = $compact ? '' : '<strong class="helios-media-metric__state">' . ('' === $problem ? \esc_html__('Not optimized yet', 'helios-images') : \esc_html__('Left unchanged', 'helios-images')) . '</strong>';
+            $title = $compact ? '' : '<strong class="helios-media-metric__state">' . ('' === $problem ? \esc_html__('Not optimized yet', 'kirke-image-optimizer') : \esc_html__('Left unchanged', 'kirke-image-optimizer')) . '</strong>';
 
             return '' === $title . $note ? '' : '<div class="' . $class . '">' . $title . $note . '</div>';
         }
@@ -2131,11 +2131,11 @@ class Converter
         $percent = $delivers ? (float) ($report['delivered_percent'] ?? $filesPercent) : $filesPercent;
         $bytes = $delivers ? (int) ($report['delivered_bytes'] ?? \round($source * (1 - $percent / 100))) : $files;
         $change = static function (int $from, int $to): string {
-            return \esc_html((string) \size_format($from, 1)) . ' <span aria-hidden="true">&rarr;</span><span class="screen-reader-text">' . \esc_html__('to', 'helios-images') . '</span> ' . \esc_html((string) \size_format($to, 1));
+            return \esc_html((string) \size_format($from, 1)) . ' <span aria-hidden="true">&rarr;</span><span class="screen-reader-text">' . \esc_html__('to', 'kirke-image-optimizer') . '</span> ' . \esc_html((string) \size_format($to, 1));
         };
         $count = (int) ($report['sizes'] ?? 0);
         /* translators: %d: number of image files. */
-        $facts = [sprintf(_n('%d file', '%d files', $count, 'helios-images'), $count)];
+        $facts = [sprintf(_n('%d file', '%d files', $count, 'kirke-image-optimizer'), $count)];
         // Recorded sizes, so a long list does not read every file.
         $variants = \get_post_meta($attachmentId, self::VARIANTS_META_KEY, true);
         $estimate = Download_Stats::calculate($report, $variants, 'picture' === Settings::delivery_mode() && Settings::is_enabled('efficient_formats'));
@@ -2157,16 +2157,16 @@ class Converter
         $html = sprintf(
             '<p class="helios-media-metric__result"><strong>%1$s</strong> <span>%2$s</span></p><div class="helios-media-metric__bar" aria-hidden="true"><span style="width:%3$s%%"></span></div>',
             \esc_html(($percent > 0 ? '−' : '') . \number_format_i18n($percent, 1) . '%'),
-            $delivers ? \esc_html__('smaller for modern browsers', 'helios-images') : \esc_html__('smaller files', 'helios-images'),
+            $delivers ? \esc_html__('smaller for modern browsers', 'kirke-image-optimizer') : \esc_html__('smaller files', 'kirke-image-optimizer'),
             \esc_attr((string) \max(0, \min(100, $percent)))
         );
         if (! $compact) {
             $html .= '<p class="helios-media-metric__facts">' . $change($source, $bytes) . '<br />' . \esc_html(\implode(' · ', $facts)) . '</p>';
         } else {
-            $rows = $delivers ? [[__('Visitors download', 'helios-images'), $source, $bytes]] : [];
-            $rows[] = [__('JPEG, PNG or WebP files', 'helios-images'), $source, $files];
+            $rows = $delivers ? [[__('Visitors download', 'kirke-image-optimizer'), $source, $bytes]] : [];
+            $rows[] = [__('JPEG, PNG or WebP files', 'kirke-image-optimizer'), $source, $files];
             /* translators: %d: number of image files. */
-            $heading = \esc_html(sprintf(_n('All sizes (%d file)', 'All sizes (%d files)', $count, 'helios-images'), $count));
+            $heading = \esc_html(sprintf(_n('All sizes (%d file)', 'All sizes (%d files)', $count, 'kirke-image-optimizer'), $count));
             // While the owner has to decide, the figures step back.
             $html .= $this->render_format_sizes($attachmentId) . ($choosing ? '<details class="helios-media-metric__more"><summary>' . $heading . '</summary><dl>' : '<p class="helios-media-metric__heading">' . $heading . '</p><dl>');
             foreach ($rows as [$label, $from, $to]) {
@@ -2193,10 +2193,10 @@ class Converter
         $now = $this->safe_filesize($file);
         $backed = $this->verified_backup($file);
         /* translators: %s: image format. */
-        $rows = [['label' => sprintf(__('Original %s', 'helios-images'), $name), 'bytes' => $backed ? $this->safe_filesize($this->build_backup_path($file)) : $now, 'note' => '']];
+        $rows = [['label' => sprintf(__('Original %s', 'kirke-image-optimizer'), $name), 'bytes' => $backed ? $this->safe_filesize($this->build_backup_path($file)) : $now, 'note' => '']];
         if ($backed) {
             /* translators: %s: image format. */
-            $rows[] = ['label' => sprintf(__('%s now', 'helios-images'), $name), 'bytes' => $now, 'note' => ''];
+            $rows[] = ['label' => sprintf(__('%s now', 'kirke-image-optimizer'), $name), 'bytes' => $now, 'note' => ''];
         }
         $state = $this->read_file_state($file);
         $capabilities = self::get_capabilities();
@@ -2208,17 +2208,17 @@ class Converter
             $row = ['label' => $label, 'bytes' => 0, 'note' => ''];
             if ($this->owned_variant($file, $format)) {
                 $row['bytes'] = $this->safe_filesize($this->replace_extension($file, $format));
-                $row['note'] = Settings::is_enabled('enable_' . $format) ? '' : __('Not used: turned off', 'helios-images');
+                $row['note'] = Settings::is_enabled('enable_' . $format) ? '' : __('Not used: turned off', 'kirke-image-optimizer');
             } elseif (empty($capabilities[$format])) {
-                $row['note'] = __('Not supported by this server', 'helios-images');
+                $row['note'] = __('Not supported by this server', 'kirke-image-optimizer');
             } elseif (! Settings::is_enabled('enable_' . $format)) {
-                $row['note'] = __('Turned off', 'helios-images');
+                $row['note'] = __('Turned off', 'kirke-image-optimizer');
             } elseif (! empty($state['variant_unsupported'][$format])) {
                 $row['note'] = self::reason_label((string) $state['variant_unsupported'][$format]);
             } elseif (! empty($state['variant_skipped'][$format])) {
-                $row['note'] = self::reason_label((string) ($state['variant_policy_note'][$format] ?? '')) ?: __('Not kept: it was not smaller', 'helios-images');
+                $row['note'] = self::reason_label((string) ($state['variant_policy_note'][$format] ?? '')) ?: __('Not kept: it was not smaller', 'kirke-image-optimizer');
             } else {
-                $row['note'] = $undecided ? __('Created after you choose', 'helios-images') : __('Not created yet', 'helios-images');
+                $row['note'] = $undecided ? __('Created after you choose', 'kirke-image-optimizer') : __('Not created yet', 'kirke-image-optimizer');
             }
             $rows[] = $row;
         }
@@ -2253,7 +2253,7 @@ class Converter
             );
         }
 
-        return '<table class="helios-formats"><caption>' . \esc_html__('Full-size image', 'helios-images') . '</caption><tbody>' . $html . '</tbody></table>';
+        return '<table class="helios-formats"><caption>' . \esc_html__('Full-size image', 'kirke-image-optimizer') . '</caption><tbody>' . $html . '</tbody></table>';
     }
 
     /** Bounded snapshot of the attachment's registered local paths and adjacent Kirke copies. */

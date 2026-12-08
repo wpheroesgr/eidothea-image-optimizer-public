@@ -1,5 +1,5 @@
 <?php
-namespace WPHeroes\Helios;
+namespace WPHeroes\Kirke;
 \defined('ABSPATH') || exit;
 
 /** Stage first, keep verified private before-images, then commit with a recoverable journal. */
@@ -49,23 +49,23 @@ class Replacement
     private static function specs(int $id): array
     {
         $file=(string)\get_attached_file($id);$meta=\wp_get_attachment_metadata($id);$specs=[$file=>[0,0]];
-        if (!self::safe($file)||!\is_file($file)||!\is_array($meta)) self::fail(__('This image must be a readable local upload with WordPress metadata.', 'helios-images'));
+        if (!self::safe($file)||!\is_file($file)||!\is_array($meta)) self::fail(__('This image must be a readable local upload with WordPress metadata.', 'kirke-image-optimizer'));
         foreach ((array)($meta['sizes']??[]) as $size) {
             $name=$size['file']??'';
-            if (!\is_string($name)||$name===''||\basename($name)!==$name||\strpos($name,'\\')!==false) self::fail(__('An image size has an unsafe filename.', 'helios-images'));
+            if (!\is_string($name)||$name===''||\basename($name)!==$name||\strpos($name,'\\')!==false) self::fail(__('An image size has an unsafe filename.', 'kirke-image-optimizer'));
             $path=\dirname($file).'/'.$name;
             if (!isset($specs[$path])) {
                 $width=(int)($size['width']??0);$height=(int)($size['height']??0);
-                if ($width<1||$height<1) { $info=Encoder::image_info($path);if(!$info)self::fail(__('An existing thumbnail has no valid dimensions.', 'helios-images'));$width=$info[0];$height=$info[1]; }
+                if ($width<1||$height<1) { $info=Encoder::image_info($path);if(!$info)self::fail(__('An existing thumbnail has no valid dimensions.', 'kirke-image-optimizer'));$width=$info[0];$height=$info[1]; }
                 $specs[$path]=[$width,$height];
             }
         }
         if (!empty($meta['original_image'])) {
             $name=$meta['original_image'];
-            if (!\is_string($name)||\basename($name)!==$name||\strpos($name,'\\')!==false) self::fail(__('The original image has an unsafe filename.', 'helios-images'));
+            if (!\is_string($name)||\basename($name)!==$name||\strpos($name,'\\')!==false) self::fail(__('The original image has an unsafe filename.', 'kirke-image-optimizer'));
             $specs[\dirname($file).'/'.$name]=[0,0];
         }
-        foreach ($specs as $path=>$dimensions) if (!self::safe($path)||$dimensions[0]<0||$dimensions[1]<0||$dimensions[0]*$dimensions[1]>50000000) self::fail(__('An existing image size cannot be replaced safely.', 'helios-images'));
+        foreach ($specs as $path=>$dimensions) if (!self::safe($path)||$dimensions[0]<0||$dimensions[1]<0||$dimensions[0]*$dimensions[1]>50000000) self::fail(__('An existing image size cannot be replaced safely.', 'kirke-image-optimizer'));
         return $specs;
     }
 
@@ -74,12 +74,12 @@ class Replacement
         $locks=[];$paths=\array_values(\array_unique($paths));\sort($paths,SORT_STRING);
         try {
             foreach ($paths as $path) {
-                if (!self::safe($path)||\is_link($path.'.helios-lock')) self::fail(__('The image path is not safe for replacement.', 'helios-images'));
+                if (!self::safe($path)||\is_link($path.'.helios-lock')) self::fail(__('The image path is not safe for replacement.', 'kirke-image-optimizer'));
                 // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Local, symlink-rejected, hash-verified transaction paths require native flock/atomic rename/private modes; remote or filtered filesystem operations would weaken recovery guarantees.
                 $handle=@\fopen($path.'.helios-lock','c');
-                if (!$handle) self::fail(__('The image could not be locked.', 'helios-images'));
+                if (!$handle) self::fail(__('The image could not be locked.', 'kirke-image-optimizer'));
                 $locks[]=$handle;
-                if (!\flock($handle,LOCK_EX|LOCK_NB)) self::fail(__('Another process is using this image. Try again shortly.', 'helios-images'));
+                if (!\flock($handle,LOCK_EX|LOCK_NB)) self::fail(__('Another process is using this image. Try again shortly.', 'kirke-image-optimizer'));
             }
             return $work();
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Local, symlink-rejected, hash-verified transaction paths require native flock/atomic rename/private modes; remote or filtered filesystem operations would weaken recovery guarantees.
@@ -88,11 +88,11 @@ class Replacement
 
     protected static function temporary(string $target): string
     {
-        if (!self::safe($target)) self::fail(__('The destination is outside local uploads.', 'helios-images'));
+        if (!self::safe($target)) self::fail(__('The destination is outside local uploads.', 'kirke-image-optimizer'));
         $free=\function_exists('disk_free_space')?@\disk_free_space(\dirname($target)):false;
-        if (\is_numeric($free)&&$free<160*1048576) self::fail(__('Not enough free disk space for a safe replacement.', 'helios-images'));
+        if (\is_numeric($free)&&$free<160*1048576) self::fail(__('Not enough free disk space for a safe replacement.', 'kirke-image-optimizer'));
         $path=\tempnam(\dirname($target),'.helios-tmp-');
-        if (!$path) self::fail(__('A replacement could not be staged.', 'helios-images'));
+        if (!$path) self::fail(__('A replacement could not be staged.', 'kirke-image-optimizer'));
         return $path;
     }
 
@@ -117,20 +117,20 @@ class Replacement
 
     private function replace_image(int $id, string $source)
     {
-        if (!self::allowed($id)) return new \WP_Error('denied',__('You cannot replace this image.', 'helios-images'));
-        if (\class_exists(Existing_Resize::class) && Existing_Resize::marked($id)) return new \WP_Error('resize_pending',__('Restore the image dimensions before replacing this file.', 'helios-images'));
-        if (\get_post_meta($id,self::JOURNAL,true)) return new \WP_Error('pending',__('Recover the interrupted replacement first.', 'helios-images'));
-        if (!\is_file($source)||\is_link($source)||\filesize($source)>self::LIMIT_BYTES) return new \WP_Error('replacement_file',__('Choose a regular image file no larger than 10 MB.', 'helios-images'));
+        if (!self::allowed($id)) return new \WP_Error('denied',__('You cannot replace this image.', 'kirke-image-optimizer'));
+        if (\class_exists(Existing_Resize::class) && Existing_Resize::marked($id)) return new \WP_Error('resize_pending',__('Restore the image dimensions before replacing this file.', 'kirke-image-optimizer'));
+        if (\get_post_meta($id,self::JOURNAL,true)) return new \WP_Error('pending',__('Recover the interrupted replacement first.', 'kirke-image-optimizer'));
+        if (!\is_file($source)||\is_link($source)||\filesize($source)>self::LIMIT_BYTES) return new \WP_Error('replacement_file',__('Choose a regular image file no larger than 10 MB.', 'kirke-image-optimizer'));
         $info = @\getimagesize($source);
         $mime = (string) \get_post_mime_type($id);
         $source_mime = (string) ($info['mime'] ?? '');
         $convert = 'image/png' === $mime && 'image/webp' === $source_mime;
         if (!$info || ($source_mime !== $mime && !$convert) || $info[0] * $info[1] > self::LIMIT_PIXELS) {
-            return new \WP_Error('replacement_file', __('Choose the same format or a WebP for a PNG image. The limit is 10 MB and 10 megapixels.', 'helios-images'));
+            return new \WP_Error('replacement_file', __('Choose the same format or a WebP for a PNG image. The limit is 10 MB and 10 megapixels.', 'kirke-image-optimizer'));
         }
         try {
             if (self::format_changed($id)) {
-                self::fail(__('Restore the previous PNG before replacing this image again.', 'helios-images'));
+                self::fail(__('Restore the previous PNG before replacing this image again.', 'kirke-image-optimizer'));
             }
             $main = (string) \get_attached_file($id);
             $specs = self::specs($id);
@@ -142,7 +142,7 @@ class Replacement
                 if (self::format_changed($id) || \get_post_meta($id, self::JOURNAL, true) ||
                     \get_post_mime_type($id) !== $mime || \get_attached_file($id) !== $main ||
                     \wp_get_attachment_metadata($id, true) !== $meta) {
-                    self::fail(__('Image metadata changed during preparation. Retry with the current image.', 'helios-images'));
+                    self::fail(__('Image metadata changed during preparation. Retry with the current image.', 'kirke-image-optimizer'));
                 }
                 return $this->replace_locked($id, $source, $source_mime, $specs, $modern);
             });
@@ -155,14 +155,14 @@ class Replacement
     private static function format_targets(int $id, string $main, array $meta, array $specs): array
     {
         if (!Backup_Access::confirmed()) {
-            self::fail(__('Verify that original backups are private in Server checks before converting PNG to WebP.', 'helios-images'));
+            self::fail(__('Verify that original backups are private in Server checks before converting PNG to WebP.', 'kirke-image-optimizer'));
         }
         $relative = (string) \get_post_meta($id, '_wp_attached_file', true);
         $root = \rtrim((string) \wp_get_upload_dir()['basedir'], '/');
         if ('' === $relative || $main !== $root . '/' . $relative || $main !== \get_attached_file($id, true)
             || $relative !== ($meta['file'] ?? '') || 'image/png' !== (Encoder::image_info($main)['mime'] ?? '')
             || !\preg_match('/\.png$/iD', $main)) {
-            self::fail(__('PNG to WebP requires a readable local PNG and its current WordPress metadata.', 'helios-images'));
+            self::fail(__('PNG to WebP requires a readable local PNG and its current WordPress metadata.', 'kirke-image-optimizer'));
         }
 
         $token = \bin2hex(\random_bytes(6));
@@ -171,7 +171,7 @@ class Replacement
             $name = \pathinfo($path, PATHINFO_FILENAME);
             $target = \dirname($path) . '/' . $name . '-helios-' . $token . '.webp';
             if (!self::safe($target) || \file_exists($target) || \in_array($target, $targets, true)) {
-                self::fail(__('A new WebP filename is not available. The image was kept unchanged.', 'helios-images'));
+                self::fail(__('A new WebP filename is not available. The image was kept unchanged.', 'kirke-image-optimizer'));
             }
             $targets[$path] = $target;
         }
@@ -186,13 +186,13 @@ class Replacement
             'width'=>$width,'height'=>$height,'imagick'=>!empty(Converter::get_capabilities()['imagick'])],
             Converter::time_limit() - (\microtime(true) - $started));
         if (!$result['ok']) {
-            self::fail('time_limit' === $result['reason'] ? __('The replacement also exceeded the processing time limit. Choose a smaller file; the existing image is unchanged.', 'helios-images')
-                : __('The replacement could not be prepared safely. Check Server checks or choose another image.', 'helios-images'));
+            self::fail('time_limit' === $result['reason'] ? __('The replacement also exceeded the processing time limit. Choose a smaller file; the existing image is unchanged.', 'kirke-image-optimizer')
+                : __('The replacement could not be prepared safely. Check Server checks or choose another image.', 'kirke-image-optimizer'));
         }
         $after = Encoder::image_info($stage);
         $expected = $width > 0 ? [$width, $height] : Encoder::display_info($source);
         if (!$after || !$expected || $after['mime'] !== $output || $after[0] !== $expected[0] || $after[1] !== $expected[1]) {
-            self::fail(__('A replacement size failed validation.', 'helios-images'));
+            self::fail(__('A replacement size failed validation.', 'kirke-image-optimizer'));
         }
         return $stage;
     }
@@ -209,11 +209,11 @@ class Replacement
                 $upload = self::temporary($main);
                 $temps[] = $upload;
                 if (!\copy($source, $upload) || \filesize($upload) > self::LIMIT_BYTES) {
-                    self::fail(__('A replacement could not be staged.', 'helios-images'));
+                    self::fail(__('A replacement could not be staged.', 'kirke-image-optimizer'));
                 }
                 $info = Encoder::image_info($upload);
                 if (!$info || 'image/webp' !== $info['mime'] || $info[0] * $info[1] > self::LIMIT_PIXELS) {
-                    self::fail(__('A replacement size failed validation.', 'helios-images'));
+                    self::fail(__('A replacement size failed validation.', 'kirke-image-optimizer'));
                 }
                 $source = $upload;
             }
@@ -224,7 +224,7 @@ class Replacement
                     $targetMime = (string) (\wp_check_filetype(\basename($path))['type'] ?? '');
                     if (!\in_array($targetMime, ['image/png','image/jpeg','image/webp','image/avif','image/gif'], true)
                         || ($before && $before['mime'] !== $targetMime)) {
-                        self::fail(__('A legacy image extension does not match its format. The image was kept unchanged.', 'helios-images'));
+                        self::fail(__('A legacy image extension does not match its format. The image was kept unchanged.', 'kirke-image-optimizer'));
                     }
                 }
                 $stage = self::stage_image($source, $mime, $path, $targetMime, $width, $height, $started, $temps);
@@ -235,7 +235,7 @@ class Replacement
                 $backup = $stem['dirname'].'/'.$stem['filename'].'-helios-original.'.$stem['extension'];
                 if (\is_link($backup) || (\file_exists($backup) && (!self::safe($backup) || empty($oldState['backup_sha256'])
                     || \hash_file('sha256', $backup) !== $oldState['backup_sha256']))) {
-                    self::fail(__('Choose the correct original backup before replacing this image.', 'helios-images'));
+                    self::fail(__('Choose the correct original backup before replacing this image.', 'kirke-image-optimizer'));
                 }
                 $hash = \hash_file('sha256', $stage);
                 $newState = ['schema'=>1,'current_sha256'=>$hash,'variants'=>[]];
@@ -245,7 +245,7 @@ class Replacement
                     if (0 === $width) {
                         $temps[] = $newStage;
                         if (!\copy($source, $newStage) || \hash_file('sha256', $newStage) !== \hash_file('sha256', $source)) {
-                            self::fail(__('A replacement could not be staged.', 'helios-images'));
+                            self::fail(__('A replacement could not be staged.', 'kirke-image-optimizer'));
                         }
                     }
                     $files[$new] = ['stage' => $newStage];
@@ -256,7 +256,7 @@ class Replacement
                     $variant = $path . '.helios.' . $format;
                     if (!\file_exists($variant) && !\is_link($variant)) continue;
                     if (!self::safe($variant) || !\in_array(\hash_file('sha256', $variant), [$oldState['variants'][$format] ?? '', $oldState['variant_pending'][$format] ?? ''], true)) {
-                        self::fail(__('A modern copy changed outside Kirke. Resolve that copy before replacing the image.', 'helios-images'));
+                        self::fail(__('A modern copy changed outside Kirke. Resolve that copy before replacing the image.', 'kirke-image-optimizer'));
                     }
                     if ($cross) {
                         $variantStage = self::stage_image($source, $mime, $variant, 'image/' . $format, $width, $height, $started, $temps);
@@ -269,11 +269,11 @@ class Replacement
                 }
                 if (!$cross && Settings::is_enabled('keep_original')) {
                     $copy=self::temporary($backup);$temps[]=$copy;
-                    if (!\copy($stage,$copy)||\hash_file('sha256',$copy)!==$hash) self::fail(__('The new original backup could not be verified.', 'helios-images'));
+                    if (!\copy($stage,$copy)||\hash_file('sha256',$copy)!==$hash) self::fail(__('The new original backup could not be verified.', 'kirke-image-optimizer'));
                     $files[$backup]=['stage'=>$copy];$newState['backup_sha256']=$hash;$newBackups+=\filesize($copy);
                 } elseif (\file_exists($backup)) {$files[$backup]=['stage'=>null];}
                 $stateStage=self::temporary($statePath);$temps[]=$stateStage;
-                if (false===\file_put_contents($stateStage,\json_encode($newState))) self::fail(__('The new ownership record could not be staged.', 'helios-images'));
+                if (false===\file_put_contents($stateStage,\json_encode($newState))) self::fail(__('The new ownership record could not be staged.', 'kirke-image-optimizer'));
                 $files[$statePath]=['stage'=>$stateStage];$states[$statePath]=$oldState+['schema'=>1];
             }
             $context = $cross ? [
@@ -299,7 +299,7 @@ class Replacement
                     \update_attached_file($id,$target);
                     $this->set_attachment_mime($id,'image/webp');
                     if (\get_attached_file($id,true) !== $target) {
-                        self::fail(__('WordPress could not save the replacement metadata.', 'helios-images'));
+                        self::fail(__('WordPress could not save the replacement metadata.', 'kirke-image-optimizer'));
                     }
                 }
                 foreach (($meta['sizes'] ?? []) as $name => $size) {
@@ -313,14 +313,14 @@ class Replacement
                     $meta['sizes'][$name]['filesize'] = \filesize($path);
                 }
                 \wp_update_attachment_metadata($id,$meta);
-                if (\wp_get_attachment_metadata($id,true) !== $meta) self::fail(__('WordPress could not save the replacement metadata.', 'helios-images'));
+                if (\wp_get_attachment_metadata($id,true) !== $meta) self::fail(__('WordPress could not save the replacement metadata.', 'kirke-image-optimizer'));
                 foreach(self::meta_keys() as $key)if(!\in_array($key,['_wp_attachment_metadata',self::HISTORY],true))\delete_post_meta($id,$key);
                 \update_post_meta($id,Converter::BACKUP_BYTES_META_KEY,self::archive_bytes($id)+$newBackups+self::transaction_bytes($journal));
                 if ($modern) {
                     $marker = ['id' => $journal['id'], 'file' => $meta['file'], 'metadata' => self::format_metadata_revision($meta)];
                     \update_post_meta($id,self::FORMAT_MARKER,$marker);
                     if (\get_post_meta($id,self::FORMAT_MARKER,true) !== $marker) {
-                        self::fail(__('The replacement recovery journal could not be saved.', 'helios-images'));
+                        self::fail(__('The replacement recovery journal could not be saved.', 'kirke-image-optimizer'));
                     }
                     // This is already a WebP. Preserve the replacement and its legacy files until restored.
                     \update_post_meta($id,Converter::PROFILE_META_KEY,Settings::profile_marker($id));
@@ -337,11 +337,11 @@ class Replacement
     {
         if (!\file_exists($path) && !\is_link($path)) return [];
         if (!self::safe($path) || \filesize($path) > 65536) {
-            self::fail(__('An image ownership record is unsafe.', 'helios-images'));
+            self::fail(__('An image ownership record is unsafe.', 'kirke-image-optimizer'));
         }
         $state = \json_decode((string) \file_get_contents($path),true);
         if (!\is_array($state) || ($state['schema'] ?? null) !== 1 || !empty($state['restore_pending']) || !empty($state['replacement_pending'])) {
-            self::fail(__('Resolve the existing image recovery before replacing it.', 'helios-images'));
+            self::fail(__('Resolve the existing image recovery before replacing it.', 'kirke-image-optimizer'));
         }
         return $state;
     }
@@ -350,7 +350,7 @@ class Replacement
     {
         if (\get_post_mime_type($id) !== $mime &&
             (\is_wp_error(\wp_update_post(['ID' => $id, 'post_mime_type' => $mime], true)) || \get_post_mime_type($id) !== $mime)) {
-            self::fail(__('WordPress could not save the replacement metadata.', 'helios-images'));
+            self::fail(__('WordPress could not save the replacement metadata.', 'kirke-image-optimizer'));
         }
     }
 
@@ -366,73 +366,73 @@ class Replacement
         try {
             // Prepare every before-image before touching a public image or ownership record.
             $token=\bin2hex(\random_bytes(8));$extension=\pathinfo($main,PATHINFO_EXTENSION);$required=0;
-            foreach ($files as $path=>$entry) {if(!self::safe($path))self::fail(__('A replacement path is unsafe.', 'helios-images'));$required+=\is_file($path)?\filesize($path):0;}
+            foreach ($files as $path=>$entry) {if(!self::safe($path))self::fail(__('A replacement path is unsafe.', 'kirke-image-optimizer'));$required+=\is_file($path)?\filesize($path):0;}
             $free=\function_exists('disk_free_space')?@\disk_free_space(\dirname($main)):false;
-            if (\is_numeric($free)&&$free<$required+64*1048576) self::fail(__('Not enough disk space to retain the previous image safely.', 'helios-images'));
+            if (\is_numeric($free)&&$free<$required+64*1048576) self::fail(__('Not enough disk space to retain the previous image safely.', 'kirke-image-optimizer'));
             foreach ($files as $path=>&$entry) {
                 $entry['existed']=\is_file($path);
                 if ($entry['existed'] && \in_array($path, $context['new_paths'] ?? [], true)) {
-                    self::fail(__('A new WebP filename is not available. The image was kept unchanged.', 'helios-images'));
+                    self::fail(__('A new WebP filename is not available. The image was kept unchanged.', 'kirke-image-optimizer'));
                 }
                 $entry['hash']=$entry['existed']?\hash_file('sha256',$path):'';$entry['new_hash']=$entry['stage']?\hash_file('sha256',$entry['stage']):'';
                 $entry['archive']=\dirname($path).'/.'.\basename($path).'-'.$token.'-previous-helios-original.'.$extension;
                 $entry['mode']=$entry['existed']?(\fileperms($path)&0777):0644;
                 if (isset($states[$path])) {$barrier=$states[$path];$barrier['replacement_pending']=true;$entry['barrier_hash']=\hash('sha256',(string)\json_encode($barrier));}
             }unset($entry);
-            if (\microtime(true)-$started>=Converter::time_limit()) self::fail(__('Replacement preparation exceeded the time limit. The current image is unchanged.', 'helios-images'));
+            if (\microtime(true)-$started>=Converter::time_limit()) self::fail(__('Replacement preparation exceeded the time limit. The current image is unchanged.', 'kirke-image-optimizer'));
             $keys = self::meta_keys();
             if (!empty($context['format_change'])) $keys[] = '_wp_attached_file';
             $snapshot=[];foreach($keys as $key)$snapshot[$key]=['exists'=>\metadata_exists('post',$id,$key),'value'=>\get_post_meta($id,$key,true)];
             if (isset($context['changed'])) unset($snapshot[self::HISTORY]); // Keep repeated resize journals from recursively embedding earlier transactions.
             $journal=['files'=>$files,'meta'=>$snapshot,'locks'=>$locks,'created_at'=>\time(),'phase'=>'preparing','id'=>$token]+$context;
             \update_post_meta($id,self::JOURNAL,$journal);
-            if (\get_post_meta($id,self::JOURNAL,true)!==$journal) self::fail(__('The replacement recovery journal could not be saved.', 'helios-images'));
+            if (\get_post_meta($id,self::JOURNAL,true)!==$journal) self::fail(__('The replacement recovery journal could not be saved.', 'kirke-image-optimizer'));
             foreach ($files as $path=>$entry) {
                 if ($entry['existed']) {
                     $archiveStage=self::temporary($path);$temps[]=$archiveStage;
                     // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod,WordPress.WP.AlternativeFunctions.rename_rename -- Local, symlink-rejected, hash-verified transaction paths require native flock/atomic rename/private modes; remote or filtered filesystem operations would weaken recovery guarantees.
-                    if (!\copy($path,$archiveStage)||\hash_file('sha256',$archiveStage)!==$entry['hash']||!\chmod($archiveStage,0600)||\file_exists($entry['archive'])||!\rename($archiveStage,$entry['archive'])) self::fail(__('The previous image could not be retained privately.', 'helios-images'));
+                    if (!\copy($path,$archiveStage)||\hash_file('sha256',$archiveStage)!==$entry['hash']||!\chmod($archiveStage,0600)||\file_exists($entry['archive'])||!\rename($archiveStage,$entry['archive'])) self::fail(__('The previous image could not be retained privately.', 'kirke-image-optimizer'));
                 }
             }
-            if (\microtime(true)-$started>=Converter::time_limit()) self::fail(__('Replacement preparation exceeded the time limit. The current image is unchanged.', 'helios-images'));
-            if (\wp_get_attachment_metadata($id, !empty($context['format_change']))!==$meta) self::fail(__('Image metadata changed during preparation. Retry with the current image.', 'helios-images'));
+            if (\microtime(true)-$started>=Converter::time_limit()) self::fail(__('Replacement preparation exceeded the time limit. The current image is unchanged.', 'kirke-image-optimizer'));
+            if (\wp_get_attachment_metadata($id, !empty($context['format_change']))!==$meta) self::fail(__('Image metadata changed during preparation. Retry with the current image.', 'kirke-image-optimizer'));
             foreach ($files as $path => $entry) {
                 if (!self::safe($path) || ($entry['existed'] ? !\is_file($path) || \hash_file('sha256',$path) !== $entry['hash'] : \file_exists($path))) {
-                    self::fail(__('An image file changed during preparation. The replacement was not committed.', 'helios-images'));
+                    self::fail(__('An image file changed during preparation. The replacement was not committed.', 'kirke-image-optimizer'));
                 }
             }
             $journal['phase']='prepared';\update_post_meta($id,self::JOURNAL,$journal);
-            if(\get_post_meta($id,self::JOURNAL,true)!==$journal)self::fail(__('The prepared recovery journal could not be confirmed.', 'helios-images'));
+            if(\get_post_meta($id,self::JOURNAL,true)!==$journal)self::fail(__('The prepared recovery journal could not be confirmed.', 'kirke-image-optimizer'));
             \update_post_meta($id,Converter::ERROR_META_KEY,'replace_pending');\delete_post_meta($id,Converter::PROFILE_META_KEY);
-            if(\get_post_meta($id,Converter::ERROR_META_KEY,true)!=='replace_pending'||\get_post_meta($id,Converter::PROFILE_META_KEY,true)!=='')self::fail(__('Replacement status could not be saved.', 'helios-images'));
+            if(\get_post_meta($id,Converter::ERROR_META_KEY,true)!=='replace_pending'||\get_post_meta($id,Converter::PROFILE_META_KEY,true)!=='')self::fail(__('Replacement status could not be saved.', 'kirke-image-optimizer'));
             // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Local, symlink-rejected, hash-verified transaction paths require native flock/atomic rename/private modes; remote or filtered filesystem operations would weaken recovery guarantees.
-            foreach($states as $path=>$state){$state['replacement_pending']=true;$tmp=self::temporary($path);$temps[]=$tmp;if(false===\file_put_contents($tmp,\json_encode($state))||!\rename($tmp,$path))self::fail(__('The replacement could not be locked for recovery.', 'helios-images'));}
+            foreach($states as $path=>$state){$state['replacement_pending']=true;$tmp=self::temporary($path);$temps[]=$tmp;if(false===\file_put_contents($tmp,\json_encode($state))||!\rename($tmp,$path))self::fail(__('The replacement could not be locked for recovery.', 'kirke-image-optimizer'));}
             \delete_post_meta($id,Converter::VARIANTS_META_KEY);
             // Remove stale modern copies before publishing any new source bytes.
             // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Local, symlink-rejected, hash-verified transaction paths require native flock/atomic rename/private modes; remote or filtered filesystem operations would weaken recovery guarantees.
-            foreach($files as $path=>$entry)if(null===$entry['stage']&&\is_file($path)&&!\unlink($path))self::fail(__('A stale image copy could not be retired.', 'helios-images'));
+            foreach($files as $path=>$entry)if(null===$entry['stage']&&\is_file($path)&&!\unlink($path))self::fail(__('A stale image copy could not be retired.', 'kirke-image-optimizer'));
             foreach($files as $path=>$entry)if(null!==$entry['stage']){
                 $mode=\substr($path,-18)==='.helios-state.json'?0600:$entry['mode'];
                 // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- Only verified staging files get the target's mode before atomic publication.
                 if (!\chmod($entry['stage'], $mode)) {
-                    self::fail(__('A replacement file could not be committed. Recover the previous image.', 'helios-images'));
+                    self::fail(__('A replacement file could not be committed. Recover the previous image.', 'kirke-image-optimizer'));
                 }
                 // A new name must never replace a file another process created while staging.
                 // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Atomic, same-directory publication under the local file locks.
                 $written = \in_array($path, $context['new_paths'] ?? [], true) ? @\link($entry['stage'], $path) : \rename($entry['stage'], $path);
-                if (!$written) self::fail(__('A replacement file could not be committed. Recover the previous image.', 'helios-images'));
+                if (!$written) self::fail(__('A replacement file could not be committed. Recover the previous image.', 'kirke-image-optimizer'));
             }
             $save($journal);
             $history=\get_post_meta($id,self::HISTORY,true);$history=\is_array($history)?$history:[];$history[]=$journal;
             \update_post_meta($id,self::HISTORY,$history);
-            if(\get_post_meta($id,self::HISTORY,true)!==$history)self::fail(__('The previous-version record could not be saved.', 'helios-images'));
+            if(\get_post_meta($id,self::HISTORY,true)!==$history)self::fail(__('The previous-version record could not be saved.', 'kirke-image-optimizer'));
             \delete_post_meta($id,self::JOURNAL);
-            if(\get_post_meta($id,self::JOURNAL,true))self::fail(__('The replacement still needs recovery confirmation.', 'helios-images'));
+            if(\get_post_meta($id,self::JOURNAL,true))self::fail(__('The replacement still needs recovery confirmation.', 'kirke-image-optimizer'));
             self::invalidate_transaction($id,$journal);
             return true;
         } catch(\Throwable $error) {
             if(\get_post_meta($id,self::JOURNAL,true)) {
-                if(!$this->rollback($id,$journal)) {\update_post_meta($id,Converter::ERROR_META_KEY,'replace_pending');self::fail(__('Replacement was interrupted. Use Recover previous image before continuing.', 'helios-images'));}
+                if(!$this->rollback($id,$journal)) {\update_post_meta($id,Converter::ERROR_META_KEY,'replace_pending');self::fail(__('Replacement was interrupted. Use Recover previous image before continuing.', 'kirke-image-optimizer'));}
             }
             throw $error;
         }
@@ -539,18 +539,18 @@ class Replacement
 
     private function recover_image(int $id)
     {
-        if(!self::allowed($id))return new \WP_Error('denied',__('You cannot recover this image.', 'helios-images'));
-        $journal=\get_post_meta($id,self::JOURNAL,true);if(!\is_array($journal)||empty($journal['locks']))return new \WP_Error('missing',__('No interrupted replacement was found.', 'helios-images'));
+        if(!self::allowed($id))return new \WP_Error('denied',__('You cannot recover this image.', 'kirke-image-optimizer'));
+        $journal=\get_post_meta($id,self::JOURNAL,true);if(!\is_array($journal)||empty($journal['locks']))return new \WP_Error('missing',__('No interrupted replacement was found.', 'kirke-image-optimizer'));
         // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Local, symlink-rejected, hash-verified transaction paths require native flock/atomic rename/private modes; remote or filtered filesystem operations would weaken recovery guarantees.
-        try {return self::locked($journal['locks'],function()use($id,$journal){if(!$this->rollback($id,$journal))self::fail(__('Recovery did not complete. Free disk space if needed, and ask an administrator to check changed files or missing verified backups.', 'helios-images'));foreach($journal['files'] as $entry){$stage=$entry['stage']??null;if($stage&&self::safe($stage)&&0===\strpos(\basename($stage),'.helios-tmp-')&&\is_file($stage)&&\hash_file('sha256',$stage)===($entry['new_hash']??''))@\unlink($stage);}return true;});}catch(\Throwable $error){return new \WP_Error('recovery',$error->getMessage());}
+        try {return self::locked($journal['locks'],function()use($id,$journal){if(!$this->rollback($id,$journal))self::fail(__('Recovery did not complete. Free disk space if needed, and ask an administrator to check changed files or missing verified backups.', 'kirke-image-optimizer'));foreach($journal['files'] as $entry){$stage=$entry['stage']??null;if($stage&&self::safe($stage)&&0===\strpos(\basename($stage),'.helios-tmp-')&&\is_file($stage)&&\hash_file('sha256',$stage)===($entry['new_hash']??''))@\unlink($stage);}return true;});}catch(\Throwable $error){return new \WP_Error('recovery',$error->getMessage());}
     }
 
     public function restore_format(int $id)
     {
         if (!self::allowed($id)) {
-            return new \WP_Error('denied', __('You cannot recover this image.', 'helios-images'));
+            return new \WP_Error('denied', __('You cannot recover this image.', 'kirke-image-optimizer'));
         }
-        $failure = new \WP_Error('format_restore', __('The PNG restore point or the current files could not be verified. No changes were made.', 'helios-images'));
+        $failure = new \WP_Error('format_restore', __('The PNG restore point or the current files could not be verified. No changes were made.', 'kirke-image-optimizer'));
         $marker = \get_post_meta($id, self::FORMAT_MARKER, true);
         $journal = self::format_transaction($id, $marker);
         if (!$journal || empty($journal['locks']) || empty($journal['files'])) return $failure;
@@ -572,7 +572,7 @@ class Replacement
                 }
                 \update_post_meta($id,self::JOURNAL,$journal);
                 if (\get_post_meta($id,self::JOURNAL,true) !== $journal || !$this->rollback($id,$journal)) {
-                    return new \WP_Error('recovery', __('Recovery is pending. Use Recover previous image to finish safely.', 'helios-images'));
+                    return new \WP_Error('recovery', __('Recovery is pending. Use Recover previous image to finish safely.', 'kirke-image-optimizer'));
                 }
                 return true;
             });
@@ -659,8 +659,8 @@ class Replacement
     {
         if ('' === $success) {
             $success = self::format_changed($id)
-                ? __('WebP replacement published. Existing PNG URLs still work. Check affected pages after the cache refresh.', 'helios-images')
-                : __('Image replaced successfully. Its attachment ID, image URL and existing thumbnail URLs are unchanged. Purge any external CDN cache if the old image remains visible.', 'helios-images');
+                ? __('WebP replacement published. Existing PNG URLs still work. Check affected pages after the cache refresh.', 'kirke-image-optimizer')
+                : __('Image replaced successfully. Its attachment ID, image URL and existing thumbnail URLs are unchanged. Purge any external CDN cache if the old image remains visible.', 'kirke-image-optimizer');
         }
         \set_transient('helios_replace_notice_'.\get_current_user_id(),\is_wp_error($result)?$result->get_error_message():$success,120);
         \wp_safe_redirect(self::url($id));exit;
@@ -669,26 +669,26 @@ class Replacement
     public function restore_format_post(): void
     {
         $id = \absint(\wp_unslash($_POST['attachment_id'] ?? 0));
-        if (!self::allowed($id)) \wp_die(\esc_html__('You cannot recover this image.', 'helios-images'), '', ['response' => 403]);
+        if (!self::allowed($id)) \wp_die(\esc_html__('You cannot recover this image.', 'kirke-image-optimizer'), '', ['response' => 403]);
         \check_admin_referer('helios_restore_format_' . $id);
-        $this->redirect($id, $this->restore_format($id), __('The previous PNG and its thumbnails were restored.', 'helios-images'));
+        $this->redirect($id, $this->restore_format($id), __('The previous PNG and its thumbnails were restored.', 'kirke-image-optimizer'));
     }
 
     public function post(): void
     {
-        $id=\absint(\wp_unslash($_POST['attachment_id']??0));if(!self::allowed($id))\wp_die(\esc_html__('You cannot replace this image.', 'helios-images'),'', ['response'=>403]);
+        $id=\absint(\wp_unslash($_POST['attachment_id']??0));if(!self::allowed($id))\wp_die(\esc_html__('You cannot replace this image.', 'kirke-image-optimizer'),'', ['response'=>403]);
         \check_admin_referer('helios_replace_'.$id);
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Server-provided upload path is checked with is_uploaded_file() below, then strict MIME/dimension/size/local-path checks in replace(); text sanitization would corrupt OS paths.
         $file=$_FILES['helios_replacement']??[];$file=\is_array($file)?$file:[];
-        if(($file['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK||empty($file['tmp_name'])||!\is_string($file['tmp_name'])||!\is_uploaded_file($file['tmp_name']))$this->redirect($id,new \WP_Error('upload',__('Choose a valid uploaded image within your server upload limit.', 'helios-images')));
+        if(($file['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK||empty($file['tmp_name'])||!\is_string($file['tmp_name'])||!\is_uploaded_file($file['tmp_name']))$this->redirect($id,new \WP_Error('upload',__('Choose a valid uploaded image within your server upload limit.', 'kirke-image-optimizer')));
         $this->redirect($id,$this->replace($id,$file['tmp_name']));
     }
 
     public function recover_post(): void
     {
-        $id=\absint(\wp_unslash($_POST['attachment_id']??0));if(!self::allowed($id))\wp_die(\esc_html__('You cannot recover this image.', 'helios-images'),'', ['response'=>403]);
+        $id=\absint(\wp_unslash($_POST['attachment_id']??0));if(!self::allowed($id))\wp_die(\esc_html__('You cannot recover this image.', 'kirke-image-optimizer'),'', ['response'=>403]);
         \check_admin_referer('helios_replace_'.$id);$result=$this->recover($id);
-        if(!\is_wp_error($result))$result=new \WP_Error('recovered',__('The previous image was recovered. You can now choose another replacement.', 'helios-images'));
+        if(!\is_wp_error($result))$result=new \WP_Error('recovered',__('The previous image was recovered. You can now choose another replacement.', 'kirke-image-optimizer'));
         $this->redirect($id,$result);
     }
 
@@ -703,47 +703,47 @@ class Replacement
         $pending=\get_post_meta($id,self::JOURNAL,true);$budget=\get_post_meta($id,Converter::BUDGET_META_KEY,true);$message=\get_transient('helios_replace_notice_'.\get_current_user_id());\delete_transient('helios_replace_notice_'.\get_current_user_id());
         ?>
         <section id="helios-replace" class="helios-view helios-card helios-view--narrow helios-guided-panel" tabindex="-1">
-            <h2><?php \esc_html_e('Replace image', 'helios-images'); ?></h2>
+            <h2><?php \esc_html_e('Replace image', 'kirke-image-optimizer'); ?></h2>
             <?php if($message):?><div class="notice notice-info inline" role="status"><p><?php echo \esc_html($message);?></p></div><?php endif;?>
             <p><strong><?php echo \esc_html(\wp_basename((string)\get_attached_file($id)));?></strong></p>
             <?php echo \wp_get_attachment_image($id,'medium',false,['loading'=>'lazy']);?>
             <?php /* translators: %d: cumulative image processing limit in seconds. */ ?>
-            <?php if(\is_array($budget)&&($budget['status']??'')==='time_limit'):?><p role="alert"><?php echo \esc_html(\sprintf(__('Processing stopped at the %d-second image limit. Choose a smaller file.', 'helios-images'),(int)($budget['limit']??20)));?></p><?php endif;?>
+            <?php if(\is_array($budget)&&($budget['status']??'')==='time_limit'):?><p role="alert"><?php echo \esc_html(\sprintf(__('Processing stopped at the %d-second image limit. Choose a smaller file.', 'kirke-image-optimizer'),(int)($budget['limit']??20)));?></p><?php endif;?>
             <?php if ($converted && !$pending) : ?>
-                <p><?php \esc_html_e('WordPress uses the new WebP files. The older URLs still work.', 'helios-images'); ?></p>
-                <p><?php \esc_html_e('Restoring brings back the original PNG and thumbnails. Kirke removes the WebP files created by this replacement and requests a cache refresh for affected URLs.', 'helios-images'); ?></p>
+                <p><?php \esc_html_e('WordPress uses the new WebP files. The older URLs still work.', 'kirke-image-optimizer'); ?></p>
+                <p><?php \esc_html_e('Restoring brings back the original PNG and thumbnails. Kirke removes the WebP files created by this replacement and requests a cache refresh for affected URLs.', 'kirke-image-optimizer'); ?></p>
                 <form method="post" action="<?php echo \esc_url(\admin_url('admin-post.php')); ?>">
                     <input type="hidden" name="action" value="helios_restore_format">
                     <input type="hidden" name="attachment_id" value="<?php echo (int) $id; ?>">
                     <?php \wp_nonce_field('helios_restore_format_' . $id); ?>
-                    <p><button class="button button-secondary" type="submit"><?php \esc_html_e('Restore previous PNG', 'helios-images'); ?></button></p>
+                    <p><button class="button button-secondary" type="submit"><?php \esc_html_e('Restore previous PNG', 'kirke-image-optimizer'); ?></button></p>
                 </form>
             <?php else : ?>
-                <p><?php \esc_html_e('Replace this image without changing where it is used across your site.', 'helios-images'); ?></p>
+                <p><?php \esc_html_e('Replace this image without changing where it is used across your site.', 'kirke-image-optimizer'); ?></p>
                 <?php if (!$pending && $png) : ?>
-                    <p><strong><?php \esc_html_e('PNG → WebP', 'helios-images'); ?></strong> <?php \esc_html_e('Choose a WebP to change format or a PNG to keep the current format.', 'helios-images'); ?></p>
+                    <p><strong><?php \esc_html_e('PNG → WebP', 'kirke-image-optimizer'); ?></strong> <?php \esc_html_e('Choose a WebP to change format or a PNG to keep the current format.', 'kirke-image-optimizer'); ?></p>
                     <?php if (!Backup_Access::confirmed()) : ?>
-                        <p><?php \esc_html_e('Verify that original backups are private in Server checks before converting PNG to WebP.', 'helios-images'); ?>
-                            <a href="<?php echo \esc_url(Server_Environment::instructions_url()); ?>"><?php \esc_html_e('Server checks', 'helios-images'); ?></a></p>
+                        <p><?php \esc_html_e('Verify that original backups are private in Server checks before converting PNG to WebP.', 'kirke-image-optimizer'); ?>
+                            <a href="<?php echo \esc_url(Server_Environment::instructions_url()); ?>"><?php \esc_html_e('Server checks', 'kirke-image-optimizer'); ?></a></p>
                     <?php endif; ?>
                 <?php endif; ?>
-                <details class="helios-help"><summary><?php \esc_html_e('What stays the same and how recovery works', 'helios-images'); ?></summary>
+                <details class="helios-help"><summary><?php \esc_html_e('What stays the same and how recovery works', 'kirke-image-optimizer'); ?></summary>
                     <?php if ($png) : ?>
-                        <p><?php \esc_html_e('The attachment ID stays the same. WordPress gets new WebP URLs and the previous URLs keep working with their original file formats. Kirke retains the original files privately for a restore.', 'helios-images'); ?></p>
-                        <p><?php \esc_html_e('Kirke requests a refresh for known pages and changed image URLs. An external CDN or browser may still need a refresh.', 'helios-images'); ?></p>
+                        <p><?php \esc_html_e('The attachment ID stays the same. WordPress gets new WebP URLs and the previous URLs keep working with their original file formats. Kirke retains the original files privately for a restore.', 'kirke-image-optimizer'); ?></p>
+                        <p><?php \esc_html_e('Kirke requests a refresh for known pages and changed image URLs. An external CDN or browser may still need a refresh.', 'kirke-image-optimizer'); ?></p>
                     <?php else : ?>
-                        <p><?php \esc_html_e('Keep this attachment ID and its existing image and thumbnail URLs. Existing posts, featured images and galleries continue to use this attachment. Previous files are retained privately for recovery.', 'helios-images'); ?></p>
+                        <p><?php \esc_html_e('Keep this attachment ID and its existing image and thumbnail URLs. Existing posts, featured images and galleries continue to use this attachment. Previous files are retained privately for recovery.', 'kirke-image-optimizer'); ?></p>
                     <?php endif; ?>
                 </details>
                 <form method="post" enctype="multipart/form-data" action="<?php echo \esc_url(\admin_url('admin-post.php'));?>">
                     <input type="hidden" name="action" value="<?php echo $pending?'helios_recover_replace':'helios_replace_image';?>" />
                     <input type="hidden" name="attachment_id" value="<?php echo (int)$id;?>" /><?php \wp_nonce_field('helios_replace_'.$id);?>
-                    <?php if($pending):?><p role="alert"><?php \esc_html_e('A replacement was interrupted. Recover the previous image before another operation.', 'helios-images');?></p>
-                    <?php else:?><p><label for="helios-replacement-file"><?php \esc_html_e('Choose a replacement up to 10 MB and 10 megapixels.', 'helios-images');?></label></p><input id="helios-replacement-file" type="file" name="helios_replacement" accept="<?php echo \esc_attr($input);?>" required /><?php endif;?>
-                    <p><button class="button button-primary" type="submit"><?php echo \esc_html($pending?__('Recover previous image','helios-images'):__('Replace this image','helios-images'));?></button></p>
+                    <?php if($pending):?><p role="alert"><?php \esc_html_e('A replacement was interrupted. Recover the previous image before another operation.', 'kirke-image-optimizer');?></p>
+                    <?php else:?><p><label for="helios-replacement-file"><?php \esc_html_e('Choose a replacement up to 10 MB and 10 megapixels.', 'kirke-image-optimizer');?></label></p><input id="helios-replacement-file" type="file" name="helios_replacement" accept="<?php echo \esc_attr($input);?>" required /><?php endif;?>
+                    <p><button class="button button-primary" type="submit"><?php echo \esc_html($pending?__('Recover previous image','kirke-image-optimizer'):__('Replace this image','kirke-image-optimizer'));?></button></p>
                 </form>
             <?php endif; ?>
-            <p><a href="#helios-snapshot"><?php \esc_html_e('Back to overview','helios-images');?></a></p>
+            <p><a href="#helios-snapshot"><?php \esc_html_e('Back to overview','kirke-image-optimizer');?></a></p>
         </section>
         <?php
     }
@@ -765,7 +765,7 @@ class Replacement
             $ids=\get_posts(['post_type'=>'attachment','post_status'=>'inherit','fields'=>'ids','posts_per_page'=>1,'no_found_rows'=>true,'orderby'=>'ID','order'=>'ASC','update_post_meta_cache'=>false,'update_post_term_cache'=>false,'meta_key'=>Converter::ERROR_META_KEY,'meta_value'=>['time_limit','too_large','memory','crashed'],'meta_compare'=>'IN']);
             $id=(int) ($ids[0] ?? 0);
         }
-        if($id)echo '<div class="notice notice-warning"><p>'.\esc_html($pending?__('An image replacement was interrupted. Recover the previous image before continuing.', 'helios-images'):__('Kirke stopped a heavy or interrupted image. Replace it with a smaller file while keeping its site links.', 'helios-images')).' <a href="'.\esc_url(self::url($id)).'">'.\esc_html($pending?__('Recover image', 'helios-images'):__('Replace image', 'helios-images')).'</a></p></div>';
+        if($id)echo '<div class="notice notice-warning"><p>'.\esc_html($pending?__('An image replacement was interrupted. Recover the previous image before continuing.', 'kirke-image-optimizer'):__('Kirke stopped a heavy or interrupted image. Replace it with a smaller file while keeping its site links.', 'kirke-image-optimizer')).' <a href="'.\esc_url(self::url($id)).'">'.\esc_html($pending?__('Recover image', 'kirke-image-optimizer'):__('Replace image', 'kirke-image-optimizer')).'</a></p></div>';
     }
 
     public function notice(): void

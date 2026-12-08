@@ -1,6 +1,6 @@
 <?php
 
-namespace WPHeroes\Helios;
+namespace WPHeroes\Kirke;
 
 \defined('ABSPATH') || exit;
 
@@ -83,10 +83,10 @@ class Delivery
         );
 
         if (\is_string($result) && $hasPictures && false !== \stripos($result, '</body>') && false === \strpos($result, 'id="helios-images-picture-js"')) {
-            \wp_enqueue_script('helios-images-picture', HELIOS_IMAGES_URL . 'assets/js/picture.js', [], HELIOS_IMAGES_VERSION, ['strategy' => 'defer', 'in_footer' => true]);
+            \wp_enqueue_script('helios-images-picture', PLUGIN_URL . 'assets/js/picture.js', [], PLUGIN_VERSION, ['strategy' => 'defer', 'in_footer' => true]);
             // Footer has already been rendered; build its conditional tag through WP so
             // wp_script_attributes filters (including CSP nonces) still apply.
-            $script = \wp_get_script_tag(['id' => 'helios-images-picture-js', 'src' => HELIOS_IMAGES_URL . 'assets/js/picture.js?ver=' . HELIOS_IMAGES_VERSION, 'defer' => true]);
+            $script = \wp_get_script_tag(['id' => 'helios-images-picture-js', 'src' => PLUGIN_URL . 'assets/js/picture.js?ver=' . PLUGIN_VERSION, 'defer' => true]);
             $result = (string) \preg_replace_callback('~</body>~i', static function () use ($script): string { return $script . '</body>'; }, $result, 1);
         }
         return \is_string($result) ? $result : $page;
@@ -111,7 +111,7 @@ class Delivery
         $result = [] === $variants ? $html : $this->build_picture($html, $variants);
         if (!$this->buffering && $result !== $html && \function_exists('wp_enqueue_script')) {
             // Sites opting out of whole-page buffering still need variation/error recovery.
-            \wp_enqueue_script('helios-images-picture', HELIOS_IMAGES_URL . 'assets/js/picture.js', [], HELIOS_IMAGES_VERSION, ['strategy' => 'defer', 'in_footer' => true]);
+            \wp_enqueue_script('helios-images-picture', PLUGIN_URL . 'assets/js/picture.js', [], PLUGIN_VERSION, ['strategy' => 'defer', 'in_footer' => true]);
         }
         return $result;
     }

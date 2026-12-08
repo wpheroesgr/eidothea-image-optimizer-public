@@ -1,6 +1,6 @@
 <?php
 
-namespace WPHeroes\Helios;
+namespace WPHeroes\Kirke;
 
 \defined('ABSPATH') || exit;
 
@@ -27,29 +27,29 @@ final class Library_Review
     public static function ajax(): void
     {
         \check_ajax_referer('helios-admin', 'nonce');
-        if (!\current_user_can('manage_options')) \wp_send_json_error(['message' => __('You cannot review this library.', 'helios-images')], 403);
+        if (!\current_user_can('manage_options')) \wp_send_json_error(['message' => __('You cannot review this library.', 'kirke-image-optimizer')], 403);
         $restart = isset($_POST['restart']) && 1 === \absint($_POST['restart']);
         $state = Library_Index::advance($restart);
         if (null === $state) {
-            \wp_send_json_error(['message' => __('The scan could not continue. Retry, or start a fresh scan if settings changed.', 'helios-images')], 409);
+            \wp_send_json_error(['message' => __('The scan could not continue. Retry, or start a fresh scan if settings changed.', 'kirke-image-optimizer')], 409);
         }
         // translators: %s: number of inspected attachments.
-        \wp_send_json_success(['complete' => $state['complete'], 'message' => \sprintf(__('Images scanned: %s', 'helios-images'), \number_format_i18n($state['count']))]);
+        \wp_send_json_success(['complete' => $state['complete'], 'message' => \sprintf(__('Images scanned: %s', 'kirke-image-optimizer'), \number_format_i18n($state['count']))]);
     }
 
     private static function filters(): array
     {
         return [
-            'all' => __('All inspected images', 'helios-images'),
-            'savings' => __('Recorded or estimated savings', 'helios-images'),
-            'large' => __('Large dimensions', 'helios-images'),
-            'formats' => __('Missing modern copies', 'helios-images'),
-            'delivery' => __('Observed delivery gaps', 'helios-images'),
-            'attention' => __('Needs attention', 'helios-images'),
-            'usage' => __('Needs a usage check', 'helios-images'),
-            'outdated' => __('Settings changed or awaiting optimization', 'helios-images'),
-            'duplicates' => __('Exact byte matches on separate files', 'helios-images'),
-            'cleanup' => __('Images with Kirke-created sizes', 'helios-images'),
+            'all' => __('All inspected images', 'kirke-image-optimizer'),
+            'savings' => __('Recorded or estimated savings', 'kirke-image-optimizer'),
+            'large' => __('Large dimensions', 'kirke-image-optimizer'),
+            'formats' => __('Missing modern copies', 'kirke-image-optimizer'),
+            'delivery' => __('Observed delivery gaps', 'kirke-image-optimizer'),
+            'attention' => __('Needs attention', 'kirke-image-optimizer'),
+            'usage' => __('Needs a usage check', 'kirke-image-optimizer'),
+            'outdated' => __('Settings changed or awaiting optimization', 'kirke-image-optimizer'),
+            'duplicates' => __('Exact byte matches on separate files', 'kirke-image-optimizer'),
+            'cleanup' => __('Images with Kirke-created sizes', 'kirke-image-optimizer'),
         ];
     }
 
@@ -67,12 +67,12 @@ final class Library_Review
         $generation = (int) ($state['generation'] ?? 0);
         ?>
         <div class="wrap helios-admin helios-library">
-            <h1><?php \esc_html_e('Image library review', 'helios-images'); ?></h1>
-            <p><a href="<?php echo \esc_url(\admin_url('admin.php?page=' . Settings::PAGE_SLUG)); ?>"><?php \esc_html_e('Back to Kirke overview', 'helios-images'); ?></a></p>
-            <nav class="stoa-settings-nav" aria-label="<?php \esc_attr_e('Library review sections', 'helios-images'); ?>">
-                <a href="<?php echo \esc_url(self::url()); ?>" <?php echo '' === $view ? 'aria-current="page"' : ''; ?>><?php \esc_html_e('Opportunities', 'helios-images'); ?></a>
-                <a href="<?php echo \esc_url(self::url(['library_view' => 'storage'])); ?>" <?php echo 'storage' === $view ? 'aria-current="page"' : ''; ?>><?php \esc_html_e('Storage inventory', 'helios-images'); ?></a>
-                <a href="<?php echo \esc_url(self::url(['library_view' => 'history'])); ?>" <?php echo 'history' === $view ? 'aria-current="page"' : ''; ?>><?php \esc_html_e('Image action history', 'helios-images'); ?></a>
+            <h1><?php \esc_html_e('Image library review', 'kirke-image-optimizer'); ?></h1>
+            <p><a href="<?php echo \esc_url(\admin_url('admin.php?page=' . Settings::PAGE_SLUG)); ?>"><?php \esc_html_e('Back to Kirke overview', 'kirke-image-optimizer'); ?></a></p>
+            <nav class="stoa-settings-nav" aria-label="<?php \esc_attr_e('Library review sections', 'kirke-image-optimizer'); ?>">
+                <a href="<?php echo \esc_url(self::url()); ?>" <?php echo '' === $view ? 'aria-current="page"' : ''; ?>><?php \esc_html_e('Opportunities', 'kirke-image-optimizer'); ?></a>
+                <a href="<?php echo \esc_url(self::url(['library_view' => 'storage'])); ?>" <?php echo 'storage' === $view ? 'aria-current="page"' : ''; ?>><?php \esc_html_e('Storage inventory', 'kirke-image-optimizer'); ?></a>
+                <a href="<?php echo \esc_url(self::url(['library_view' => 'history'])); ?>" <?php echo 'history' === $view ? 'aria-current="page"' : ''; ?>><?php \esc_html_e('Image action history', 'kirke-image-optimizer'); ?></a>
             </nav>
             <?php
             if ('history' === $view) self::history($id, $cursor);
@@ -91,22 +91,22 @@ final class Library_Review
     {
         ?>
         <section class="helios-card" data-helios-library-scan>
-            <h2><?php \esc_html_e('Review the media library', 'helios-images'); ?></h2>
-            <p><?php \esc_html_e('Scan attachment records and their known local files. The scan only reads media and can resume in batches.', 'helios-images'); ?></p>
+            <h2><?php \esc_html_e('Review the media library', 'kirke-image-optimizer'); ?></h2>
+            <p><?php \esc_html_e('Scan attachment records and their known local files. The scan only reads media and can resume in batches.', 'kirke-image-optimizer'); ?></p>
             <?php if ($state) : ?>
                 <p><?php
                 /* translators: 1: scan start date, 2: number of scanned attachments. */
-                echo \esc_html(\sprintf(__('Scan started %1$s. Images inspected: %2$s.', 'helios-images'),
+                echo \esc_html(\sprintf(__('Scan started %1$s. Images inspected: %2$s.', 'kirke-image-optimizer'),
                     \wp_date(\get_option('date_format') . ' ' . \get_option('time_format'), (int) $state['generation']), \number_format_i18n($state['count'])));
                 ?></p>
-                <?php if (Library_Index::is_stale($state)) : ?><p><?php \esc_html_e('Settings changed since this scan started. Start a fresh scan for current estimates.', 'helios-images'); ?></p><?php endif; ?>
+                <?php if (Library_Index::is_stale($state)) : ?><p><?php \esc_html_e('Settings changed since this scan started. Start a fresh scan for current estimates.', 'kirke-image-optimizer'); ?></p><?php endif; ?>
             <?php endif; ?>
             <p class="helios-library-actions">
                 <button type="button" class="button button-primary" data-helios-scan-next="0" <?php echo !empty($state['complete']) || Library_Index::is_stale($state) ? 'hidden' : ''; ?>><?php
-                    echo \esc_html($state ? __('Continue scan', 'helios-images') : __('Scan image library', 'helios-images'));
+                    echo \esc_html($state ? __('Continue scan', 'kirke-image-optimizer') : __('Scan image library', 'kirke-image-optimizer'));
                 ?></button>
-                <button type="button" class="button" data-helios-scan-next="1" <?php echo !$state ? 'hidden' : ''; ?>><?php \esc_html_e('Start a fresh scan', 'helios-images'); ?></button>
-                <a href="" data-helios-scan-refresh hidden><?php \esc_html_e('Show updated results', 'helios-images'); ?></a>
+                <button type="button" class="button" data-helios-scan-next="1" <?php echo !$state ? 'hidden' : ''; ?>><?php \esc_html_e('Start a fresh scan', 'kirke-image-optimizer'); ?></button>
+                <a href="" data-helios-scan-refresh hidden><?php \esc_html_e('Show updated results', 'kirke-image-optimizer'); ?></a>
                 <span data-helios-scan-status role="status"></span>
             </p>
         </section>
@@ -122,20 +122,20 @@ final class Library_Review
         if ($more) \array_pop($rows);
         ?>
         <section class="helios-card">
-            <h2><?php \esc_html_e('Optimization opportunities', 'helios-images'); ?></h2>
+            <h2><?php \esc_html_e('Optimization opportunities', 'kirke-image-optimizer'); ?></h2>
             <form method="get" class="helios-library-actions">
                 <input type="hidden" name="page" value="<?php echo \esc_attr(Settings::PAGE_SLUG); ?>" />
                 <input type="hidden" name="library_review" value="1" />
-                <label for="helios-library-filter"><?php \esc_html_e('Filter images', 'helios-images'); ?></label>
+                <label for="helios-library-filter"><?php \esc_html_e('Filter images', 'kirke-image-optimizer'); ?></label>
                 <select id="helios-library-filter" name="library_filter">
                     <?php foreach ($filters as $key => $label) : ?><option value="<?php echo \esc_attr($key); ?>" <?php \selected($filter, $key); ?>><?php echo \esc_html($label); ?></option><?php endforeach; ?>
                 </select>
-                <button type="submit" class="button"><?php \esc_html_e('Apply filter', 'helios-images'); ?></button>
+                <button type="submit" class="button"><?php \esc_html_e('Apply filter', 'kirke-image-optimizer'); ?></button>
             </form>
-            <details class="helios-help"><summary><?php \esc_html_e('How ranking works', 'helios-images'); ?></summary>
-                <p><?php \esc_html_e('The larger savings figure contributes up to 40 points on a logarithmic scale. Large dimensions add 20, missing formats add 10, an observed delivery gap adds 35, and an actionable problem adds 50. A recorded format difference is a size comparison. An estimated resize saving is based on a sampled page.', 'helios-images'); ?></p>
+            <details class="helios-help"><summary><?php \esc_html_e('How ranking works', 'kirke-image-optimizer'); ?></summary>
+                <p><?php \esc_html_e('The larger savings figure contributes up to 40 points on a logarithmic scale. Large dimensions add 20, missing formats add 10, an observed delivery gap adds 35, and an actionable problem adds 50. A recorded format difference is a size comparison. An estimated resize saving is based on a sampled page.', 'kirke-image-optimizer'); ?></p>
             </details>
-            <?php if (!$rows) : ?><p><?php \esc_html_e('No scanned images match this view.', 'helios-images'); ?></p><?php endif; ?>
+            <?php if (!$rows) : ?><p><?php \esc_html_e('No scanned images match this view.', 'kirke-image-optimizer'); ?></p><?php endif; ?>
             <div class="helios-library-grid">
                 <?php foreach ($rows as $row) :
                     $id = (int) $row['attachment_id'];
@@ -145,7 +145,7 @@ final class Library_Review
             </div>
             <?php if ($more) :
                 $last = \end($rows); ?>
-                <p><a class="button" href="<?php echo \esc_url(self::url(['library_filter' => $filter, 'library_score' => (int) $last['score'], 'library_before' => (int) $last['attachment_id']])); ?>"><?php \esc_html_e('Next images', 'helios-images'); ?></a></p>
+                <p><a class="button" href="<?php echo \esc_url(self::url(['library_filter' => $filter, 'library_score' => (int) $last['score'], 'library_before' => (int) $last['attachment_id']])); ?>"><?php \esc_html_e('Next images', 'kirke-image-optimizer'); ?></a></p>
             <?php endif; ?>
         </section>
         <?php
@@ -158,40 +158,40 @@ final class Library_Review
             <h3><a href="<?php echo \esc_url(\get_edit_post_link($id, 'raw')); ?>"><?php echo \esc_html(\get_the_title($id)); ?></a></h3>
             <p><?php
             /* translators: 1: rank score, 2: current file size, 3: dimensions. */
-            echo \esc_html(\sprintf(__('Score %1$d · Current file %2$s · %3$s', 'helios-images'), $score,
+            echo \esc_html(\sprintf(__('Score %1$d · Current file %2$s · %3$s', 'kirke-image-optimizer'), $score,
                 self::bytes((int) $data['bytes']), $data['width'] . ' × ' . $data['height']));
             ?></p>
             <?php if ($data['known']) : ?><p><?php
                 /* translators: %s: formatted number of bytes. */
-                echo \esc_html(\sprintf(__('Recorded modern-copy difference: %s.', 'helios-images'), self::bytes((int) $data['known'])));
+                echo \esc_html(\sprintf(__('Recorded modern-copy difference: %s.', 'kirke-image-optimizer'), self::bytes((int) $data['known'])));
             ?></p><?php endif; ?>
             <?php if ($data['potential']) : ?><p><?php
                 /* translators: %s: formatted number of bytes. */
-                echo \esc_html(\sprintf(__('Estimated resize saving in the sample: %s.', 'helios-images'), self::bytes((int) $data['potential'])));
+                echo \esc_html(\sprintf(__('Estimated resize saving in the sample: %s.', 'kirke-image-optimizer'), self::bytes((int) $data['potential'])));
             ?></p><?php endif; ?>
             <?php if ($data['missing']) : ?><p><?php
                 /* translators: %s: WebP, AVIF or both. */
-                echo \esc_html(\sprintf(__('Missing copies: %s.', 'helios-images'), \implode(', ', \array_map('strtoupper', $data['missing']))));
+                echo \esc_html(\sprintf(__('Missing copies: %s.', 'kirke-image-optimizer'), \implode(', ', \array_map('strtoupper', $data['missing']))));
             ?></p><?php endif; ?>
-            <?php if ($flags & 64) : ?><p><?php \esc_html_e('Waiting for current optimization settings.', 'helios-images'); ?></p><?php endif; ?>
+            <?php if ($flags & 64) : ?><p><?php \esc_html_e('Waiting for current optimization settings.', 'kirke-image-optimizer'); ?></p><?php endif; ?>
             <?php if ($data['sample']) : ?>
-                <p><a href="<?php echo \esc_url($data['sample']['page']); ?>"><?php \esc_html_e('Open observed page', 'helios-images'); ?></a>
-                    <?php if ($data['sample']['gap']) : ?> · <?php \esc_html_e('Browser selected the original while a modern copy existed.', 'helios-images'); ?><?php endif; ?>
-                    <?php if ($data['sample']['verified']) : ?> · <?php \esc_html_e('Sampled response bytes matched disk.', 'helios-images'); ?><?php endif; ?>
+                <p><a href="<?php echo \esc_url($data['sample']['page']); ?>"><?php \esc_html_e('Open observed page', 'kirke-image-optimizer'); ?></a>
+                    <?php if ($data['sample']['gap']) : ?> · <?php \esc_html_e('Browser selected the original while a modern copy existed.', 'kirke-image-optimizer'); ?><?php endif; ?>
+                    <?php if ($data['sample']['verified']) : ?> · <?php \esc_html_e('Sampled response bytes matched disk.', 'kirke-image-optimizer'); ?><?php endif; ?>
                 </p>
             <?php endif; ?>
             <?php if ($data['reason'] && Converter::reason_label($data['reason'])) : ?><p><?php echo \esc_html(Converter::reason_label($data['reason'])); ?></p><?php endif; ?>
-            <?php if ($data['incomplete']) : ?><p><?php \esc_html_e('Some files in this record could not be inspected.', 'helios-images'); ?></p><?php endif; ?>
+            <?php if ($data['incomplete']) : ?><p><?php \esc_html_e('Some files in this record could not be inspected.', 'kirke-image-optimizer'); ?></p><?php endif; ?>
             <p class="helios-library-actions">
-                <a href="<?php echo \esc_url(self::url(['library_view' => 'usage', 'library_attachment' => $id])); ?>"><?php \esc_html_e('Review usage and duplicates', 'helios-images'); ?></a>
-                <a href="<?php echo \esc_url(self::url(['library_view' => 'history', 'library_attachment' => $id])); ?>"><?php \esc_html_e('View history', 'helios-images'); ?></a>
-                <?php if (Responsive_Cleanup::has_sizes($id)) : ?><a href="<?php echo \esc_url(Responsive_Cleanup::url($id)); ?>"><?php \esc_html_e('Preview size cleanup', 'helios-images'); ?></a><?php endif; ?>
+                <a href="<?php echo \esc_url(self::url(['library_view' => 'usage', 'library_attachment' => $id])); ?>"><?php \esc_html_e('Review usage and duplicates', 'kirke-image-optimizer'); ?></a>
+                <a href="<?php echo \esc_url(self::url(['library_view' => 'history', 'library_attachment' => $id])); ?>"><?php \esc_html_e('View history', 'kirke-image-optimizer'); ?></a>
+                <?php if (Responsive_Cleanup::has_sizes($id)) : ?><a href="<?php echo \esc_url(Responsive_Cleanup::url($id)); ?>"><?php \esc_html_e('Preview size cleanup', 'kirke-image-optimizer'); ?></a><?php endif; ?>
                 <?php if (!empty($data['blocked']) && \get_post_meta($id, Replacement::JOURNAL, true)) : ?>
-                    <a href="<?php echo \esc_url(Replacement::url($id)); ?>"><?php \esc_html_e('Open replacement recovery', 'helios-images'); ?></a>
+                    <a href="<?php echo \esc_url(Replacement::url($id)); ?>"><?php \esc_html_e('Open replacement recovery', 'kirke-image-optimizer'); ?></a>
                 <?php elseif (\in_array($data['reason'], ['time_limit','too_large','original_unavailable'], true)) : ?>
-                    <a href="<?php echo \esc_url(Replacement::url($id)); ?>"><?php \esc_html_e('Replace image', 'helios-images'); ?></a>
+                    <a href="<?php echo \esc_url(Replacement::url($id)); ?>"><?php \esc_html_e('Replace image', 'kirke-image-optimizer'); ?></a>
                 <?php elseif (!$data['blocked']) : ?>
-                    <a href="<?php echo \esc_url(\get_edit_post_link($id, 'raw')); ?>"><?php \esc_html_e('Open image optimization controls', 'helios-images'); ?></a>
+                    <a href="<?php echo \esc_url(\get_edit_post_link($id, 'raw')); ?>"><?php \esc_html_e('Open image optimization controls', 'kirke-image-optimizer'); ?></a>
                 <?php endif; ?>
             </p>
         </article>
@@ -201,21 +201,21 @@ final class Library_Review
     private static function storage(int $generation): void
     {
         $labels = [
-            'public' => __('Full-size public images', 'helios-images'), 'thumbnail' => __('Thumbnails', 'helios-images'),
-            'webp' => __('WebP copies', 'helios-images'), 'avif' => __('AVIF copies', 'helios-images'),
-            'private' => __('Verified original backups and retained versions', 'helios-images'),
-            'unknown' => __('Unknown or unowned files', 'helios-images'),
+            'public' => __('Full-size public images', 'kirke-image-optimizer'), 'thumbnail' => __('Thumbnails', 'kirke-image-optimizer'),
+            'webp' => __('WebP copies', 'kirke-image-optimizer'), 'avif' => __('AVIF copies', 'kirke-image-optimizer'),
+            'private' => __('Verified original backups and retained versions', 'kirke-image-optimizer'),
+            'unknown' => __('Unknown or unowned files', 'kirke-image-optimizer'),
         ];
         $rows = $generation ? \array_column(Library_Index::storage($generation), null, 'kind') : [];
         ?>
         <section class="helios-card">
-            <h2><?php \esc_html_e('Storage inventory', 'helios-images'); ?></h2>
-            <p><?php \esc_html_e('Logical file sizes in the attachment snapshot. Shared paths are counted once. Allocated disk space and files outside the inspected attachment paths are outside this count.', 'helios-images'); ?></p>
-            <?php if (!$generation) : ?><p><?php \esc_html_e('Scan the library to see storage totals.', 'helios-images'); ?></p><?php else : ?>
+            <h2><?php \esc_html_e('Storage inventory', 'kirke-image-optimizer'); ?></h2>
+            <p><?php \esc_html_e('Logical file sizes in the attachment snapshot. Shared paths are counted once. Allocated disk space and files outside the inspected attachment paths are outside this count.', 'kirke-image-optimizer'); ?></p>
+            <?php if (!$generation) : ?><p><?php \esc_html_e('Scan the library to see storage totals.', 'kirke-image-optimizer'); ?></p><?php else : ?>
             <?php $incomplete = Library_Index::incomplete($generation); if ($incomplete) : ?>
                 <p><?php
                 /* translators: %s: number of incomplete attachment records. */
-                echo \esc_html(\sprintf(__('Incomplete attachment records: %s. Totals cover the files inspected so far.', 'helios-images'), \number_format_i18n($incomplete)));
+                echo \esc_html(\sprintf(__('Incomplete attachment records: %s. Totals cover the files inspected so far.', 'kirke-image-optimizer'), \number_format_i18n($incomplete)));
                 ?></p>
             <?php endif; ?>
             <dl class="helios-library-grid">
@@ -225,9 +225,9 @@ final class Library_Review
                 <?php endforeach; ?>
             </dl>
             <?php endif; ?>
-            <details class="helios-help"><summary><?php \esc_html_e('Review space you could reclaim', 'helios-images'); ?></summary>
-                <p><?php \esc_html_e('Use Preview size cleanup on an image with Kirke-created sizes. It lists the exact verified files and bytes before deletion. Backups and copies without ownership evidence stay protected.', 'helios-images'); ?></p>
-                <p><a href="<?php echo \esc_url(self::url(['library_filter' => 'cleanup'])); ?>"><?php \esc_html_e('Review images', 'helios-images'); ?></a></p>
+            <details class="helios-help"><summary><?php \esc_html_e('Review space you could reclaim', 'kirke-image-optimizer'); ?></summary>
+                <p><?php \esc_html_e('Use Preview size cleanup on an image with Kirke-created sizes. It lists the exact verified files and bytes before deletion. Backups and copies without ownership evidence stay protected.', 'kirke-image-optimizer'); ?></p>
+                <p><a href="<?php echo \esc_url(self::url(['library_filter' => 'cleanup'])); ?>"><?php \esc_html_e('Review images', 'kirke-image-optimizer'); ?></a></p>
             </details>
         </section>
         <?php
@@ -240,30 +240,30 @@ final class Library_Review
         ?>
         <section class="helios-card">
             <h2><?php echo \esc_html(\get_the_title($id)); ?></h2>
-            <p><a href="<?php echo \esc_url(\get_edit_post_link($id, 'raw')); ?>"><?php \esc_html_e('Edit image', 'helios-images'); ?></a></p>
-            <h3><?php \esc_html_e('Exact duplicates', 'helios-images'); ?></h3>
-            <p><?php \esc_html_e('Matches compare the public files byte for byte at scan time. Images that merely look alike and attachment records sharing one path are separate cases.', 'helios-images'); ?></p>
+            <p><a href="<?php echo \esc_url(\get_edit_post_link($id, 'raw')); ?>"><?php \esc_html_e('Edit image', 'kirke-image-optimizer'); ?></a></p>
+            <h3><?php \esc_html_e('Exact duplicates', 'kirke-image-optimizer'); ?></h3>
+            <p><?php \esc_html_e('Matches compare the public files byte for byte at scan time. Images that merely look alike and attachment records sharing one path are separate cases.', 'kirke-image-optimizer'); ?></p>
             <?php if ($duplicates) : ?><ul><?php foreach ($duplicates as $candidate) :
                 if (!\current_user_can('edit_post', $candidate)) continue; ?>
                     <li><a href="<?php echo \esc_url(\get_edit_post_link($candidate, 'raw')); ?>"><?php echo \esc_html(\get_the_title($candidate)); ?></a></li>
-                <?php endforeach; ?></ul><?php else : ?><p><?php \esc_html_e('No exact match found in scanned files with a checksum.', 'helios-images'); ?></p><?php endif; ?>
-            <h3><?php \esc_html_e('Known references and usage clues', 'helios-images'); ?></h3>
-            <?php if (!$references['posts'] && !$references['pages']) : ?><p><?php \esc_html_e('No references found in this sample. Review manually before removing or replacing media.', 'helios-images'); ?></p><?php endif; ?>
+                <?php endforeach; ?></ul><?php else : ?><p><?php \esc_html_e('No exact match found in scanned files with a checksum.', 'kirke-image-optimizer'); ?></p><?php endif; ?>
+            <h3><?php \esc_html_e('Known references and usage clues', 'kirke-image-optimizer'); ?></h3>
+            <?php if (!$references['posts'] && !$references['pages']) : ?><p><?php \esc_html_e('No references found in this sample. Review manually before removing or replacing media.', 'kirke-image-optimizer'); ?></p><?php endif; ?>
             <ul>
                 <?php foreach ($references['posts'] as $post => $signals) :
                     if (!\current_user_can('edit_post', $post)) continue; ?>
                     <li><a href="<?php echo \esc_url(\get_edit_post_link($post, 'raw')); ?>"><?php echo \esc_html(\get_the_title($post)); ?></a>
                         · <?php echo \esc_html(\implode(', ', $signals)); ?></li>
                 <?php endforeach; ?>
-                <?php foreach ($references['pages'] as $url) : ?><li><a href="<?php echo \esc_url($url); ?>"><?php echo \esc_html($url); ?></a> · <?php \esc_html_e('Observed page', 'helios-images'); ?></li><?php endforeach; ?>
+                <?php foreach ($references['pages'] as $url) : ?><li><a href="<?php echo \esc_url($url); ?>"><?php echo \esc_html($url); ?></a> · <?php \esc_html_e('Observed page', 'kirke-image-optimizer'); ?></li><?php endforeach; ?>
             </ul>
-            <details class="helios-help"><summary><?php \esc_html_e('What was checked', 'helios-images'); ?></summary>
+            <details class="helios-help"><summary><?php \esc_html_e('What was checked', 'kirke-image-optimizer'); ?></summary>
                 <p><?php
                     /* translators: 1: number of content records, 2: number of metadata records. */
-                    echo \esc_html(\sprintf(__('Sampled %1$d content records and %2$d featured-image, gallery or Elementor metadata records. Inline CSS can appear in stored content. External stylesheets, dynamic output, custom integrations and links from other sites need separate checks.', 'helios-images'),
+                    echo \esc_html(\sprintf(__('Sampled %1$d content records and %2$d featured-image, gallery or Elementor metadata records. Inline CSS can appear in stored content. External stylesheets, dynamic output, custom integrations and links from other sites need separate checks.', 'kirke-image-optimizer'),
                         $references['post_count'], $references['meta_count']));
                 ?></p>
-                <?php if ($references['limited']) : ?><p><?php \esc_html_e('Some records exceeded the scan limits or could not be read.', 'helios-images'); ?></p><?php endif; ?>
+                <?php if ($references['limited']) : ?><p><?php \esc_html_e('Some records exceeded the scan limits or could not be read.', 'kirke-image-optimizer'); ?></p><?php endif; ?>
             </details>
         </section>
         <?php
@@ -275,19 +275,19 @@ final class Library_Review
         $rows = Library_History::rows($id, $cursor);
         $more = \count($rows) > Library_Index::PAGE_SIZE;
         if ($more) \array_pop($rows);
-        $actions = ['optimize' => __('Optimize', 'helios-images'), 'restore' => __('Restore', 'helios-images'), 'replace' => __('Replace', 'helios-images'), 'recover' => __('Recover replacement', 'helios-images')];
-        $sources = ['admin' => __('WordPress admin', 'helios-images'), 'automatic' => __('Automatic upload', 'helios-images'), 'cli' => 'WP-CLI', 'cron' => 'WP-Cron', 'rest' => 'REST'];
-        $outcomes = ['optimized' => __('Optimized', 'helios-images'), 'partial' => __('Partly optimized', 'helios-images'), 'skipped' => __('Left unchanged', 'helios-images'), 'success' => __('Completed', 'helios-images'), 'failed' => __('Failed', 'helios-images')];
+        $actions = ['optimize' => __('Optimize', 'kirke-image-optimizer'), 'restore' => __('Restore', 'kirke-image-optimizer'), 'replace' => __('Replace', 'kirke-image-optimizer'), 'recover' => __('Recover replacement', 'kirke-image-optimizer')];
+        $sources = ['admin' => __('WordPress admin', 'kirke-image-optimizer'), 'automatic' => __('Automatic upload', 'kirke-image-optimizer'), 'cli' => 'WP-CLI', 'cron' => 'WP-Cron', 'rest' => 'REST'];
+        $outcomes = ['optimized' => __('Optimized', 'kirke-image-optimizer'), 'partial' => __('Partly optimized', 'kirke-image-optimizer'), 'skipped' => __('Left unchanged', 'kirke-image-optimizer'), 'success' => __('Completed', 'kirke-image-optimizer'), 'failed' => __('Failed', 'kirke-image-optimizer')];
         ?>
         <section class="helios-card">
-            <h2><?php \esc_html_e('Image action history', 'helios-images'); ?></h2>
+            <h2><?php \esc_html_e('Image action history', 'kirke-image-optimizer'); ?></h2>
             <?php if ($id) : ?><p><?php echo \esc_html(\get_the_title($id)); ?></p><?php endif; ?>
             <p><?php
             /* translators: %d: days of retained action history. */
-            echo \esc_html(\sprintf(__('Records new actions for up to %d days and keeps up to 50 entries per image. Earlier events were not imported.', 'helios-images'), Library_History::retention()));
+            echo \esc_html(\sprintf(__('Records new actions for up to %d days and keeps up to 50 entries per image. Earlier events were not imported.', 'kirke-image-optimizer'), Library_History::retention()));
             ?></p>
-            <p><a href="<?php echo \esc_url(\admin_url('admin.php?page=' . Settings::PAGE_SLUG) . '#helios-settings'); ?>"><?php \esc_html_e('Change history retention in Settings', 'helios-images'); ?></a></p>
-            <?php if (!$rows) : ?><p><?php \esc_html_e('No actions recorded in this period.', 'helios-images'); ?></p><?php endif; ?>
+            <p><a href="<?php echo \esc_url(\admin_url('admin.php?page=' . Settings::PAGE_SLUG) . '#helios-settings'); ?>"><?php \esc_html_e('Change history retention in Settings', 'kirke-image-optimizer'); ?></a></p>
+            <?php if (!$rows) : ?><p><?php \esc_html_e('No actions recorded in this period.', 'kirke-image-optimizer'); ?></p><?php endif; ?>
             <?php foreach ($rows as $row) :
                 $media = (int) $row['attachment_id'];
                 $entry = (array) \json_decode($row['snapshot'], true);
@@ -298,16 +298,16 @@ final class Library_Review
                         $actions[$entry['action']] . ' · ' . ($outcomes[$entry['outcome']] ?? '') . ' · ' . \get_the_title($media)); ?></summary>
                     <p><?php echo \esc_html($sources[$entry['source']] ?? ''); ?><?php if ($entry['actor']) :
                         /* translators: %d: WordPress user ID recorded for this action. */
-                        echo ' · ' . \esc_html(\sprintf(__('User #%d', 'helios-images'), $entry['actor']));
+                        echo ' · ' . \esc_html(\sprintf(__('User #%d', 'kirke-image-optimizer'), $entry['actor']));
                     endif; ?></p>
                     <p><?php
                     /* translators: 1: file size before, 2: file size after, 3: duration in seconds. */
-                    echo \esc_html(\sprintf(__('Full-size file: %1$s → %2$s · %3$s seconds', 'helios-images'), self::bytes($entry['before']), self::bytes($entry['after']), \number_format_i18n($entry['seconds'], 2)));
+                    echo \esc_html(\sprintf(__('Full-size file: %1$s → %2$s · %3$s seconds', 'kirke-image-optimizer'), self::bytes($entry['before']), self::bytes($entry['after']), \number_format_i18n($entry['seconds'], 2)));
                     ?></p>
                     <p><?php
                     $e = $entry['encoding'];
-                    $presets = ['balanced' => __('Balanced', 'helios-images'), 'maximum' => __('Maximum savings', 'helios-images'),
-                        'lossless' => __('Lossless', 'helios-images'), 'custom' => __('Custom quality', 'helios-images')];
+                    $presets = ['balanced' => __('Balanced', 'kirke-image-optimizer'), 'maximum' => __('Maximum savings', 'kirke-image-optimizer'),
+                        'lossless' => __('Lossless', 'kirke-image-optimizer'), 'custom' => __('Custom quality', 'kirke-image-optimizer')];
                     echo \esc_html(($presets[$e['preset']] ?? '') . ' · JPEG ' . $e['jpeg'] . ' · WebP ' . $e['webp'] . ' · AVIF ' . $e['avif']);
                     ?></p>
                     <?php if (Converter::reason_label($entry['reason'])) : ?><p><?php echo \esc_html(Converter::reason_label($entry['reason'])); ?></p><?php endif; ?>
@@ -315,7 +315,7 @@ final class Library_Review
             <?php endforeach; ?>
             <?php if ($more) :
                 $last = \end($rows); ?>
-                <p><a class="button" href="<?php echo \esc_url(self::url(['library_view' => 'history', 'library_attachment' => $id, 'library_before' => (int) $last['id']])); ?>"><?php \esc_html_e('Older actions', 'helios-images'); ?></a></p>
+                <p><a class="button" href="<?php echo \esc_url(self::url(['library_view' => 'history', 'library_attachment' => $id, 'library_before' => (int) $last['id']])); ?>"><?php \esc_html_e('Older actions', 'kirke-image-optimizer'); ?></a></p>
             <?php endif; ?>
         </section>
         <?php

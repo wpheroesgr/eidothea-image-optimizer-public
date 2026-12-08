@@ -17,7 +17,8 @@ final class Registry {
 	const API_VERSION   = 1;
 	const ASSET_VERSION = '3.0.0-workspace';
 	const PARENT_SLUG   = 'wph-stoa';
-	const TEXT_DOMAIN   = 'helios-images';
+	const TEXT_DOMAIN   = 'kirke-image-optimizer';
+	const SUPPORTS_MODULE_BASENAME = true;
 
 	/**
 	 * Registered module descriptors.
@@ -201,7 +202,7 @@ final class Registry {
 			),
 			'helios'   => array(
 				'id'       => 'helios',
-				'basename' => 'helios-images/helios-images.php',
+				'basename' => 'kirke-image-optimizer/kirke-image-optimizer.php',
 				'label'    => 'Kirke Image Optimizer',
 				'order'    => 50,
 			),
@@ -223,13 +224,13 @@ final class Registry {
 		$plugins   = get_plugins();
 		$installed = array();
 		foreach ( self::known_modules() as $id => $known ) {
-			if ( ! isset( $plugins[ $known['basename'] ] ) ) {
+			$module   = isset( self::$modules[ $id ] ) ? array_merge( $known, self::$modules[ $id ] ) : $known;
+			$basename = $module['basename'];
+			if ( ! isset( $plugins[ $basename ] ) ) {
 				continue;
 			}
-			$active            = is_plugin_active( $known['basename'] ) || ( is_multisite() && is_plugin_active_for_network( $known['basename'] ) );
-			$module            = isset( self::$modules[ $id ] ) ? array_merge( $known, self::$modules[ $id ] ) : $known;
-			$module['active']  = $active;
-			$module['version'] = isset( $plugins[ $known['basename'] ]['Version'] ) ? (string) $plugins[ $known['basename'] ]['Version'] : '';
+			$module['active']  = is_plugin_active( $basename );
+			$module['version'] = (string) ( $plugins[ $basename ]['Version'] ?? '' );
 			$installed[]       = $module;
 		}
 		usort(
@@ -354,8 +355,8 @@ final class Registry {
 		echo '<div class="wrap wph-stoa"><h1 class="screen-reader-text">Stoa</h1><header class="wph-stoa__header"><div class="wph-stoa__brand">';
 		// The suite artwork is bundled locally; no external image request.
 		$art_url = str_replace( '/css/stoa-admin.css', '/branding/stoa-hangout.png', self::$asset_url );
-		if ( defined( 'HELIOS_IMAGES_VERSION' ) ) {
-			$art_url = add_query_arg( 'ver', HELIOS_IMAGES_VERSION, $art_url );
+		if ( defined( 'WPHeroes\Kirke\PLUGIN_VERSION' ) ) {
+			$art_url = add_query_arg( 'ver', \WPHeroes\Kirke\PLUGIN_VERSION, $art_url );
 		}
 		echo '<div class="wph-stoa__brand-copy"><p class="wph-stoa__eyebrow">' . esc_html( self::text( 'suite' ) ) . '</p><span class="wph-stoa__title" aria-hidden="true">Stoa</span><p class="wph-stoa__lede">' . esc_html( self::text( 'tagline' ) ) . '</p></div></div>';
 		echo '<div class="wph-stoa__principle"><span>' . esc_html( self::text( 'coherent_home' ) ) . '</span><p>' . esc_html( self::text( 'independence' ) ) . '</p></div><img class="wph-stoa__art" src="' . esc_url( $art_url ) . '" alt="" width="1536" height="1024"></header>';
@@ -369,9 +370,9 @@ final class Registry {
 		);
 		$inactive_count = count( $modules ) - $active_count;
 		/* translators: %d: number of active Stoa tools. */
-		$active_label = sprintf( _n( '%d active', '%d active', $active_count, 'helios-images' ), $active_count );
+		$active_label = sprintf( _n( '%d active', '%d active', $active_count, 'kirke-image-optimizer' ), $active_count );
 		/* translators: %d: number of inactive Stoa tools. */
-		$inactive_label = sprintf( _n( '%d inactive', '%d inactive', $inactive_count, 'helios-images' ), $inactive_count );
+		$inactive_label = sprintf( _n( '%d inactive', '%d inactive', $inactive_count, 'kirke-image-optimizer' ), $inactive_count );
 		/* translators: 1: localized active count, 2: localized inactive count. */
 		$count_label = sprintf( self::text( 'module_count' ), $active_label, $inactive_label );
 		echo '<section class="wph-stoa__intro" aria-labelledby="wph-stoa-tools"><div><p class="wph-stoa__eyebrow">' . esc_html( self::text( 'installed_modules' ) ) . '</p><h2 id="wph-stoa-tools">' . esc_html( self::text( 'your_tools' ) ) . '</h2><p>' . esc_html( self::text( 'tools_help' ) ) . '</p></div><span class="wph-stoa__count">' . esc_html( $count_label ) . '</span></section>';
@@ -440,47 +441,47 @@ final class Registry {
 	 */
 	public static function text( $key ) {
 		$strings = array(
-			'overview'             => __( 'Overview', 'helios-images' ),
-			'not_allowed'          => __( 'Sorry, you are not allowed to access this page.', 'helios-images' ),
-			'suite'                => __( 'WP Heroes suite', 'helios-images' ),
-			'tagline'              => __( 'A shared workspace inspired by the roofed colonnades of the Greek agora.', 'helios-images' ),
-			'coherent_home'        => __( 'One coherent home', 'helios-images' ),
-			'independence'         => __( 'Each tool remains independent. Stoa simply brings their settings and everyday actions into one calm, consistent place.', 'helios-images' ),
-			'active_modules'       => __( 'Active modules', 'helios-images' ),
-			'installed_modules'    => __( 'Installed modules', 'helios-images' ),
-			'your_tools'           => __( 'Your Stoa tools', 'helios-images' ),
-			'tools_help'           => __( 'All installed Stoa tools appear here. Inactive tools remain off until you choose to activate them.', 'helios-images' ),
-			'active'               => __( 'Active', 'helios-images' ),
-			'inactive'             => __( 'Inactive', 'helios-images' ),
-			'activate'             => __( 'Activate', 'helios-images' ),
-			'inactive_help'        => __( 'This installed Stoa tool is currently inactive. Activating it enables its workspace and settings.', 'helios-images' ),
-			'module_not_installed' => __( 'This Stoa tool is not installed.', 'helios-images' ),
-			'requires_woocommerce' => __( 'WooCommerce must be active before this tool can be activated.', 'helios-images' ),
+			'overview'             => __( 'Overview', 'kirke-image-optimizer' ),
+			'not_allowed'          => __( 'Sorry, you are not allowed to access this page.', 'kirke-image-optimizer' ),
+			'suite'                => __( 'WP Heroes suite', 'kirke-image-optimizer' ),
+			'tagline'              => __( 'A shared workspace inspired by the roofed colonnades of the Greek agora.', 'kirke-image-optimizer' ),
+			'coherent_home'        => __( 'One coherent home', 'kirke-image-optimizer' ),
+			'independence'         => __( 'Each tool remains independent. Stoa simply brings their settings and everyday actions into one calm, consistent place.', 'kirke-image-optimizer' ),
+			'active_modules'       => __( 'Active modules', 'kirke-image-optimizer' ),
+			'installed_modules'    => __( 'Installed modules', 'kirke-image-optimizer' ),
+			'your_tools'           => __( 'Your Stoa tools', 'kirke-image-optimizer' ),
+			'tools_help'           => __( 'All installed Stoa tools appear here. Inactive tools remain off until you choose to activate them.', 'kirke-image-optimizer' ),
+			'active'               => __( 'Active', 'kirke-image-optimizer' ),
+			'inactive'             => __( 'Inactive', 'kirke-image-optimizer' ),
+			'activate'             => __( 'Activate', 'kirke-image-optimizer' ),
+			'inactive_help'        => __( 'This installed Stoa tool is currently inactive. Activating it enables its workspace and settings.', 'kirke-image-optimizer' ),
+			'module_not_installed' => __( 'This Stoa tool is not installed.', 'kirke-image-optimizer' ),
+			'requires_woocommerce' => __( 'WooCommerce must be active before this tool can be activated.', 'kirke-image-optimizer' ),
 			/* translators: 1: localized active count label, 2: localized inactive count label. */
-			'module_count'         => __( '%1$s · %2$s', 'helios-images' ),
-			'logo_label'           => __( 'Stoa colonnade', 'helios-images' ),
-			'library'              => __( 'Library', 'helios-images' ),
-			'add_new'              => __( 'Add New', 'helios-images' ),
-			'categories'           => __( 'Categories', 'helios-images' ),
-			'migration'            => __( 'Migration', 'helios-images' ),
-			'dashboard'            => __( 'Dashboard', 'helios-images' ),
-			'suggestions'          => __( 'Suggestions', 'helios-images' ),
-			'scan_history'         => __( 'Scan History', 'helios-images' ),
-			'logs'                 => __( 'Logs', 'helios-images' ),
-			'debug'                => __( 'Debug', 'helios-images' ),
-			'settings'             => __( 'Settings', 'helios-images' ),
-			'papyron_navigation'   => __( 'Papyron navigation', 'helios-images' ),
-			'argus_navigation'     => __( 'Argus navigation', 'helios-images' ),
-			'papyron_settings'     => __( 'Papyron · Settings', 'helios-images' ),
-			'papyron_library'      => __( 'Papyron · Library', 'helios-images' ),
-			'papyron_add_new'      => __( 'Papyron · Add New', 'helios-images' ),
-			'papyron_categories'   => __( 'Papyron · Categories', 'helios-images' ),
-			'papyron_migration'    => __( 'Papyron · Migration', 'helios-images' ),
-			'argus_suggestions'    => __( 'Argus · Suggestions', 'helios-images' ),
-			'argus_history'        => __( 'Argus · Scan History', 'helios-images' ),
-			'argus_settings'       => __( 'Argus · Settings', 'helios-images' ),
-			'argus_logs'           => __( 'Argus · Logs', 'helios-images' ),
-			'argus_debug'          => __( 'Argus · Debug', 'helios-images' ),
+			'module_count'         => __( '%1$s · %2$s', 'kirke-image-optimizer' ),
+			'logo_label'           => __( 'Stoa colonnade', 'kirke-image-optimizer' ),
+			'library'              => __( 'Library', 'kirke-image-optimizer' ),
+			'add_new'              => __( 'Add New', 'kirke-image-optimizer' ),
+			'categories'           => __( 'Categories', 'kirke-image-optimizer' ),
+			'migration'            => __( 'Migration', 'kirke-image-optimizer' ),
+			'dashboard'            => __( 'Dashboard', 'kirke-image-optimizer' ),
+			'suggestions'          => __( 'Suggestions', 'kirke-image-optimizer' ),
+			'scan_history'         => __( 'Scan History', 'kirke-image-optimizer' ),
+			'logs'                 => __( 'Logs', 'kirke-image-optimizer' ),
+			'debug'                => __( 'Debug', 'kirke-image-optimizer' ),
+			'settings'             => __( 'Settings', 'kirke-image-optimizer' ),
+			'papyron_navigation'   => __( 'Papyron navigation', 'kirke-image-optimizer' ),
+			'argus_navigation'     => __( 'Argus navigation', 'kirke-image-optimizer' ),
+			'papyron_settings'     => __( 'Papyron · Settings', 'kirke-image-optimizer' ),
+			'papyron_library'      => __( 'Papyron · Library', 'kirke-image-optimizer' ),
+			'papyron_add_new'      => __( 'Papyron · Add New', 'kirke-image-optimizer' ),
+			'papyron_categories'   => __( 'Papyron · Categories', 'kirke-image-optimizer' ),
+			'papyron_migration'    => __( 'Papyron · Migration', 'kirke-image-optimizer' ),
+			'argus_suggestions'    => __( 'Argus · Suggestions', 'kirke-image-optimizer' ),
+			'argus_history'        => __( 'Argus · Scan History', 'kirke-image-optimizer' ),
+			'argus_settings'       => __( 'Argus · Settings', 'kirke-image-optimizer' ),
+			'argus_logs'           => __( 'Argus · Logs', 'kirke-image-optimizer' ),
+			'argus_debug'          => __( 'Argus · Debug', 'kirke-image-optimizer' ),
 		);
 		return isset( $strings[ $key ] ) ? $strings[ $key ] : '';
 	}
@@ -503,11 +504,11 @@ final class Registry {
 	 */
 	private static function module_description( array $module ) {
 		$descriptions = array(
-			'papyron'  => __( 'PDF books, reader defaults, and library presentation.', 'helios-images' ),
-			'argus'    => __( 'SEO scans, analysis scope, automation, and optional AI connections.', 'helios-images' ),
-			'calliope' => __( 'Writing preferences, document overrides, provider settings, and usage context.', 'helios-images' ),
-			'hermes'   => __( 'WooCommerce cancellation-notification controls and message context.', 'helios-images' ),
-			'helios'   => __( 'Local image conversion, delivery modes, and optimization controls.', 'helios-images' ),
+			'papyron'  => __( 'PDF books, reader defaults, and library presentation.', 'kirke-image-optimizer' ),
+			'argus'    => __( 'SEO scans, analysis scope, automation, and optional AI connections.', 'kirke-image-optimizer' ),
+			'calliope' => __( 'Writing preferences, document overrides, provider settings, and usage context.', 'kirke-image-optimizer' ),
+			'hermes'   => __( 'WooCommerce cancellation-notification controls and message context.', 'kirke-image-optimizer' ),
+			'helios'   => __( 'Local image conversion, delivery modes, and optimization controls.', 'kirke-image-optimizer' ),
 		);
 		return isset( $descriptions[ $module['id'] ] ) ? $descriptions[ $module['id'] ] : $module['description'];
 	}
@@ -539,7 +540,7 @@ final class Registry {
 			'argus'    => 'ARGUS_PANOPTES_URL',
 			'calliope' => 'CALLIOPE_URL',
 			'hermes'   => 'HERMES_NOTIFICATIONS_URL',
-			'helios'   => 'HELIOS_IMAGES_URL',
+			'helios'   => 'WPHeroes\Kirke\PLUGIN_URL',
 		);
 		if ( isset( $constants[ $id ] ) && defined( $constants[ $id ] ) ) {
 			return constant( $constants[ $id ] ) . $icon . '?ver=' . $version;

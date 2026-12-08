@@ -1,6 +1,6 @@
 <?php
 
-namespace WPHeroes\Helios;
+namespace WPHeroes\Kirke;
 
 \defined('ABSPATH') || exit;
 
@@ -131,25 +131,25 @@ final class Responsive_Cleanup
         $notice = \get_transient('helios_responsive_notice_' . \get_current_user_id());
         if ($notice) \delete_transient('helios_responsive_notice_' . \get_current_user_id());
         $messages = [
-            'retired' => __('Size withdrawn. Check the pages below before deleting its files.', 'helios-images'),
-            'restored' => __('Size returned to the responsive image list.', 'helios-images'),
-            'deleted' => __('Verified responsive files deleted.', 'helios-images'),
-            'referenced' => __('Deletion blocked. A reference was found or a fresh page check is missing or incomplete.', 'helios-images'),
-            'stale_plan' => __('The file plan changed or expired. Review it again before deleting.', 'helios-images'),
-            'blocked' => __('Action blocked. Check the file, pending image work or ownership record.', 'helios-images'),
+            'retired' => __('Size withdrawn. Check the pages below before deleting its files.', 'kirke-image-optimizer'),
+            'restored' => __('Size returned to the responsive image list.', 'kirke-image-optimizer'),
+            'deleted' => __('Verified responsive files deleted.', 'kirke-image-optimizer'),
+            'referenced' => __('Deletion blocked. A reference was found or a fresh page check is missing or incomplete.', 'kirke-image-optimizer'),
+            'stale_plan' => __('The file plan changed or expired. Review it again before deleting.', 'kirke-image-optimizer'),
+            'blocked' => __('Action blocked. Check the file, pending image work or ownership record.', 'kirke-image-optimizer'),
         ];
         $metadata = \wp_get_attachment_metadata($id, true);
         ?>
-        <section class="helios-card" aria-label="<?php \esc_attr_e('Manage added image sizes', 'helios-images'); ?>">
-            <h2><?php \esc_html_e('Manage added image sizes', 'helios-images'); ?></h2>
+        <section class="helios-card" aria-label="<?php \esc_attr_e('Manage added image sizes', 'kirke-image-optimizer'); ?>">
+            <h2><?php \esc_html_e('Manage added image sizes', 'kirke-image-optimizer'); ?></h2>
             <p><?php echo \esc_html(\get_the_title($id)); ?></p>
             <?php if (isset($messages[$notice])) : ?><p role="status"><?php echo \esc_html($messages[$notice]); ?></p><?php endif; ?>
             <ol class="helios-steps">
-                <li><?php \esc_html_e('Withdraw a size so WordPress stops offering it to browsers.', 'helios-images'); ?></li>
-                <li><?php \esc_html_e('Refresh affected caches and run a fresh delivery check on the listed pages.', 'helios-images'); ?></li>
-                <li><?php \esc_html_e('Check links in custom code, external sites and access logs. Confirm the file is unused before deleting it.', 'helios-images'); ?></li>
+                <li><?php \esc_html_e('Withdraw a size so WordPress stops offering it to browsers.', 'kirke-image-optimizer'); ?></li>
+                <li><?php \esc_html_e('Refresh affected caches and run a fresh delivery check on the listed pages.', 'kirke-image-optimizer'); ?></li>
+                <li><?php \esc_html_e('Check links in custom code, external sites and access logs. Confirm the file is unused before deleting it.', 'kirke-image-optimizer'); ?></li>
             </ol>
-            <p><a href="#helios-settings"><?php \esc_html_e('Open delivery checks', 'helios-images'); ?></a></p>
+            <p><a href="#helios-settings"><?php \esc_html_e('Open delivery checks', 'kirke-image-optimizer'); ?></a></p>
             <?php foreach (self::WIDTHS as $width) :
                 $record = \get_post_meta($id, self::key($width), true);
                 $size = $metadata['sizes']['helios-responsive-' . $width] ?? null;
@@ -159,7 +159,7 @@ final class Responsive_Cleanup
                 <details class="helios-help">
                     <summary><?php echo \esc_html((string) $width . ' px'); ?></summary>
                     <?php if (!$record) : ?>
-                        <p><?php \esc_html_e('This older size has no verified ownership record. Deletion is unavailable.', 'helios-images'); ?></p>
+                        <p><?php \esc_html_e('This older size has no verified ownership record. Deletion is unavailable.', 'kirke-image-optimizer'); ?></p>
                     <?php else : ?>
                         <p><code><?php echo \esc_html($record['size']['file'] ?? ''); ?></code></p>
                         <?php if (\in_array($phase, ['retired', 'deleting'], true)) : ?>
@@ -168,18 +168,18 @@ final class Responsive_Cleanup
                             <?php if ($preview) : ?>
                                 <p><?php
                                 /* translators: 1: number of files, 2: formatted total file size. */
-                                echo \esc_html(\sprintf(__('Deletion preview: %1$d files · %2$s of logical storage.', 'helios-images'),
+                                echo \esc_html(\sprintf(__('Deletion preview: %1$d files · %2$s of logical storage.', 'kirke-image-optimizer'),
                                     \count($preview['files']), \size_format($preview['bytes'], 1) ?: '0 B'));
                                 ?></p>
                                 <ul><?php foreach ($preview['files'] as $entry) : ?>
                                     <li><code><?php echo \esc_html($entry['path']); ?></code> · <?php echo \esc_html(\size_format($entry['bytes'], 1) ?: '0 B'); ?></li>
                                 <?php endforeach; ?></ul>
-                                <p><?php \esc_html_e('After deletion this size and its own copies cannot be restored. The full-size original and other sizes are kept.', 'helios-images'); ?></p>
-                                <?php self::form($id, $width, 'delete', __('Permanently delete this size', 'helios-images'), $preview['nonce']); ?>
-                            <?php else : ?><p><?php \esc_html_e('No verified deletion plan is available for this size.', 'helios-images'); ?></p><?php endif; ?>
-                            <?php if ($phase === 'retired') self::form($id, $width, 'restore', __('Offer this size again', 'helios-images')); ?>
+                                <p><?php \esc_html_e('After deletion this size and its own copies cannot be restored. The full-size original and other sizes are kept.', 'kirke-image-optimizer'); ?></p>
+                                <?php self::form($id, $width, 'delete', __('Permanently delete this size', 'kirke-image-optimizer'), $preview['nonce']); ?>
+                            <?php else : ?><p><?php \esc_html_e('No verified deletion plan is available for this size.', 'kirke-image-optimizer'); ?></p><?php endif; ?>
+                            <?php if ($phase === 'retired') self::form($id, $width, 'restore', __('Offer this size again', 'kirke-image-optimizer')); ?>
                         <?php else : ?>
-                            <?php self::form($id, $width, 'retire', __('Withdraw this size', 'helios-images')); ?>
+                            <?php self::form($id, $width, 'retire', __('Withdraw this size', 'kirke-image-optimizer')); ?>
                         <?php endif; ?>
                     <?php endif; ?>
                 </details>
@@ -199,7 +199,7 @@ final class Responsive_Cleanup
             <input type="hidden" name="task" value="<?php echo \esc_attr($task); ?>" />
             <?php if ($task === 'delete') : ?>
                 <input type="hidden" name="cleanup_plan" value="<?php echo \esc_attr($plan); ?>" />
-                <p><label><input type="checkbox" name="confirmed" value="yes" required /> <?php \esc_html_e('I checked that this size and its WebP/AVIF copies are no longer used.', 'helios-images'); ?></label></p>
+                <p><label><input type="checkbox" name="confirmed" value="yes" required /> <?php \esc_html_e('I checked that this size and its WebP/AVIF copies are no longer used.', 'kirke-image-optimizer'); ?></label></p>
             <?php endif; ?>
             <p><button class="button" type="submit"><?php echo \esc_html($title); ?></button></p>
         </form>

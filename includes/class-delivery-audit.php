@@ -1,5 +1,5 @@
 <?php
-namespace WPHeroes\Helios;
+namespace WPHeroes\Kirke;
 \defined('ABSPATH') || exit;
 
 /** Administrator-selected browser samples, separate from anonymous HTTP probes and traffic analytics. */
@@ -22,15 +22,15 @@ class Delivery_Audit
     {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin screen selection, no mutation.
         if (!\current_user_can('manage_options') || \sanitize_key(\wp_unslash($_GET['page']??''))!==Settings::PAGE_SLUG) return;
-        \wp_enqueue_script('helios-audit',HELIOS_IMAGES_URL.'assets/js/delivery-audit.js',[],HELIOS_IMAGES_VERSION,true);
+        \wp_enqueue_script('helios-audit',PLUGIN_URL.'assets/js/delivery-audit.js',[],PLUGIN_VERSION,true);
         \wp_localize_script('helios-audit', 'HeliosAudit', [
             'url'=>\admin_url('admin-ajax.php'), 'nonce'=>\wp_create_nonce('helios_audit'),
-            'frameTitle'=>__('Kirke delivery sample','helios-images'), 'working'=>__('Checking selected pages…','helios-images'),
-            'failed'=>__('Check stopped. Review the error and try again.','helios-images'),
-            'unavailable'=>__('Saved page is no longer available for sampling:', 'helios-images'),
-            'saved'=>__('Delivery baseline saved.', 'helios-images'),
-            'removed'=>__('Delivery baseline removed.', 'helios-images'),
-            'finished'=>__('Page check finished.', 'helios-images'),
+            'frameTitle'=>__('Kirke delivery sample','kirke-image-optimizer'), 'working'=>__('Checking selected pages…','kirke-image-optimizer'),
+            'failed'=>__('Check stopped. Review the error and try again.','kirke-image-optimizer'),
+            'unavailable'=>__('Saved page is no longer available for sampling:', 'kirke-image-optimizer'),
+            'saved'=>__('Delivery baseline saved.', 'kirke-image-optimizer'),
+            'removed'=>__('Delivery baseline removed.', 'kirke-image-optimizer'),
+            'finished'=>__('Page check finished.', 'kirke-image-optimizer'),
         ]);
     }
 
@@ -42,12 +42,12 @@ class Delivery_Audit
         $id = \absint(\wp_unslash($_POST['attachment'] ?? 0));
         $width = \absint(\wp_unslash($_POST['width'] ?? 0));
         if (!$id || !\in_array($width, Responsive_Cleanup::WIDTHS, true) || !\current_user_can('edit_post', $id)) {
-            \wp_send_json_error(['message' => __('This image or size is not available.', 'helios-images')], 400);
+            \wp_send_json_error(['message' => __('This image or size is not available.', 'kirke-image-optimizer')], 400);
         }
         if (!(new Converter())->create_responsive_size($id, $width)) {
-            \wp_send_json_error(['message' => __('Could not add this size. Check for an existing size, a pending image action or a server limit.', 'helios-images')], 409);
+            \wp_send_json_error(['message' => __('Could not add this size. Check for an existing size, a pending image action or a server limit.', 'kirke-image-optimizer')], 409);
         }
-        \wp_send_json_success(['message' => __('Responsive size ready. Run the page check again to see what the browser selects.', 'helios-images')]);
+        \wp_send_json_success(['message' => __('Responsive size ready. Run the page check again to see what the browser selects.', 'kirke-image-optimizer')]);
     }
 
     private static function preview(int $id, int $need): string
@@ -60,7 +60,7 @@ class Delivery_Audit
                 \get_post_meta($id, Responsive_Cleanup::key($width), true)) continue;
             if (\in_array($width, \array_map('intval', \array_column((array) ($metadata['sizes'] ?? []), 'width')), true)) return '';
             /* translators: %d: optional new responsive size width in pixels. */
-            $label = \sprintf(__('Add %d px size to this image', 'helios-images'), $width);
+            $label = \sprintf(__('Add %d px size to this image', 'kirke-image-optimizer'), $width);
             return '<p><button class="button" type="button" data-helios-size="' . (int) $width . '" data-helios-attachment="' . (int) $id . '">' . \esc_html($label) . '</button> <span role="status"></span></p>';
         }
         return '';
@@ -90,12 +90,12 @@ class Delivery_Audit
         $mode = \sanitize_key(\wp_unslash($_POST['mode'] ?? ''));
         $baseline = 'recheck' === $mode ? Delivery_Baseline::get() : [];
         if ('recheck' === $mode && !$baseline) {
-            \wp_send_json_error(['message'=>__('Save a delivery baseline before running a recheck.', 'helios-images')], 409);
+            \wp_send_json_error(['message'=>__('Save a delivery baseline before running a recheck.', 'kirke-image-optimizer')], 409);
         }
         $input = $baseline ? \implode("\n", \array_keys($baseline['pages'])) : \sanitize_textarea_field(\wp_unslash($_POST['pages']??''));
-        if (!\is_string($input)||\strlen($input)>6000) \wp_send_json_error(['message'=>__('Enter up to three published page URLs.','helios-images')],400);
+        if (!\is_string($input)||\strlen($input)>6000) \wp_send_json_error(['message'=>__('Enter up to three published page URLs.','kirke-image-optimizer')],400);
         $lines=\array_values(\array_unique(\array_filter(\array_map('trim',\preg_split('/\R/',$input)))));
-        if (!$lines||\count($lines)>self::MAX_PAGES) \wp_send_json_error(['message'=>__('Enter one to three published page URLs.','helios-images')],400);
+        if (!$lines||\count($lines)>self::MAX_PAGES) \wp_send_json_error(['message'=>__('Enter one to three published page URLs.','kirke-image-optimizer')],400);
         $pages = [];
         $unavailable = [];
         foreach ($lines as $line) {
@@ -105,7 +105,7 @@ class Delivery_Audit
             } elseif ($baseline) {
                 $unavailable[] = $line;
             } else {
-                \wp_send_json_error(['message'=>__('Use canonical published page URLs on this site, without queries or passwords.','helios-images')],400);
+                \wp_send_json_error(['message'=>__('Use canonical published page URLs on this site, without queries or passwords.','kirke-image-optimizer')],400);
             }
         }
         $pages = \array_values(\array_unique($pages));
@@ -153,7 +153,7 @@ class Delivery_Audit
     public function probe(string $url): array
     {
         $r=\wp_safe_remote_get($url,['timeout'=>2,'redirection'=>0,'reject_unsafe_urls'=>true,'limit_response_size'=>self::MAX_BYTES,'headers'=>['Accept'=>'image/avif,image/webp,image/*;q=0.8']]);
-        if (\is_wp_error($r)) return ['state'=>'unavailable','reason'=>__('Public HTTP probe failed or was blocked.','helios-images')];
+        if (\is_wp_error($r)) return ['state'=>'unavailable','reason'=>__('Public HTTP probe failed or was blocked.','kirke-image-optimizer')];
         $body=\wp_remote_retrieve_body($r); $length=\strlen($body); $complete=$length<self::MAX_BYTES;
         $format=Delivery_Diagnostics::format($body); $mime=\strtolower((string)\wp_remote_retrieve_header($r,'content-type'));
         $dimensions=@\getimagesizefromstring($body);
@@ -178,12 +178,12 @@ class Delivery_Audit
         $run=\get_transient(self::KEY.'run_'.\get_current_user_id());
         $token=\is_string($_POST['token']??null)?\sanitize_text_field(\wp_unslash($_POST['token'])):'';
         $page=\is_string($_POST['page']??null)?self::page(\esc_url_raw(\wp_unslash($_POST['page']))):'';
-        if (!\is_array($run)||!isset($run['mode'])||!\hash_equals($run['token'],$token)||''===$page||!\in_array($page,$run['pages'],true)||isset($run['done'][$page])||\time()-$run['started']>300) \wp_send_json_error(['message'=>__('Expired or invalid page sample.','helios-images')],400);
+        if (!\is_array($run)||!isset($run['mode'])||!\hash_equals($run['token'],$token)||''===$page||!\in_array($page,$run['pages'],true)||isset($run['done'][$page])||\time()-$run['started']>300) \wp_send_json_error(['message'=>__('Expired or invalid page sample.','kirke-image-optimizer')],400);
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Bounded JSON decoded below; each field is allowlisted before network or escaped output.
         $raw=\wp_unslash($_POST['observations']??'');
-        if (!\is_string($raw)||\strlen($raw)>49152) \wp_send_json_error(['message'=>__('Sample too large.','helios-images')],400);
+        if (!\is_string($raw)||\strlen($raw)>49152) \wp_send_json_error(['message'=>__('Sample too large.','kirke-image-optimizer')],400);
         $input=\json_decode($raw,true);
-        if (!\is_array($input)||\count($input)>2) \wp_send_json_error(['message'=>__('At most 12 image observations per page.','helios-images')],400);
+        if (!\is_array($input)||\count($input)>2) \wp_send_json_error(['message'=>__('At most 12 image observations per page.','kirke-image-optimizer')],400);
         // Consume before network work. Replays cannot trigger further probes.
         $run['done'][$page]=true; \set_transient(self::KEY.'run_'.\get_current_user_id(),$run,300);
         $started=\microtime(true); $deadline=$started+12; $probes=[]; $rows=[]; $ids=[];
@@ -220,10 +220,10 @@ class Delivery_Audit
                 if ($original) foreach (['webp','avif'] as $f) { $variant=$delivery->disk_variant_url($original,$f); if (''!==$variant) $disk[$f]=$variant; }
                 $candidates=[];
                 foreach (\array_slice((array)($observation['candidates']??[]),0,8) as $candidate) if (\is_string($candidate)&&\strlen($candidate)<=2048&&Page_Cache::public_url($candidate)) $candidates[]=$candidate;
-                if ($safe && !isset($probes[$safe])) $probes[$safe]=!$public?['state'=>'unavailable','reason'=>__('Private/local destination; public probe blocked.','helios-images')]:(\microtime(true)>$deadline-2?['state'=>'untested','reason'=>__('Page probe time budget reached.','helios-images')]:$this->probe($safe));
-                $http=$safe?$probes[$safe]:['state'=>'untested','reason'=>__('Outside same-site public uploads scope.','helios-images')];
+                if ($safe && !isset($probes[$safe])) $probes[$safe]=!$public?['state'=>'unavailable','reason'=>__('Private/local destination; public probe blocked.','kirke-image-optimizer')]:(\microtime(true)>$deadline-2?['state'=>'untested','reason'=>__('Page probe time budget reached.','kirke-image-optimizer')]:$this->probe($safe));
+                $http=$safe?$probes[$safe]:['state'=>'untested','reason'=>__('Outside same-site public uploads scope.','kirke-image-optimizer')];
                 $modern=(bool)\preg_match('/\.helios\.(?:avif|webp)$/i',$url);
-                $reason=!$safe?__('Selection unknown or outside same-site uploads scope; untested.','helios-images'):($modern?__('Browser selected a modern URL.','helios-images'):(!$url?__('No unambiguous browser selection observed.','helios-images'):($disk?__('Original selected; modern copy exists. Check candidates, browser support and delivery policy.','helios-images'):__('Original selected; no eligible on-disk modern copy found for this URL.','helios-images'))));
+                $reason=!$safe?__('Selection unknown or outside same-site uploads scope; untested.','kirke-image-optimizer'):($modern?__('Browser selected a modern URL.','kirke-image-optimizer'):(!$url?__('No unambiguous browser selection observed.','kirke-image-optimizer'):($disk?__('Original selected; modern copy exists. Check candidates, browser support and delivery policy.','kirke-image-optimizer'):__('Original selected; no eligible on-disk modern copy found for this URL.','kirke-image-optimizer'))));
                 $row=['kind'=>($observation['kind']??'')==='background'?'inline_background':'img','browser_url'=>\substr($safe,0,2048),'candidates'=>$candidates,'disk'=>$disk,'browser_requested'=>!empty($observation['requested']),'browser_encoded_bytes'=>isset($observation['encodedBytes'])&&\is_numeric($observation['encodedBytes'])&&$observation['encodedBytes']>0?\min(1073741824,(int)$observation['encodedBytes']):null,'intrinsic'=>self::pair($observation['intrinsic']??[]),'rendered'=>self::pair($observation['rendered']??[]),'fallback'=>$safe?!$modern:null,'reason'=>$reason,'http'=>$http];
                 if ('audit' !== $run['mode']) $row += self::baseline_evidence($observation, $safe, $original);
                 $id = $original ? self::attachment($original) : 0;
@@ -245,7 +245,7 @@ class Delivery_Audit
                 $rows[] = $row;
             }
         }
-        $report=['page'=>$page,'time'=>\time(),'scope'=>__('Administrator signed-in browser; anonymous HTTP probes are separate samples. Up to six images per viewport, first 1000 elements, one page at a time. External CSS, arbitrary dynamic states and unloaded images are untested. Zero/unavailable Resource Timing bytes are unknown, not zero-byte downloads.','helios-images'),'elapsed_seconds'=>\round(\microtime(true)-$started,2),'rows'=>$rows,'viewports'=>$viewports];
+        $report=['page'=>$page,'time'=>\time(),'scope'=>__('Administrator signed-in browser; anonymous HTTP probes are separate samples. Up to six images per viewport, first 1000 elements, one page at a time. External CSS, arbitrary dynamic states and unloaded images are untested. Zero/unavailable Resource Timing bytes are unknown, not zero-byte downloads.','kirke-image-optimizer'),'elapsed_seconds'=>\round(\microtime(true)-$started,2),'rows'=>$rows,'viewports'=>$viewports];
         if ('audit' !== $run['mode']) {
             $this->record_baseline($run, $report);
         }
@@ -289,7 +289,7 @@ class Delivery_Audit
         }
         $active = \get_transient(self::KEY.'run_'.\get_current_user_id());
         if (!\is_array($active) || !\hash_equals($active['token'], $run['token'])) {
-            \wp_send_json_error(['message'=>__('Expired or invalid page sample.', 'helios-images')], 409);
+            \wp_send_json_error(['message'=>__('Expired or invalid page sample.', 'kirke-image-optimizer')], 409);
         }
         $run['captured'][$page] = $sample;
         if (\count($run['captured']) < \count($run['pages'])) {
@@ -297,7 +297,7 @@ class Delivery_Audit
             \wp_send_json_success(['html'=>'']);
         }
         if (!Delivery_Baseline::save($run)) {
-            \wp_send_json_error(['message'=>__('The delivery baseline could not be saved.', 'helios-images')], 500);
+            \wp_send_json_error(['message'=>__('The delivery baseline could not be saved.', 'kirke-image-optimizer')], 500);
         }
         \delete_transient(self::KEY.'run_'.\get_current_user_id());
         \wp_send_json_success(['html'=>'', 'baseline'=>Delivery_Baseline::summary(Delivery_Baseline::get())]);
@@ -370,29 +370,29 @@ class Delivery_Audit
         foreach (($report['viewports'] ?? [0 => []]) as $viewport => $sample) {
             if ($sample) {
                 /* translators: 1: sample viewport width in CSS pixels, 2: pixel density used for the size recommendation. */
-                $html .= '<h4>' . \esc_html(\sprintf(__('Viewport: %1$d px · sizing at %2$s× density', 'helios-images'), $viewport, \number_format_i18n($sample['target_dpr'], 1))) . '</h4>';
+                $html .= '<h4>' . \esc_html(\sprintf(__('Viewport: %1$d px · sizing at %2$s× density', 'kirke-image-optimizer'), $viewport, \number_format_i18n($sample['target_dpr'], 1))) . '</h4>';
                 $html .= '<p>' . self::lcp_html($sample) . '</p>';
             }
             foreach ($report['rows'] as $row) {
                 if ((int) ($row['viewport'] ?? 0) !== $viewport) continue;
                 $http=$row['http'];
-                $bytes=$row['browser_encoded_bytes']===null?__('unknown','helios-images'):\size_format($row['browser_encoded_bytes']);
-                $response=isset($http['body_bytes'])?\size_format($http['body_bytes']):__('untested','helios-images');
-                $labels=['img'=>__('Image','helios-images'),'inline_background'=>__('Inline background','helios-images'),'sample_verified'=>__('Sample verified','helios-images'),'untested'=>__('Untested','helios-images'),'unavailable'=>__('Unavailable','helios-images'),'unverified'=>__('Unverified','helios-images')];
-                $format=isset($http['format'])?\strtoupper($http['format']):__('unknown','helios-images');
-                $disk=$row['disk']?\strtoupper(\implode(' / ',\array_keys($row['disk']))):__('none found','helios-images');
+                $bytes=$row['browser_encoded_bytes']===null?__('unknown','kirke-image-optimizer'):\size_format($row['browser_encoded_bytes']);
+                $response=isset($http['body_bytes'])?\size_format($http['body_bytes']):__('untested','kirke-image-optimizer');
+                $labels=['img'=>__('Image','kirke-image-optimizer'),'inline_background'=>__('Inline background','kirke-image-optimizer'),'sample_verified'=>__('Sample verified','kirke-image-optimizer'),'untested'=>__('Untested','kirke-image-optimizer'),'unavailable'=>__('Unavailable','kirke-image-optimizer'),'unverified'=>__('Unverified','kirke-image-optimizer')];
+                $format=isset($http['format'])?\strtoupper($http['format']):__('unknown','kirke-image-optimizer');
+                $disk=$row['disk']?\strtoupper(\implode(' / ',\array_keys($row['disk']))):__('none found','kirke-image-optimizer');
                 /* translators: 1: browser response bytes or unknown, 2: available modern formats; second sentence: public probe format, size and result. */
-                $html.='<div class="helios-audit-image"><p><strong>'.\esc_html($labels[$row['kind']]??$row['kind']).'</strong> <code>'.\esc_html($row['browser_url']?:__('Selection unknown or outside scope','helios-images')).'</code><br>'.\esc_html($row['reason']).'</p><p>'.\esc_html(\sprintf(__('Browser response bytes: %1$s. Modern files on disk: %2$s.','helios-images'),$bytes,$disk)).'<br>'.\esc_html(\sprintf(__('Separate public probe: %1$s · %2$s · %3$s.','helios-images'),$format,$response,$labels[$http['state']]??$http['state'])).'</p>'.self::recommendations($row).'<details><summary>'.\esc_html__('Detailed request evidence','helios-images').'</summary><pre>'.\esc_html(\wp_json_encode($row,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)).'</pre></details></div>';
+                $html.='<div class="helios-audit-image"><p><strong>'.\esc_html($labels[$row['kind']]??$row['kind']).'</strong> <code>'.\esc_html($row['browser_url']?:__('Selection unknown or outside scope','kirke-image-optimizer')).'</code><br>'.\esc_html($row['reason']).'</p><p>'.\esc_html(\sprintf(__('Browser response bytes: %1$s. Modern files on disk: %2$s.','kirke-image-optimizer'),$bytes,$disk)).'<br>'.\esc_html(\sprintf(__('Separate public probe: %1$s · %2$s · %3$s.','kirke-image-optimizer'),$format,$response,$labels[$http['state']]??$http['state'])).'</p>'.self::recommendations($row).'<details><summary>'.\esc_html__('Detailed request evidence','kirke-image-optimizer').'</summary><pre>'.\esc_html(\wp_json_encode($row,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)).'</pre></details></div>';
             }
         }
-        if (!$report['rows']) $html.='<p>'.\esc_html__('No images observed within this sample. Content is untested.','helios-images').'</p>';
+        if (!$report['rows']) $html.='<p>'.\esc_html__('No images observed within this sample. Content is untested.','kirke-image-optimizer').'</p>';
         return $html.'</details>';
     }
     private static function lcp_html(array $sample): string
     {
-        if ($sample['lcp'] === 'unknown') return \esc_html__('LCP was not observed in this browser sample.', 'helios-images');
+        if ($sample['lcp'] === 'unknown') return \esc_html__('LCP was not observed in this browser sample.', 'kirke-image-optimizer');
         /* translators: %s: lab observation time, in seconds. */
-        $message = $sample['lcp'] === 'text' ? __('Observed LCP: text at %s s.', 'helios-images') : __('Observed LCP: image at %s s.', 'helios-images');
+        $message = $sample['lcp'] === 'text' ? __('Observed LCP: text at %s s.', 'kirke-image-optimizer') : __('Observed LCP: image at %s s.', 'kirke-image-optimizer');
         return \esc_html(\sprintf($message, \number_format_i18n($sample['time'] / 1000, 2)));
     }
 
@@ -402,30 +402,30 @@ class Delivery_Audit
         $size = $row['sizing'] ?? [];
         if ($size) {
             /* translators: 1 and 2: selected file width and height; 3 and 4: suggested width and height. */
-            $html .= '<p>' . \esc_html(\sprintf(__('Oversized image: %1$d × %2$d px. Aim for %3$d × %4$d px here.', 'helios-images'), ...\array_merge($size['pixels'], $size['target']))) . '</p>';
+            $html .= '<p>' . \esc_html(\sprintf(__('Oversized image: %1$d × %2$d px. Aim for %3$d × %4$d px here.', 'kirke-image-optimizer'), ...\array_merge($size['pixels'], $size['target']))) . '</p>';
             if ($size['estimate'] !== null) {
                 /* translators: %s: approximate byte savings based on a pixel-area estimate. */
-                $html .= '<p>' . \esc_html(\sprintf(__('Potential saving: about %s. Actual savings depend on encoding.', 'helios-images'), \size_format($size['estimate']))) . '</p>';
+                $html .= '<p>' . \esc_html(\sprintf(__('Potential saving: about %s. Actual savings depend on encoding.', 'kirke-image-optimizer'), \size_format($size['estimate']))) . '</p>';
             }
             if ($size['candidate']) {
                 /* translators: %d: existing smaller responsive image candidate width in pixels. */
-                $html .= '<p>' . \esc_html(\sprintf(__('A %d px candidate is already listed. Check whether sizes matches the displayed width.', 'helios-images'), $size['candidate'])) . '</p>';
+                $html .= '<p>' . \esc_html(\sprintf(__('A %d px candidate is already listed. Check whether sizes matches the displayed width.', 'kirke-image-optimizer'), $size['candidate'])) . '</p>';
             } elseif ($row['kind'] === 'img') {
-                $html .= '<p>' . \esc_html__('No smaller suitable candidate was observed. Review responsive sizes for this image.', 'helios-images') . '</p>';
+                $html .= '<p>' . \esc_html__('No smaller suitable candidate was observed. Review responsive sizes for this image.', 'kirke-image-optimizer') . '</p>';
                 $html .= self::preview((int) $row['attachment'], $size['target'][0]);
             }
         }
         if (!empty($row['lcp'])) {
             $lcp = $row['lcp'];
-            if ($lcp['lazy']) $html .= '<p>' . \esc_html__('This LCP image uses lazy loading. Test eager loading on this image only.', 'helios-images') . '</p>';
-            if ($lcp['discovery'] >= 250 && !$lcp['high']) $html .= '<p>' . \esc_html__('This LCP image was requested late. Check how it is discovered before testing fetchpriority or preload. Check for an existing preload first.', 'helios-images') . '</p>';
+            if ($lcp['lazy']) $html .= '<p>' . \esc_html__('This LCP image uses lazy loading. Test eager loading on this image only.', 'kirke-image-optimizer') . '</p>';
+            if ($lcp['discovery'] >= 250 && !$lcp['high']) $html .= '<p>' . \esc_html__('This LCP image was requested late. Check how it is discovered before testing fetchpriority or preload. Check for an existing preload first.', 'kirke-image-optimizer') . '</p>';
             if ('conflict' === ($lcp['preload'] ?? '')) {
-                $html .= '<p>' . \esc_html__('A preload downloaded a different version of this image at this viewport. Check the theme’s image preload.', 'helios-images') . '</p>';
+                $html .= '<p>' . \esc_html__('A preload downloaded a different version of this image at this viewport. Check the theme’s image preload.', 'kirke-image-optimizer') . '</p>';
             } elseif ('duplicate' === ($lcp['preload'] ?? '')) {
-                $html .= '<p>' . \esc_html__('The browser downloaded this image more than once, including a preload. Check the theme’s image preload.', 'helios-images') . '</p>';
+                $html .= '<p>' . \esc_html__('The browser downloaded this image more than once, including a preload. Check the theme’s image preload.', 'kirke-image-optimizer') . '</p>';
             }
             /* translators: 1: discovery delay, 2: request duration, 3: render delay, in milliseconds. */
-            if ($lcp['measured']) $html .= '<details><summary>' . \esc_html__('LCP timing details', 'helios-images') . '</summary><p>' . \esc_html(\sprintf(__('Discovery: %1$d ms · request: %2$d ms · render delay: %3$d ms', 'helios-images'), $lcp['discovery'], $lcp['download'], $lcp['render_delay'])) . '</p></details>';
+            if ($lcp['measured']) $html .= '<details><summary>' . \esc_html__('LCP timing details', 'kirke-image-optimizer') . '</summary><p>' . \esc_html(\sprintf(__('Discovery: %1$d ms · request: %2$d ms · render delay: %3$d ms', 'kirke-image-optimizer'), $lcp['discovery'], $lcp['download'], $lcp['render_delay'])) . '</p></details>';
         }
         return $html;
     }
@@ -436,39 +436,39 @@ class Delivery_Audit
         $baseline = Delivery_Baseline::get();
         ?>
         <details class="helios-note helios-help helios-delivery-diagnostics" id="helios-page-audit">
-            <summary><?php \esc_html_e('Check delivery on selected pages', 'helios-images'); ?></summary>
-            <p><?php \esc_html_e('See which images this browser selects and compare them with a separate public check. Review image sizes and LCP at mobile and desktop widths.', 'helios-images'); ?></p>
+            <summary><?php \esc_html_e('Check delivery on selected pages', 'kirke-image-optimizer'); ?></summary>
+            <p><?php \esc_html_e('See which images this browser selects and compare them with a separate public check. Review image sizes and LCP at mobile and desktop widths.', 'kirke-image-optimizer'); ?></p>
             <ol class="helios-steps">
-                <li><?php \esc_html_e('Enter up to 3 published page URLs from this site, one per line.', 'helios-images'); ?></li>
-                <li><?php \esc_html_e('Click Check selected pages and wait for the results.', 'helios-images'); ?></li>
-                <li><?php \esc_html_e('Review any original-format images. If you change delivery or clear caches, run the check again.', 'helios-images'); ?></li>
+                <li><?php \esc_html_e('Enter up to 3 published page URLs from this site, one per line.', 'kirke-image-optimizer'); ?></li>
+                <li><?php \esc_html_e('Click Check selected pages and wait for the results.', 'kirke-image-optimizer'); ?></li>
+                <li><?php \esc_html_e('Review any original-format images. If you change delivery or clear caches, run the check again.', 'kirke-image-optimizer'); ?></li>
             </ol>
-            <p class="helios-description"><?php \esc_html_e('Pages load normally while you are signed in, including their third-party assets. Choose pages you trust.', 'helios-images'); ?></p>
-            <details class="helios-help"><summary><?php \esc_html_e('How the page check works', 'helios-images'); ?></summary>
-                <p><?php \esc_html_e('Each viewport loads in a same-site frame for up to 10 seconds. LCP is a lab observation. The separate public check allows 12 uploads URLs, 2 MB per response and 12 seconds per page.', 'helios-images'); ?></p>
+            <p class="helios-description"><?php \esc_html_e('Pages load normally while you are signed in, including their third-party assets. Choose pages you trust.', 'kirke-image-optimizer'); ?></p>
+            <details class="helios-help"><summary><?php \esc_html_e('How the page check works', 'kirke-image-optimizer'); ?></summary>
+                <p><?php \esc_html_e('Each viewport loads in a same-site frame for up to 10 seconds. LCP is a lab observation. The separate public check allows 12 uploads URLs, 2 MB per response and 12 seconds per page.', 'kirke-image-optimizer'); ?></p>
             </details>
-            <label class="screen-reader-text" for="helios-audit-pages"><?php \esc_html_e('Published page URLs', 'helios-images'); ?></label>
+            <label class="screen-reader-text" for="helios-audit-pages"><?php \esc_html_e('Published page URLs', 'kirke-image-optimizer'); ?></label>
             <textarea id="helios-audit-pages" rows="3" class="large-text"><?php echo \esc_textarea(\home_url('/')); ?></textarea>
-            <p><button type="button" class="button" id="helios-audit-start"><?php \esc_html_e('Check selected pages', 'helios-images'); ?></button> <span id="helios-audit-status" role="status" aria-live="polite"></span></p>
+            <p><button type="button" class="button" id="helios-audit-start"><?php \esc_html_e('Check selected pages', 'kirke-image-optimizer'); ?></button> <span id="helios-audit-status" role="status" aria-live="polite"></span></p>
             <div id="helios-audit-results">
                 <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- html() builds escaped HTML, including every stored field. ?>
                 <?php foreach ((array)\get_transient(self::KEY.\get_current_user_id()) as $report) if (\is_array($report)) echo self::html($report); // Escaped by html(). ?>
             </div>
             <section id="helios-baseline">
-                <h3><?php \esc_html_e('Delivery baseline', 'helios-images'); ?></h3>
-                <p><?php \esc_html_e('Save the current sample, then recheck the same pages after a change to your theme, CDN or cache.', 'helios-images'); ?></p>
-                <p><?php \esc_html_e('Saving again replaces the previous baseline.', 'helios-images'); ?></p>
-                <details class="helios-help"><summary><?php \esc_html_e('Sample scope and retention', 'helios-images'); ?></summary>
-                    <p><?php \esc_html_e('Kirke keeps one dated baseline on this site for up to 30 days. It samples up to six images per viewport on each of three pages. Use the same browser and device for a comparable recheck.', 'helios-images'); ?></p>
-                    <p><?php \esc_html_e('Browser observations are separate from anonymous HTTP probes. These manual checks do not measure visitor traffic, change images or clear caches.', 'helios-images'); ?></p>
+                <h3><?php \esc_html_e('Delivery baseline', 'kirke-image-optimizer'); ?></h3>
+                <p><?php \esc_html_e('Save the current sample, then recheck the same pages after a change to your theme, CDN or cache.', 'kirke-image-optimizer'); ?></p>
+                <p><?php \esc_html_e('Saving again replaces the previous baseline.', 'kirke-image-optimizer'); ?></p>
+                <details class="helios-help"><summary><?php \esc_html_e('Sample scope and retention', 'kirke-image-optimizer'); ?></summary>
+                    <p><?php \esc_html_e('Kirke keeps one dated baseline on this site for up to 30 days. It samples up to six images per viewport on each of three pages. Use the same browser and device for a comparable recheck.', 'kirke-image-optimizer'); ?></p>
+                    <p><?php \esc_html_e('Browser observations are separate from anonymous HTTP probes. These manual checks do not measure visitor traffic, change images or clear caches.', 'kirke-image-optimizer'); ?></p>
                 </details>
                 <div id="helios-baseline-summary">
                     <?php echo Delivery_Baseline::summary($baseline); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- summary() escapes every value. ?>
                 </div>
                 <p class="helios-baseline-actions">
-                    <button id="helios-baseline-save" type="button" class="button"><?php \esc_html_e('Check and save baseline', 'helios-images'); ?></button>
-                    <button id="helios-baseline-recheck" type="button" class="button" <?php \disabled(!$baseline); ?>><?php \esc_html_e('Recheck saved pages', 'helios-images'); ?></button>
-                    <button id="helios-baseline-remove" type="button" class="button" <?php \disabled(!$baseline); ?>><?php \esc_html_e('Remove baseline', 'helios-images'); ?></button>
+                    <button id="helios-baseline-save" type="button" class="button"><?php \esc_html_e('Check and save baseline', 'kirke-image-optimizer'); ?></button>
+                    <button id="helios-baseline-recheck" type="button" class="button" <?php \disabled(!$baseline); ?>><?php \esc_html_e('Recheck saved pages', 'kirke-image-optimizer'); ?></button>
+                    <button id="helios-baseline-remove" type="button" class="button" <?php \disabled(!$baseline); ?>><?php \esc_html_e('Remove baseline', 'kirke-image-optimizer'); ?></button>
                 </p>
                 <p id="helios-baseline-status" role="status" aria-live="polite"></p>
                 <div id="helios-baseline-results"></div>

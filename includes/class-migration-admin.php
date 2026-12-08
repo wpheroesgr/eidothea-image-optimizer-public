@@ -1,6 +1,6 @@
 <?php
 
-namespace WPHeroes\Helios;
+namespace WPHeroes\Kirke;
 
 \defined('ABSPATH') || exit;
 
@@ -114,41 +114,41 @@ final class Migration_Admin
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status drawn from fixed strings.
         $result = isset($_GET['migration_result']) ? \sanitize_key(\wp_unslash($_GET['migration_result'])) : '';
         $messages = [
-            'scanned' => __('Sample checked.', 'helios-images'),
-            'skip' => __('The reviewed images are now excluded from Kirke optimization.', 'helios-images'),
-            'undo' => __('The reviewed exclusions were removed. You can optimize these images later.', 'helios-images'),
-            'stale' => __('The sample changed or expired. Refresh and review it again.', 'helios-images'),
-            'partial' => __('Some changes could not be saved. Review the current status for each image.', 'helios-images'),
+            'scanned' => __('Sample checked.', 'kirke-image-optimizer'),
+            'skip' => __('The reviewed images are now excluded from Kirke optimization.', 'kirke-image-optimizer'),
+            'undo' => __('The reviewed exclusions were removed. You can optimize these images later.', 'kirke-image-optimizer'),
+            'stale' => __('The sample changed or expired. Refresh and review it again.', 'kirke-image-optimizer'),
+            'partial' => __('Some changes could not be saved. Review the current status for each image.', 'kirke-image-optimizer'),
         ];
         ?>
         <div class="wrap helios-admin helios-library helios-migration">
-            <h1><?php \esc_html_e('Check images before switching optimizers', 'helios-images'); ?></h1>
-            <p><a href="<?php echo \esc_url(\admin_url('admin.php?page=' . Settings::PAGE_SLUG)); ?>"><?php \esc_html_e('Back to overview', 'helios-images'); ?></a></p>
+            <h1><?php \esc_html_e('Check images before switching optimizers', 'kirke-image-optimizer'); ?></h1>
+            <p><a href="<?php echo \esc_url(\admin_url('admin.php?page=' . Settings::PAGE_SLUG)); ?>"><?php \esc_html_e('Back to overview', 'kirke-image-optimizer'); ?></a></p>
             <?php if (isset($messages[$result])) : ?><p role="status"><?php echo \esc_html($messages[$result]); ?></p><?php endif; ?>
             <section class="helios-card">
-                <h2><?php \esc_html_e('1. Check other optimizers', 'helios-images'); ?></h2>
+                <h2><?php \esc_html_e('1. Check other optimizers', 'kirke-image-optimizer'); ?></h2>
                 <ul>
                     <?php foreach (Migration_Audit::VENDORS as $vendor => [$name]) : ?>
-                        <li><strong><?php echo \esc_html($name); ?></strong> · <?php echo Migration_Audit::active($vendor) ? \esc_html__('Active on this site', 'helios-images') : \esc_html__('Inactive or absent', 'helios-images'); ?></li>
+                        <li><strong><?php echo \esc_html($name); ?></strong> · <?php echo Migration_Audit::active($vendor) ? \esc_html__('Active on this site', 'kirke-image-optimizer') : \esc_html__('Inactive or absent', 'kirke-image-optimizer'); ?></li>
                     <?php endforeach; ?>
                 </ul>
-                <p><?php \esc_html_e('Before bulk optimization, use a single optimizer for the same images. Ask the previous optimizer to restore any originals you want to process again.', 'helios-images'); ?></p>
+                <p><?php \esc_html_e('Before bulk optimization, use a single optimizer for the same images. Ask the previous optimizer to restore any originals you want to process again.', 'kirke-image-optimizer'); ?></p>
                 <details>
-                    <summary><?php \esc_html_e('Where to restore originals', 'helios-images'); ?></summary>
+                    <summary><?php \esc_html_e('Where to restore originals', 'kirke-image-optimizer'); ?></summary>
                     <ul>
-                        <li><?php \esc_html_e('ShortPixel: use Restore backup in the Media Library, or Bulk Restore in its Tools.', 'helios-images'); ?></li>
-                        <li><?php \esc_html_e('Imagify: use Restore Original in the Media Library.', 'helios-images'); ?></li>
-                        <li><?php \esc_html_e('Smush: use Restore in the Media Library when an original backup is available.', 'helios-images'); ?></li>
+                        <li><?php \esc_html_e('ShortPixel: use Restore backup in the Media Library, or Bulk Restore in its Tools.', 'kirke-image-optimizer'); ?></li>
+                        <li><?php \esc_html_e('Imagify: use Restore Original in the Media Library.', 'kirke-image-optimizer'); ?></li>
+                        <li><?php \esc_html_e('Smush: use Restore in the Media Library when an original backup is available.', 'kirke-image-optimizer'); ?></li>
                     </ul>
                 </details>
             </section>
             <section class="helios-card">
-                <h2><?php \esc_html_e('2. Review a sample', 'helios-images'); ?></h2>
-                <p><?php \esc_html_e('Check up to 24 images at a time. This reads existing records and files without starting optimization.', 'helios-images'); ?></p>
-                <?php self::button('scan', __('Check newest images', 'helios-images'), self::ACTION); ?>
+                <h2><?php \esc_html_e('2. Review a sample', 'kirke-image-optimizer'); ?></h2>
+                <p><?php \esc_html_e('Check up to 24 images at a time. This reads existing records and files without starting optimization.', 'kirke-image-optimizer'); ?></p>
+                <?php self::button('scan', __('Check newest images', 'kirke-image-optimizer'), self::ACTION); ?>
                 <?php if (\is_array($sample)) : ?>
-                    <?php self::button('refresh', __('Refresh this sample', 'helios-images'), self::ACTION); ?>
-                    <?php if ($sample['next']) self::button('next', __('Check older images', 'helios-images'), self::ACTION); ?>
+                    <?php self::button('refresh', __('Refresh this sample', 'kirke-image-optimizer'), self::ACTION); ?>
+                    <?php if ($sample['next']) self::button('next', __('Check older images', 'kirke-image-optimizer'), self::ACTION); ?>
                     <?php self::render_sample($sample); ?>
                 <?php endif; ?>
             </section>
@@ -160,27 +160,27 @@ final class Migration_Admin
     {
         $rows = $sample['rows'];
         if (!$rows) {
-            echo '<p>' . \esc_html__('No images in this sample.', 'helios-images') . '</p>';
+            echo '<p>' . \esc_html__('No images in this sample.', 'kirke-image-optimizer') . '</p>';
             return;
         }
         $labels = [
-            'candidate' => __('Optimization record and matching backup candidate', 'helios-images'),
-            'matched' => __('Optimization record matches the current file size. Backup unverified.', 'helios-images'),
-            'unverified' => __('Old or incomplete record. Current file unverified.', 'helios-images'),
+            'candidate' => __('Optimization record and matching backup candidate', 'kirke-image-optimizer'),
+            'matched' => __('Optimization record matches the current file size. Backup unverified.', 'kirke-image-optimizer'),
+            'unverified' => __('Old or incomplete record. Current file unverified.', 'kirke-image-optimizer'),
         ];
         $skip = self::plan($rows, true);
         $undo = self::plan($rows, false);
         ?>
-        <p><?php if ($sample['before'] || $sample['next']) \esc_html_e('Partial library scan. Only the images below are in this review.', 'helios-images'); ?></p>
-        <p><?php \esc_html_e('Unknown means there is not enough evidence to tell if the image is original. A backup candidate still needs review in the previous optimizer.', 'helios-images'); ?></p>
+        <p><?php if ($sample['before'] || $sample['next']) \esc_html_e('Partial library scan. Only the images below are in this review.', 'kirke-image-optimizer'); ?></p>
+        <p><?php \esc_html_e('Unknown means there is not enough evidence to tell if the image is original. A backup candidate still needs review in the previous optimizer.', 'kirke-image-optimizer'); ?></p>
         <ul class="helios-migration-results">
             <?php foreach ($rows as $id => $row) : ?>
                 <li>
                     <a href="<?php echo \esc_url(\get_edit_post_link($id, 'raw') ?: ''); ?>"><?php echo \esc_html(\get_the_title($id) ?: '#' . $id); ?></a>
-                    <?php if ($row['skipped']) : ?> · <strong><?php \esc_html_e('Excluded from optimization', 'helios-images'); ?></strong>
-                    <?php elseif (isset($skip[$id])) : ?> · <strong><?php \esc_html_e('Included in the exclusion plan', 'helios-images'); ?></strong><?php endif; ?>
+                    <?php if ($row['skipped']) : ?> · <strong><?php \esc_html_e('Excluded from optimization', 'kirke-image-optimizer'); ?></strong>
+                    <?php elseif (isset($skip[$id])) : ?> · <strong><?php \esc_html_e('Included in the exclusion plan', 'kirke-image-optimizer'); ?></strong><?php endif; ?>
                     <?php if (!$row['evidence']) : ?>
-                        <p><?php \esc_html_e('Previous optimization unknown.', 'helios-images'); ?></p>
+                        <p><?php \esc_html_e('Previous optimization unknown.', 'kirke-image-optimizer'); ?></p>
                     <?php else : ?>
                         <?php foreach ($row['evidence'] as $vendor => $state) : ?>
                             <p><strong><?php echo \esc_html(Migration_Audit::VENDORS[$vendor][0]); ?></strong> · <?php echo \esc_html($labels[$state]); ?></p>
@@ -189,14 +189,14 @@ final class Migration_Admin
                 </li>
             <?php endforeach; ?>
         </ul>
-        <h2><?php \esc_html_e('3. Choose what Kirke should skip', 'helios-images'); ?></h2>
-        <p><?php \esc_html_e('Only the images marked in this sample will be excluded. To undo, find the images in a sample and remove those exclusions.', 'helios-images'); ?></p>
+        <h2><?php \esc_html_e('3. Choose what Kirke should skip', 'kirke-image-optimizer'); ?></h2>
+        <p><?php \esc_html_e('Only the images marked in this sample will be excluded. To undo, find the images in a sample and remove those exclusions.', 'kirke-image-optimizer'); ?></p>
         <?php if ($skip) : ?>
             <?php /* translators: %s: number of images in the exclusion plan. */ ?>
-            <?php self::button('skip', \sprintf(_n('Exclude %s image in this sample', 'Exclude %s images in this sample', \count($skip), 'helios-images'), \number_format_i18n(\count($skip))), self::nonce('skip', $sample)); ?>
+            <?php self::button('skip', \sprintf(_n('Exclude %s image in this sample', 'Exclude %s images in this sample', \count($skip), 'kirke-image-optimizer'), \number_format_i18n(\count($skip))), self::nonce('skip', $sample)); ?>
         <?php endif; ?>
         <?php if ($undo) : ?>
-            <?php self::button('undo', __('Remove exclusions in this sample', 'helios-images'), self::nonce('undo', $sample)); ?>
+            <?php self::button('undo', __('Remove exclusions in this sample', 'kirke-image-optimizer'), self::nonce('undo', $sample)); ?>
         <?php endif; ?>
         <?php
     }

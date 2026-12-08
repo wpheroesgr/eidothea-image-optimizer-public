@@ -4,9 +4,16 @@
  * backups stay on disk, and so does the rule that keeps backups private: deleting a plugin must never destroy someone's photos.
  */
 
+namespace WPHeroes\Kirke;
+
 \defined('WP_UNINSTALL_PLUGIN') || exit;
 
-function helios_images_uninstall_site(): void
+// Keep shared data available for a rollback to the older installation.
+if (\is_file(WP_PLUGIN_DIR . '/helios-images/helios-images.php')) {
+    return;
+}
+
+function uninstall_site(): void
 {
     // External folder roots, journal and private originals are retained so reinstall can recover existing files.
     foreach (['helios_images_settings', 'helios_images_bulk_state', 'helios_images_bulk_queue', 'helios_images_bulk_pause', 'helios_images_capabilities', 'helios_images_backup_access', 'helios_images_rules_version'] as $option) {
@@ -39,9 +46,9 @@ function helios_images_uninstall_site(): void
 if (is_multisite()) {
     foreach (get_sites(['fields' => 'ids', 'number' => 0]) as $helios_images_site) {
         switch_to_blog((int) $helios_images_site);
-        helios_images_uninstall_site();
+        uninstall_site();
         restore_current_blog();
     }
 } else {
-    helios_images_uninstall_site();
+    uninstall_site();
 }

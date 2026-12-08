@@ -4,7 +4,7 @@ Tags: image optimization, webp, avif, compress images, performance
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.18.5
+Stable tag: 1.18.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,14 @@ Heavy images can be replaced while keeping the attachment ID and existing source
 3. Try one image and review the results. Start bulk optimization when your settings are ready.
 
 Make an independent backup of your site before optimizing a large library.
+
+= Moving from the earlier helios-images installation =
+
+1. Back up the site and let any running optimization finish.
+2. Deactivate the earlier installation on the same site or network. Leave it installed and inactive. Its WordPress Delete action removes settings and image records that Kirke still uses.
+3. Install and activate Kirke Image Optimizer. Open its settings to confirm your configuration. Your existing media, backups and generated image URLs carry over.
+
+If you need to roll back, deactivate Kirke and reactivate the earlier installation. To remove the inactive copy, remove only its plugin files through your hosting file manager or ask your host.
 
 == Credits ==
 
@@ -108,6 +116,10 @@ The existing Kirke REST API and WP-CLI commands still work on WordPress 6.8.
 3. Server checks with detected image formats, hosting requirements, and diagnostics.
 
 == Changelog ==
+
+= 1.18.6 =
+* Align the plugin folder, main file and translation domain with kirke-image-optimizer.
+* Safely switch from the old installation while retaining saved settings, media records and generated image URLs.
 
 = 1.18.5 =
 * Use the Kirke name for settings and support downloads, backup help, and the bundled license notice.

@@ -1,6 +1,6 @@
 <?php
 
-namespace WPHeroes\Helios;
+namespace WPHeroes\Kirke;
 
 \defined('ABSPATH') || exit;
 
@@ -30,8 +30,8 @@ class Backup_Access
     /** Plugin updates do not run the activation hook. */
     public function maybe_upgrade(): void
     {
-        if (! \wp_doing_ajax() && \current_user_can('manage_options') && HELIOS_IMAGES_VERSION !== \get_option(self::VERSION_OPTION)) {
-            \update_option(self::VERSION_OPTION, HELIOS_IMAGES_VERSION, true);
+        if (! \wp_doing_ajax() && \current_user_can('manage_options') && PLUGIN_VERSION !== \get_option(self::VERSION_OPTION)) {
+            \update_option(self::VERSION_OPTION, PLUGIN_VERSION, true);
             (new Delivery())->sync_rewrite_rules();
         }
     }

@@ -1,5 +1,5 @@
 <?php
-namespace WPHeroes\Helios;
+namespace WPHeroes\Kirke;
 \defined('ABSPATH') || exit;
 
 /** Deliberately limited to server-rendered, quoted inline style attributes. */

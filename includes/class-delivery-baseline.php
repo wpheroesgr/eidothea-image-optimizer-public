@@ -1,5 +1,5 @@
 <?php
-namespace WPHeroes\Helios;
+namespace WPHeroes\Kirke;
 
 \defined('ABSPATH') || exit;
 
@@ -111,9 +111,9 @@ final class Delivery_Baseline
 
     public static function summary(array $baseline): string
     {
-        if (!$baseline) return \esc_html__('No delivery baseline saved.', 'helios-images');
+        if (!$baseline) return \esc_html__('No delivery baseline saved.', 'kirke-image-optimizer');
         /* translators: %s: date and time a delivery baseline was saved. */
-        $heading = \sprintf(__('Baseline saved %s', 'helios-images'), \wp_date('Y-m-d H:i', $baseline['time']));
+        $heading = \sprintf(__('Baseline saved %s', 'kirke-image-optimizer'), \wp_date('Y-m-d H:i', $baseline['time']));
         $html = '<strong>' . \esc_html($heading) . '</strong><ul class="ul-disc">';
         foreach (\array_keys($baseline['pages']) as $url) $html .= '<li><code>' . \esc_html($url) . '</code></li>';
         return $html . '</ul>';
@@ -122,24 +122,24 @@ final class Delivery_Baseline
     public static function comparison(string $page, array $before, array $after, bool $same_browser): string
     {
         $html = '<details class="helios-baseline-result" open><summary><code>' . \esc_html($page) . '</code></summary>';
-        $html .= '<h4>' . \esc_html__('Signed-in browser comparison', 'helios-images') . '</h4>';
+        $html .= '<h4>' . \esc_html__('Signed-in browser comparison', 'kirke-image-optimizer') . '</h4>';
         foreach ([390, 1366] as $width) {
             $a = $before['viewports'][$width] ?? [];
             $b = $after['viewports'][$width] ?? [];
             $height = $b['height'] ?? $a['height'] ?? 0;
             /* translators: 1: sample viewport width; 2: sample viewport height, both in CSS pixels. */
-            $label = \sprintf($width === 390 ? __('Mobile · %1$d × %2$d px', 'helios-images') : __('Desktop · %1$d × %2$d px', 'helios-images'), $width, $height);
+            $label = \sprintf($width === 390 ? __('Mobile · %1$d × %2$d px', 'kirke-image-optimizer') : __('Desktop · %1$d × %2$d px', 'kirke-image-optimizer'), $width, $height);
             $html .= '<h5>' . \esc_html($label) . '</h5>';
             if (!$a || !$b || 'unavailable' === $a['coverage'] || 'unavailable' === $b['coverage']) {
-                $html .= '<p>' . \esc_html__('Browser evidence unavailable in one or both checks.', 'helios-images') . '</p>';
+                $html .= '<p>' . \esc_html__('Browser evidence unavailable in one or both checks.', 'kirke-image-optimizer') . '</p>';
                 continue;
             }
             if (!self::comparable($a, $b, $same_browser)) {
-                $html .= '<p>' . \esc_html__('Browser or viewport settings differ. Browser results are not comparable.', 'helios-images') . '</p>';
+                $html .= '<p>' . \esc_html__('Browser or viewport settings differ. Browser results are not comparable.', 'kirke-image-optimizer') . '</p>';
                 continue;
             }
             if ('partial' === $a['coverage'] || 'partial' === $b['coverage']) {
-                $html .= '<p>' . \esc_html__('Partial sample. Some images were outside the scope or did not finish loading.', 'helios-images') . '</p>';
+                $html .= '<p>' . \esc_html__('Partial sample. Some images were outside the scope or did not finish loading.', 'kirke-image-optimizer') . '</p>';
             }
             $html .= self::images_html($a['images'], $b['images']);
         }
@@ -153,23 +153,23 @@ final class Delivery_Baseline
         foreach ($pairs as $left => $right) {
             $a = $before[$left];
             $b = $after[$right];
-            $html .= '<li><div><strong>' . \esc_html__('Baseline', 'helios-images') . '</strong> ' . self::image_html($a) .
-                '</div><div><strong>' . \esc_html__('Recheck', 'helios-images') . '</strong> ' . self::image_html($b) . '</div>';
-            if ($a['url'] !== $b['url']) $html .= '<p>' . \esc_html__('Selected URL changed.', 'helios-images') . '</p>';
+            $html .= '<li><div><strong>' . \esc_html__('Baseline', 'kirke-image-optimizer') . '</strong> ' . self::image_html($a) .
+                '</div><div><strong>' . \esc_html__('Recheck', 'kirke-image-optimizer') . '</strong> ' . self::image_html($b) . '</div>';
+            if ($a['url'] !== $b['url']) $html .= '<p>' . \esc_html__('Selected URL changed.', 'kirke-image-optimizer') . '</p>';
             if (self::fallback($a, $b)) {
                 $html .= '<p><strong>' . \esc_html('timing' === $b['format_source']
-                    ? __('Now falls back to an original format.', 'helios-images')
-                    : __('Now selects the original URL. Response format is inferred from the URL.', 'helios-images')) . '</strong></p>';
+                    ? __('Now falls back to an original format.', 'kirke-image-optimizer')
+                    : __('Now selects the original URL. Response format is inferred from the URL.', 'kirke-image-optimizer')) . '</strong></p>';
             }
             $html .= '<p>' . \esc_html(self::delta($a['bytes'], $b['bytes'])) . '</p></li>';
         }
         if ($pairs) $html .= '</ul>';
         $old = \array_diff_key($before, $pairs);
         $new = \array_diff_key($after, \array_flip($pairs));
-        if (!$pairs) $html .= '<p>' . \esc_html__('No images could be matched across these samples.', 'helios-images') . '</p>';
+        if (!$pairs) $html .= '<p>' . \esc_html__('No images could be matched across these samples.', 'kirke-image-optimizer') . '</p>';
         if ($old || $new) {
-            $html .= '<details><summary>' . \esc_html__('Unmatched image observations', 'helios-images') . '</summary>';
-            foreach ([__('Baseline only', 'helios-images') => $old, __('Recheck only', 'helios-images') => $new] as $label => $images) {
+            $html .= '<details><summary>' . \esc_html__('Unmatched image observations', 'kirke-image-optimizer') . '</summary>';
+            foreach ([__('Baseline only', 'kirke-image-optimizer') => $old, __('Recheck only', 'kirke-image-optimizer') => $new] as $label => $images) {
                 if (!$images) continue;
                 $html .= '<p><strong>' . \esc_html($label) . '</strong></p><ul>';
                 foreach ($images as $image) $html .= '<li>' . self::image_html($image) . '</li>';
@@ -182,40 +182,40 @@ final class Delivery_Baseline
 
     private static function image_html(array $image): string
     {
-        $format = $image['format'] ? \strtoupper($image['format']) : __('Unknown format', 'helios-images');
+        $format = $image['format'] ? \strtoupper($image['format']) : __('Unknown format', 'kirke-image-optimizer');
         if ('url' === $image['format_source']) {
             /* translators: %s: image format suggested by the observed URL, such as WEBP. */
-            $format = \sprintf(__('%s from URL', 'helios-images'), $format);
+            $format = \sprintf(__('%s from URL', 'kirke-image-optimizer'), $format);
         }
-        $bytes = $image['bytes'] === null ? __('Size unavailable', 'helios-images') : \size_format($image['bytes'], 1);
+        $bytes = $image['bytes'] === null ? __('Size unavailable', 'kirke-image-optimizer') : \size_format($image['bytes'], 1);
         return '<span><code>' . \esc_html($image['url']) . '</code> (' . \esc_html($format . ' · ' . $bytes) . ')</span>';
     }
 
     private static function delta(?int $before, ?int $after): string
     {
-        if ($before === null || $after === null) return __('Comparable byte change unavailable.', 'helios-images');
+        if ($before === null || $after === null) return __('Comparable byte change unavailable.', 'kirke-image-optimizer');
         $difference = $after - $before;
-        if (!$difference) return __('Observed file size did not change.', 'helios-images');
+        if (!$difference) return __('Observed file size did not change.', 'kirke-image-optimizer');
         /* translators: %s: amount of image body data by which the new sample is larger or smaller. */
-        $template = $difference > 0 ? __('Observed file is %s larger.', 'helios-images') : __('Observed file is %s smaller.', 'helios-images');
+        $template = $difference > 0 ? __('Observed file is %s larger.', 'kirke-image-optimizer') : __('Observed file is %s smaller.', 'kirke-image-optimizer');
         return \sprintf($template, \size_format(\abs($difference), 1));
     }
 
     private static function http_html(array $before, array $after): string
     {
-        $html = '<details><summary>' . \esc_html__('Separate anonymous HTTP probes', 'helios-images') . '</summary>';
-        foreach ([__('Baseline probes', 'helios-images') => $before, __('Recheck probes', 'helios-images') => $after] as $label => $probes) {
+        $html = '<details><summary>' . \esc_html__('Separate anonymous HTTP probes', 'kirke-image-optimizer') . '</summary>';
+        foreach ([__('Baseline probes', 'kirke-image-optimizer') => $before, __('Recheck probes', 'kirke-image-optimizer') => $after] as $label => $probes) {
             $html .= '<h5>' . \esc_html($label) . '</h5>';
-            if (!$probes) $html .= '<p>' . \esc_html__('No public probe evidence.', 'helios-images') . '</p>';
+            if (!$probes) $html .= '<p>' . \esc_html__('No public probe evidence.', 'kirke-image-optimizer') . '</p>';
             foreach ($probes as $url => $probe) {
                 $state = [
-                    'sample_verified' => __('Sample verified', 'helios-images'),
-                    'unverified' => __('Unverified', 'helios-images'),
-                    'unavailable' => __('Unavailable', 'helios-images'),
-                    'untested' => __('Untested', 'helios-images'),
+                    'sample_verified' => __('Sample verified', 'kirke-image-optimizer'),
+                    'unverified' => __('Unverified', 'kirke-image-optimizer'),
+                    'unavailable' => __('Unavailable', 'kirke-image-optimizer'),
+                    'untested' => __('Untested', 'kirke-image-optimizer'),
                 ][$probe['state']];
                 $result = $probe['bytes'] === null ? $state : $state . ' · ' . \strtoupper($probe['format']) . ' · ' . \size_format($probe['bytes'], 1);
-                if (false === $probe['disk_match']) $result .= ' · ' . __('Response differs from disk. It may be cached or served in another format.', 'helios-images');
+                if (false === $probe['disk_match']) $result .= ' · ' . __('Response differs from disk. It may be cached or served in another format.', 'kirke-image-optimizer');
                 $html .= '<p><code>' . \esc_html($url) . '</code><br>' . \esc_html($result) . '</p>';
             }
         }

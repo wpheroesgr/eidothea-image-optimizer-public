@@ -4,7 +4,7 @@ Tags: image optimization, webp, avif, compress images, performance
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.18.2
+Stable tag: 1.18.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,7 +38,7 @@ Helios makes the images on your site smaller without sending them anywhere. Ever
 
 Helios has no CDN and no cloud service. Supported GIF animations can get a smaller WebP copy. Helios can compress animated WebP with an original backup. It verifies every frame and keeps unsupported animations, CMYK images and EXIF-rotated JPEG originals unchanged. Network filesystems and plugins that move media to remote storage are not supported.
 
-Heavy images can be replaced while keeping the attachment ID and existing source/thumbnail URLs. Replacement files must have the same MIME type and fit 10 MB / 10 megapixels. Every size is staged first; previous files remain private and interrupted commits can be recovered. External CDN/browser image caches may need invalidation.
+Heavy images can be replaced while keeping the attachment ID and existing source/thumbnail URLs. Choose a replacement in the same format, or replace a PNG with WebP. Replacement uploads must fit within 10 MB and 10 megapixels. With PNG-to-WebP replacement, WordPress uses new WebP URLs and the existing PNG URLs continue to serve PNG. Every size is staged first; previous files remain private and interrupted commits can be recovered. External CDN/browser image caches may need invalidation.
 
 == Installation ==
 
@@ -47,6 +47,10 @@ Heavy images can be replaced while keeping the attachment ID and existing source
 3. Try one image and review the results. Start bulk optimization when your settings are ready.
 
 Make an independent backup of your site before optimizing a large library.
+
+== Credits ==
+
+Londrina Solid by the Londrina Solid Authors is bundled under the SIL Open Font License 1.1. The original font and its license are included in `assets/fonts/`.
 
 == Frequently Asked Questions ==
 
@@ -102,6 +106,10 @@ The existing Helios REST API and WP-CLI commands still work on WordPress 6.8.
 3. Server checks with detected image formats, hosting requirements, and diagnostics.
 
 == Changelog ==
+
+= 1.18.3 =
+* Bundle the upstream Londrina Solid font and its official SIL Open Font License 1.1.
+* Clarify the supported PNG-to-WebP replacement and the behavior of existing PNG URLs.
 
 = 1.18.2 =
 * Declare WordPress 7.2 compatibility in the readme and validate the WordPress Plugin Directory package on WordPress 7.2.

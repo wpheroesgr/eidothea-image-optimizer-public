@@ -53,9 +53,38 @@
         for (const url of resources.keys()) inspect(url);
         return { referenceScanComplete: complete, responsiveFiles: [...names].slice(0, 80) };
     };
+    const observePreload = (win, image, selected, candidates, timings) => {
+        if (!selected || image?.tagName !== 'IMG') return '';
+        const transfers = timings.filter(entry => entry.transferSize > 0);
+        const selectedTransfers = transfers.filter(entry => entry.name === selected);
+        if (!selectedTransfers.length) return '';
+
+        const doc = win.document;
+        const alternatives = new Set(candidates.filter(Boolean));
+        // A theme may preload the fallback URL stripped from an otherwise valid Helios source.
+        for (const url of alternatives) {
+            const fallback = url.replace(/\.helios\.(?:avif|webp)(?=[?#]|$)/i, '');
+            if (fallback !== url) alternatives.add(fallback);
+        }
+        const preloads = [...doc.querySelectorAll('link[rel~="preload"][as="image"]')].slice(0, 40);
+        for (const link of preloads) {
+            if (link.media && !win.matchMedia(link.media).matches) continue;
+            const sourceSet = link.getAttribute('imagesrcset');
+            const sources = sourceSet ? sourceSet.split(',').slice(0, 32).map(item =>
+                absolute(item.trim().split(/\s+/)[0], doc.baseURI)) : [link.href];
+            for (const url of sources) {
+                if (!alternatives.has(url) || !transfers.some(entry => entry.name === url && entry.initiatorType === 'link')) continue;
+                if (url === selected && selectedTransfers.length > 1) return 'duplicate';
+                if (url !== selected && selectedTransfers.some(entry => entry.initiatorType === 'img') &&
+                    ![...doc.images].some(other => other !== image && other.currentSrc === url)) return 'conflict';
+            }
+        }
+        return '';
+    };
     const observe = (win, lcp) => {
         const doc = win.document;
-        const resources = new Map(win.performance.getEntriesByType('resource').map(entry => [entry.name, entry]));
+        const timings = win.performance.getEntriesByType('resource');
+        const resources = new Map(timings.map(entry => [entry.name, entry]));
         const rows = [];
         const lcpElement = lcp?.element;
         const lcpUrl = lcp?.url || (lcpElement?.tagName === 'IMG' ? lcpElement.currentSrc : '');
@@ -102,6 +131,7 @@
                 zoom: !!el.closest('.woocommerce-product-gallery, .zoom, [data-zoom-image], [data-large_image]') || (!!el.closest('a[href]') && /\.(?:png|jpe?g|webp|avif)(?:[?#]|$)/i.test(el.closest('a[href]').href)),
                 lazy: isImage && el.loading === 'lazy', priority: isImage ? el.getAttribute('fetchpriority') : '',
                 lcp: !!lcpUrl && el === lcpElement && selected === lcpUrl,
+                preload: el === lcpElement && selected === lcpUrl ? observePreload(win, el, selected, candidates, timings) : '',
                 discovery: resource && lcpStart ? Math.max(0, resource.startTime - (win.performance.getEntriesByType('navigation')[0]?.responseStart || 0)) : null,
                 download: resource && lcpStart ? resource.duration : null,
                 renderDelay: resource && lcpStart ? Math.max(0, lcpStart - resource.responseEnd) : null,

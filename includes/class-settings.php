@@ -12,6 +12,7 @@ class Settings
     public const MIGRATION_SKIP_META = '_helios_migration_skip';
     public const PAGE_SLUG   = 'helios-images';
     public const BULK_HOOK = 'helios_images_bulk_tick';
+    public const BULK_WATCHDOG = 'helios_images_bulk_watchdog';
     private const BULK_STATE_OPTION = 'helios_images_bulk_state';
     private const BULK_QUEUE_OPTION = 'helios_images_bulk_queue';
     private const BULK_PAUSE_OPTION = 'helios_images_bulk_pause';
@@ -47,6 +48,7 @@ class Settings
         \add_action('wp_ajax_helios_bulk_pause', [$this, 'ajax_bulk_pause']);
         \add_action('wp_ajax_helios_bulk_resume', [$this, 'ajax_bulk_resume']);
         \add_action('wp_ajax_helios_bulk_status', [$this, 'ajax_bulk_status']);
+        \add_action('wp_ajax_helios_bulk_metrics', [$this, 'ajax_bulk_metrics']);
         \add_action('wp_ajax_helios_optimize_attachment', [$this, 'ajax_optimize_attachment']);
         \add_action('wp_ajax_helios_image_comparison', [$this, 'ajax_image_comparison']);
         \add_action('wp_ajax_helios_quality_sample', [$this, 'ajax_quality_sample']);
@@ -56,6 +58,7 @@ class Settings
         \add_action('wp_ajax_helios_check_access', [$this, 'ajax_check_access']);
         \add_action('wp_ajax_helios_restore_attachment', [$this, 'ajax_restore_attachment']);
         \add_action(self::BULK_HOOK, [$this, 'run_background_batch']);
+        \add_action(self::BULK_WATCHDOG, [$this, 'check_bulk_schedule']);
         \add_filter('bulk_actions-upload', [$this, 'add_bulk_actions']);
         \add_filter('handle_bulk_actions-upload', [$this, 'handle_bulk_actions'], 10, 3);
         \add_filter('big_image_size_threshold', [$this, 'filter_max_dimension']);
@@ -549,6 +552,7 @@ class Settings
                 <div id="helios-bulk" tabindex="-1" class="helios-queue" data-helios-bulk-console>
                     <h2 id="helios-bulk-title" data-helios-bulk-label><?php echo \esc_html($this->get_bulk_headline($state, $counts)); ?></h2>
                     <p data-helios-bulk-summary role="status" aria-live="polite"><?php echo \esc_html($this->get_bulk_summary_text($state, $counts)); ?></p>
+                    <p data-helios-bulk-last-progress hidden></p>
                     <div class="helios-progress" data-helios-bulk-progress-group <?php echo \in_array($status, ['running', 'paused'], true) ? '' : 'hidden'; ?>>
                         <div class="helios-progress__bar" role="progressbar" aria-labelledby="helios-bulk-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?php echo \esc_attr((string) $done); ?>" data-helios-bulk-progressbar>
                             <span data-helios-bulk-progress style="width: <?php echo \esc_attr((string) $done); ?>%;"></span>
@@ -1098,40 +1102,75 @@ class Settings
         if (null === $handle) {
             \wp_send_json_error(['message' => __('Another queue request is active. Retry after it finishes.', 'helios-images'), 'code' => 'busy'], 409);
         }
+        \wp_cache_delete(self::BULK_STATE_OPTION, 'options');
         register_shutdown_function(function () use ($handle): void {
             $this->release_bulk_lock($handle);
         });
     }
 
-    private function schedule_background_batch(int $delay): void
+    private function schedule_background_batch(int $delay, array $state): void
     {
-        if (! \wp_next_scheduled(self::BULK_HOOK)) {
-            \wp_schedule_single_event(\max(\time() + $delay, Queue_Policy::status()['next']), self::BULK_HOOK);
+        if (!\wp_next_scheduled(self::BULK_HOOK)) {
+            \wp_schedule_single_event(\max(\time() + $delay, Queue_Policy::status()['next'], (int) ($state['memory_until'] ?? 0)), self::BULK_HOOK);
+        }
+        if (!\wp_next_scheduled(self::BULK_WATCHDOG)) {
+            \wp_schedule_single_event(\time() + 300, self::BULK_WATCHDOG);
         }
     }
 
-    /** WP-Cron continuation: the queue finishes even when the browser tab is closed. */
-    public function run_background_batch(): void
+    private function clear_bulk_schedule(): void
     {
-        if ('running' !== $this->get_bulk_state()['status']) {
+        \wp_clear_scheduled_hook(self::BULK_HOOK);
+        \wp_clear_scheduled_hook(self::BULK_WATCHDOG);
+    }
+
+    public function check_bulk_schedule(): void
+    {
+        $state = $this->get_bulk_state();
+        if ('running' !== $state['status']) {
             return;
         }
-        // Reschedule first, so a fatal error on one image cannot strand the queue.
-        $this->schedule_background_batch(60);
+
+        $next = \wp_next_scheduled(self::BULK_HOOK);
+        if (!$next || $next < \time() - 120) {
+            $this->run_background_batch();
+            return;
+        }
+        $this->schedule_background_batch(5, $state);
+    }
+
+    /** WP-Cron continuation: the queue can finish even when the browser tab is closed. */
+    public function run_background_batch(): void
+    {
         $handle = $this->acquire_bulk_lock();
         if (null === $handle) {
-            return; // A browser tab is already driving the queue.
+            $state = $this->get_bulk_state();
+            if ('running' === $state['status']) {
+                $this->schedule_background_batch(60, $state);
+            }
+            return;
         }
         try {
-            $state = $this->converter->run_as_system(function (): array {
-                return $this->process_batch($this->get_bulk_state());
+            // Read fresh option values after taking the lock; a worker may have finished meanwhile.
+            \wp_cache_delete(self::BULK_STATE_OPTION, 'options');
+            $state = $this->get_bulk_state();
+            if ('running' !== $state['status']) {
+                $this->clear_bulk_schedule();
+                return;
+            }
+            // Leave a continuation in place if PHP exits during an encode.
+            $this->schedule_background_batch(60, $state);
+            $state = $this->converter->run_as_system(function () use ($state): array {
+                return $this->process_batch($state);
             });
+            \wp_clear_scheduled_hook(self::BULK_HOOK);
+            if ('running' === $state['status']) {
+                $this->schedule_background_batch(5, $state);
+            } else {
+                \wp_clear_scheduled_hook(self::BULK_WATCHDOG);
+            }
         } finally {
             $this->release_bulk_lock($handle);
-        }
-        \wp_clear_scheduled_hook(self::BULK_HOOK);
-        if ('running' === $state['status']) {
-            $this->schedule_background_batch(5); // Finished cleanly, so the safety delay is not needed.
         }
     }
 
@@ -1141,13 +1180,19 @@ class Settings
         $this->acquire_bulk_request_lock();
 
         $existing = $this->get_bulk_state();
-        if (in_array($existing['status'], ['running', 'paused'], true) && (int) $existing['processed'] < (int) $existing['total']) {
+        if (in_array($existing['status'], ['running', 'paused'], true)) {
             \wp_send_json_success($this->prepare_bulk_response($existing));
         }
-        $attachmentIds = $this->find_attachment_ids(false);
+        $upper = $this->bulk_upper_id();
+        $profile = [self::signature(), self::override_marker()];
+        $total = $upper > 0 ? $this->count_bulk_candidates($upper, $profile) : 0;
         $state = [
-            'status'       => empty($attachmentIds) ? 'completed' : 'running',
-            'total'        => \count($attachmentIds),
+            'status'       => $total === 0 ? 'completed' : 'running',
+            'total'        => $total,
+            'upper_id'     => $upper,
+            'cursor'       => 0,
+            'profile'      => $profile,
+            'started_at'   => \time(),
             'processed'    => 0,
             'success'      => 0,
             'skipped'      => 0,
@@ -1155,12 +1200,11 @@ class Settings
             'errors'       => [],
             'updated_at'   => \current_time('mysql'),
         ];
-        // The ID list is written once; per-item checkpoints stay small on large libraries.
-        \update_option(self::BULK_QUEUE_OPTION, $attachmentIds, false);
+        \delete_option(self::BULK_QUEUE_OPTION);
         \delete_option(self::BULK_PAUSE_OPTION);
         $this->set_bulk_state($state);
         if ('running' === $state['status']) {
-            $this->schedule_background_batch(60);
+            $this->schedule_background_batch(60, $state);
         }
         \wp_send_json_success($this->prepare_bulk_response($state));
     }
@@ -1170,7 +1214,15 @@ class Settings
         $this->authorize_ajax();
         $this->acquire_bulk_request_lock();
 
-        \wp_send_json_success($this->prepare_bulk_response($this->process_batch($this->get_bulk_state())));
+        $state = $this->get_bulk_state();
+        if ('running' === $state['status']) {
+            $this->schedule_background_batch(60, $state);
+            $state = $this->process_batch($state);
+            if ('running' !== $state['status']) {
+                $this->clear_bulk_schedule();
+            }
+        }
+        \wp_send_json_success($this->prepare_bulk_response($state));
     }
 
     /**
@@ -1184,35 +1236,85 @@ class Settings
         if ('running' !== $state['status']) {
             return $state;
         }
-        $gate = Queue_Policy::status();
-        $state['deferred_until'] = $gate['allowed'] ? 0 : $gate['next'];
-        $state['deferred_reason'] = $gate['reason'];
-        if (!$gate['allowed']) { $this->set_bulk_state($state); return $state; }
-        $queue = ! empty($state['queue_ids']) ? (array) $state['queue_ids'] : (array) \get_option(self::BULK_QUEUE_OPTION, []);
-        $state['total'] = \count($queue);
-        $deadline = \microtime(true) + (int)self::get_option('queue_batch_seconds');
+        $now = \time();
+        $gate = Queue_Policy::status($now);
+        if (!$gate['allowed']) {
+            if (($state['deferred_until'] ?? 0) !== $gate['next'] || ($state['deferred_reason'] ?? '') !== $gate['reason']) {
+                $state['deferred_until'] = $gate['next'];
+                $state['deferred_reason'] = $gate['reason'];
+                $this->set_bulk_state($state);
+            }
+            return $state;
+        }
+        if ((int) ($state['memory_until'] ?? 0) > $now) {
+            return $state;
+        }
+        unset($state['deferred_until'], $state['deferred_reason']);
+        if (!Queue_Policy::has_bulk_memory()) {
+            return $this->defer_bulk_memory($state, $now);
+        }
 
-        foreach (\array_slice($queue, (int) $state['processed'], (int)self::get_option('queue_batch_size')) as $attachmentId) {
+        $size = (int) self::get_option('queue_batch_size');
+        $cursorRun = isset($state['upper_id'], $state['profile']);
+        if ($cursorRun) {
+            $page = (array) ($state['page_ids'] ?? []);
+            if (!$page) {
+                $page = $this->bulk_candidate_page((int) $state['upper_id'], (int) $state['cursor'], $state['profile'], $size);
+                $state['page_ids'] = $page;
+                $state['last_page'] = \count($page) < $size;
+                // Keep the bounded page on disk before encoding. A profile written during
+                // an interrupted encode must not hide that item from the queue's checkpoint.
+                $this->set_bulk_state($state);
+            }
+            $page = \array_slice($page, 0, $size);
+        } else {
+            // Keep the original order and offset of jobs saved by older releases.
+            $queue = ($state['queue_ids'] ?? []) ?: (array) \get_option(self::BULK_QUEUE_OPTION, []);
+            if (!$queue && $state['processed'] < $state['total']) {
+                // Older releases stored the list separately. Do not silently finish if it disappeared.
+                $state['status'] = 'paused';
+                $this->set_bulk_state($state);
+                return $state;
+            }
+            $page = \array_slice($queue, (int) $state['processed'], $size);
+        }
+        $deadline = \microtime(true) + (int) self::get_option('queue_batch_seconds');
+        foreach ($page as $attachmentId) {
+            if (!Queue_Policy::has_bulk_memory()) {
+                return $this->defer_bulk_memory($state, \time());
+            }
+
             $attachmentId = (int) $attachmentId;
-            $result = $this->converter->optimize_step($attachmentId);
-            if (\in_array($this->converter->get_last_outcome(), ['pending','busy'], true)) {
-                $state['updated_at'] = \current_time('mysql');
+            $post = \get_post($attachmentId);
+            $removed = !$post || 'attachment' !== $post->post_type || 'inherit' !== $post->post_status
+                || !\in_array($post->post_mime_type, Converter::MIME_TYPES, true);
+            $result = $removed || $this->converter->optimize_step($attachmentId);
+            $outcome = $removed ? 'skipped' : $this->converter->get_last_outcome();
+            if ('busy' === $outcome || 'pending' === $outcome) {
+                if ('pending' === $outcome) {
+                    $this->mark_bulk_progress($state);
+                }
                 if ($this->pause_requested()) {
                     $state['status'] = 'paused';
                 }
                 $this->set_bulk_state($state);
                 break; // The same attachment resumes at its next uncommitted encoding operation.
             }
-            $state['processed']++;
-            Queue_Policy::finished($attachmentId);
 
+            ++$state['processed'];
+            if ($cursorRun) {
+                $state['cursor'] = $attachmentId;
+                \array_shift($state['page_ids']);
+                $state['total'] = \max($state['processed'], $state['total']);
+            }
+            Queue_Policy::finished($attachmentId);
             if ($result) {
-                $state['success']++;
-                if ('skipped' === $this->converter->get_last_outcome()) {
-                    $state['skipped']++;
+                ++$state['success'];
+                if ('skipped' === $outcome) {
+                    ++$state['skipped'];
                 }
             } else {
-                $state['errors_total']++;
+                ++$state['errors_total'];
                 $state['error_ids'][] = $attachmentId;
                 $state['errors'][] = \trim(sprintf(
                     /* translators: 1: attachment ID, 2: reason. */
@@ -1220,30 +1322,51 @@ class Settings
                     $attachmentId,
                     $this->converter->get_last_reason_label()
                 ));
-                $state['errors'] = \array_slice($state['errors'], -1 * self::BULK_ERROR_LIMIT);
+                $state['errors'] = \array_slice($state['errors'], -self::BULK_ERROR_LIMIT);
             }
-            $state['updated_at'] = \current_time('mysql');
+            $this->mark_bulk_progress($state);
             // A full disk affects every image: stop and tell the owner instead of failing thousands.
-            $paused = $this->pause_requested() || (! $result && \in_array($this->converter->get_last_reason(), ['disk','worker_unavailable','budget'], true));
+            $paused = $this->pause_requested() || (!$result && \in_array($this->converter->get_last_reason(), ['disk', 'worker_unavailable', 'budget'], true));
             if ($paused) {
                 $state['status'] = 'paused';
             }
             $this->set_bulk_state($state);
-            if ($paused || !Queue_Policy::status()['allowed'] || \microtime(true) > $deadline) {
+            if ($paused || !Queue_Policy::status()['allowed'] || \microtime(true) >= $deadline) {
                 break;
             }
         }
 
-        if ((int) $state['processed'] >= (int) $state['total']) {
+        $exhausted = $cursorRun
+            ? empty($state['page_ids']) && !empty($state['last_page']) && 'running' === $state['status']
+            : $state['processed'] >= $state['total'];
+        if ($exhausted) {
+            // Removals and images updated outside the run may reduce the final plan.
+            $state['total'] = $state['processed'];
             $state['status'] = 0 === (int) $state['errors_total'] ? 'completed' : 'completed-with-errors';
+            unset($state['queue_ids'], $state['page_ids'], $state['last_page']);
+            $this->set_bulk_state($state);
             \delete_option(self::BULK_QUEUE_OPTION);
-            unset($state['queue_ids']);
             if ((int) $state['success'] > (int) $state['skipped']) {
-                Page_Cache::request_purge(); // Let cached pages pick up the new copies, once per run.
+                Page_Cache::request_purge();
             }
         }
-        $this->set_bulk_state($state);
 
+        return $state;
+    }
+
+    private function mark_bulk_progress(array &$state): void
+    {
+        $state['last_progress_at'] = \time();
+        $state['updated_at'] = \current_time('mysql');
+        unset($state['memory_until'], $state['memory_attempts']);
+    }
+
+    private function defer_bulk_memory(array $state, int $now): array
+    {
+        $attempt = \min(5, 1 + (int) ($state['memory_attempts'] ?? 0));
+        $state['memory_attempts'] = $attempt;
+        $state['memory_until'] = $now + \min(300, 30 * (2 ** ($attempt - 1)));
+        $this->set_bulk_state($state);
         return $state;
     }
 
@@ -1277,8 +1400,8 @@ class Settings
             $state['updated_at'] = \current_time('mysql');
             $this->set_bulk_state($state);
         }
+        $this->clear_bulk_schedule();
         $this->release_bulk_lock($handle);
-        \wp_clear_scheduled_hook(self::BULK_HOOK);
 
         \wp_send_json_success($this->prepare_bulk_response($state));
     }
@@ -1286,17 +1409,17 @@ class Settings
     public function ajax_bulk_resume(): void
     {
         $this->authorize_ajax();
-        \delete_option(self::BULK_PAUSE_OPTION);
         $this->acquire_bulk_request_lock();
+        \delete_option(self::BULK_PAUSE_OPTION);
 
         $state = $this->get_bulk_state();
         if (\in_array((string) $state['status'], ['paused', 'idle', 'error'], true)) {
-            $state['status'] = (int) $state['processed'] >= (int) $state['total'] ? 'completed' : 'running';
+            $state['status'] = !isset($state['upper_id']) && (int) $state['processed'] >= (int) $state['total'] ? 'completed' : 'running';
             $state['updated_at'] = \current_time('mysql');
             $this->set_bulk_state($state);
         }
         if ('running' === $state['status']) {
-            $this->schedule_background_batch(60);
+            $this->schedule_background_batch(60, $state);
         }
 
         \wp_send_json_success($this->prepare_bulk_response($state));
@@ -1307,6 +1430,28 @@ class Settings
         $this->authorize_ajax();
 
         \wp_send_json_success($this->prepare_bulk_response($this->get_bulk_state()));
+    }
+
+    public function ajax_bulk_metrics(): void
+    {
+        $this->authorize_ajax();
+        $state = $this->get_bulk_state();
+        if ('completed-with-errors' === $state['status']) {
+            $handle = $this->acquire_bulk_lock();
+            if (null !== $handle) {
+                try {
+                    \wp_cache_delete(self::BULK_STATE_OPTION, 'options');
+                    $state = $this->reconcile_finished_bulk_errors($this->get_bulk_state());
+                } finally {
+                    $this->release_bulk_lock($handle);
+                }
+            }
+        }
+        $counts = $this->get_media_counts();
+        \wp_send_json_success($this->prepare_bulk_response($state, $counts) + [
+            'counts' => $this->format_dashboard_counts($counts),
+            'attentionHtml' => $this->render_attention($counts, (string) $state['status']),
+        ]);
     }
 
     public function ajax_optimize_attachment(): void
@@ -1701,6 +1846,49 @@ class Settings
         return \array_map('intval', $ids);
     }
 
+    private function bulk_upper_id(): int
+    {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Capture the upper ID once for this site's bulk run.
+        return (int) $wpdb->get_var("SELECT MAX(ID) FROM {$wpdb->posts}");
+    }
+
+    private function count_bulk_candidates(int $upper, array $profile): int
+    {
+        global $wpdb;
+        [$jpeg, $png, $webp, $gif] = Converter::MIME_TYPES;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Live snapshot count, only when starting the queue.
+        return (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM {$wpdb->posts} p
+            WHERE p.post_type = 'attachment' AND p.post_status = 'inherit' AND p.post_mime_type IN (%s, %s, %s, %s)
+            AND p.ID <= %d
+            AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} s WHERE s.post_id = p.ID AND s.meta_key = %s AND s.meta_value = '1')
+            AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} c WHERE c.post_id = p.ID AND c.meta_key = %s
+                AND c.meta_value = CASE WHEN EXISTS (SELECT 1 FROM {$wpdb->postmeta} q WHERE q.post_id = p.ID AND q.meta_key = %s)
+                    THEN %s ELSE %s END)",
+            $jpeg, $png, $webp, $gif, $upper, self::MIGRATION_SKIP_META, Converter::PROFILE_META_KEY, self::QUALITY_META, $profile[1], $profile[0]
+        ));
+    }
+
+    private function bulk_candidate_page(int $upper, int $cursor, array $profile, int $limit): array
+    {
+        global $wpdb;
+        [$jpeg, $png, $webp, $gif] = Converter::MIME_TYPES;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Live, bounded ID page under the queue lock.
+        $ids = $wpdb->get_col($wpdb->prepare(
+            "SELECT p.ID FROM {$wpdb->posts} p
+            WHERE p.post_type = 'attachment' AND p.post_status = 'inherit' AND p.post_mime_type IN (%s, %s, %s, %s)
+            AND p.ID <= %d AND (%d = 0 OR p.ID < %d)
+            AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} s WHERE s.post_id = p.ID AND s.meta_key = %s AND s.meta_value = '1')
+            AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} c WHERE c.post_id = p.ID AND c.meta_key = %s
+                AND c.meta_value = CASE WHEN EXISTS (SELECT 1 FROM {$wpdb->postmeta} q WHERE q.post_id = p.ID AND q.meta_key = %s)
+                    THEN %s ELSE %s END)
+            ORDER BY p.ID DESC LIMIT %d",
+            $jpeg, $png, $webp, $gif, $upper, $cursor, $cursor, self::MIGRATION_SKIP_META, Converter::PROFILE_META_KEY, self::QUALITY_META, $profile[1], $profile[0], $limit
+        ));
+        return \array_map('intval', $ids);
+    }
+
     private function authorize_ajax(): void
     {
         if (! \current_user_can('manage_options')) {
@@ -1715,9 +1903,27 @@ class Settings
      */
     private function get_bulk_state(): array
     {
-        $state = self::stored_bulk_state();
+        return \wp_parse_args(
+            self::stored_bulk_state(),
+            [
+                'status'       => 'idle',
+                'total'        => 0,
+                'processed'    => 0,
+                'success'      => 0,
+                'skipped'      => 0,
+                'errors_total' => 0,
+                'queue_ids'    => [],
+                'errors'       => [],
+                'error_ids'    => [],
+                'updated_at'   => '',
+            ]
+        );
+    }
 
-        if (!empty($state['errors_total']) && \function_exists('get_post_meta')) {
+    private function reconcile_finished_bulk_errors(array $state): array
+    {
+        if ('completed-with-errors' === $state['status'] && !empty($state['errors_total']) && \function_exists('get_post_meta')) {
+            $before = $state;
             $ids = (array) ($state['error_ids'] ?? []);
             foreach ((array) ($state['errors'] ?? []) as $error) {
                 if (\preg_match('/#([0-9]+)/', $error, $match)) {
@@ -1741,22 +1947,11 @@ class Settings
             if (0 === $state['errors_total'] && 'completed-with-errors' === ($state['status'] ?? '')) {
                 $state['status'] = 'completed';
             }
-            $this->set_bulk_state($state);
+            if ($state !== $before) {
+                $this->set_bulk_state($state);
+            }
         }
-        return \wp_parse_args(
-            $state,
-            [
-                'status'       => 'idle',
-                'total'        => 0,
-                'processed'    => 0,
-                'success'      => 0,
-                'skipped'      => 0,
-                'errors_total' => 0,
-                'queue_ids'    => [],
-                'errors'       => [],
-                'updated_at'   => '',
-            ]
-        );
+        return $state;
     }
 
     /**
@@ -1778,26 +1973,54 @@ class Settings
      * @param array<string, mixed> $state
      * @return array<string, mixed>
      */
-    private function prepare_bulk_response(array $state): array
+    private function prepare_bulk_response(array $state, ?array $counts = null): array
     {
-        $counts = $this->get_media_counts();
+        $now = \time();
+        $status = (string) $state['status'];
+        $gate = Queue_Policy::status($now);
+        $scheduled = (int) \wp_next_scheduled(self::BULK_HOOK);
+        $next = 0;
+        $phase = $status;
+        $summary = null;
+        if ('running' === $status) {
+            $next = \max($now, $gate['next'], (int) ($state['memory_until'] ?? 0));
+            $phase = 'processing';
+            if ($next > $now && $next === (int) ($state['memory_until'] ?? 0)) {
+                $phase = 'memory_wait';
+                /* translators: %s: next attempt in site-local time. */
+                $summary = \sprintf(__('Server memory is low. Helios will try again at %s (site time).', 'helios-images'), \wp_date('Y-m-d H:i:s', $next));
+            } elseif (!$gate['allowed']) {
+                $phase = 'scheduled_wait';
+            } elseif ((!$scheduled && $now - (int) ($state['started_at'] ?? 0) > 120) || ($scheduled && $scheduled < $now - 120)) {
+                $phase = 'cron_delayed';
+                $summary = __('WordPress background processing is late. Keep this page open to continue the queue.', 'helios-images');
+            }
+        }
 
         return [
-            'status'          => (string) $state['status'],
-            'nextDelay'       => \min(60000, \max(180, (Queue_Policy::status()['next'] - \time()) * 1000)),
-            'statusLabel'     => $this->get_bulk_headline($state, $counts),
-            'summary'         => $this->get_bulk_summary_text($state, $counts),
+            'status'          => $status,
+            'phase'           => $phase,
+            'lastProgressAt'  => (int) ($state['last_progress_at'] ?? 0),
+            'lastProgressText' => empty($state['last_progress_at']) ? '' : \sprintf(
+                /* translators: %s: last completed work in site-local time. */
+                __('Last progress at %s (site time).', 'helios-images'),
+                \wp_date('Y-m-d H:i:s', (int) $state['last_progress_at'])
+            ),
+            'nextRunAt'       => 'running' === $status ? \max($scheduled, $next) : 0,
+            'nextDelay'       => \min(60000, \max(180, ($next - $now) * 1000)),
+            'statusLabel'     => null !== $counts || 'running' === $status || 'paused' === $status
+                ? $this->get_bulk_headline($state, $counts ?? []) : null,
+            'summary'         => $summary ?? (null !== $counts || 'running' === $status || 'paused' === $status
+                ? $this->get_bulk_summary_text($state, $counts ?? []) : null),
             'countsText'      => $this->get_bulk_counts_text($state),
             'errorText'       => $this->get_bulk_error_text($state),
             'progressPercent' => $this->get_bulk_progress_percent($state),
             'processed'       => (int) $state['processed'],
             'total'           => (int) $state['total'],
             'success'         => (int) $state['success'],
+            'skipped'         => (int) $state['skipped'],
             'errorsTotal'     => (int) $state['errors_total'],
-            'errors'          => \array_values((array) $state['errors']),
-            'isComplete'      => \in_array((string) $state['status'], ['completed', 'completed-with-errors'], true),
-            'attentionHtml'   => $this->render_attention($counts, (string) $state['status']),
-            'counts'          => $this->format_dashboard_counts($counts),
+            'isComplete'      => \in_array($status, ['completed', 'completed-with-errors'], true),
         ];
     }
 
@@ -1843,13 +2066,13 @@ class Settings
     private function get_bulk_headline(array $state, array $counts): string
     {
         $status = (string) ($state['status'] ?? 'idle');
-        $pending = (int) $counts['pending'];
         if ('running' === $status) {
             return __('Optimizing your images', 'helios-images');
         }
         if ('paused' === $status) {
             return __('Optimization is paused', 'helios-images');
         }
+        $pending = (int) $counts['pending'];
         if (0 === (int) $counts['total']) {
             return __('Add your first image', 'helios-images');
         }
@@ -1895,13 +2118,13 @@ class Settings
             return \sprintf(__('Queue waiting until %s (site time). Explicit single-image actions remain available.', 'helios-images'), \wp_date('Y-m-d H:i:s', Queue_Policy::status()['next']));
         }
         $status = (string) ($state['status'] ?? 'idle');
-        $pending = (int) $counts['pending'];
         if ('paused' === $status) {
             return __('The queue is paused and can continue from the current position.', 'helios-images');
         }
         if ('running' === $status) {
             return __('You can close this page. Helios continues in the background.', 'helios-images');
         }
+        $pending = (int) $counts['pending'];
         if (0 === (int) $counts['total']) {
             return __('Your library has no JPEG, PNG or WebP images yet.', 'helios-images');
         }

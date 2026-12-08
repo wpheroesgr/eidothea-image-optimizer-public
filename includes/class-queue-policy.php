@@ -72,6 +72,15 @@ class Queue_Policy
         return ['next'=>$next, 'reason'=>$next>$paced?'window':($paced>$now?'pacing':''), 'allowed'=>$next<=$now];
     }
 
+    /** Parent PHP headroom; isolated encoder limits still apply independently. */
+    public static function has_bulk_memory(): bool
+    {
+        $limit = (string) \ini_get('memory_limit');
+        $bytes = '-1' === $limit ? 0 : (int) \wp_convert_hr_to_bytes($limit);
+        $headroom = $bytes > 0 ? $bytes - \memory_get_usage(true) : PHP_INT_MAX;
+        return (bool) \apply_filters('helios_images_bulk_memory_available', $headroom >= \max(4 * 1024 * 1024, (int) ($bytes * 0.1)));
+    }
+
     public static function finished(int $id): void
     {
         self::pace_next();

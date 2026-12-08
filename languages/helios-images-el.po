@@ -1,9 +1,9 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Helios Image Optimizer 1.16.1\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/helios-images\n"
-"POT-Creation-Date: 2026-12-04T11:02:29+00:00\n"
-"PO-Revision-Date: 2026-12-04 00:40+0200\n"
+"Project-Id-Version: Helios Image Optimizer 1.17.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/helios-image-optimizer\n"
+"POT-Creation-Date: 2026-12-08T12:14:41+00:00\n"
+"PO-Revision-Date: 2026-12-08 14:15+0200\n"
 "Last-Translator: WPHeroes\n"
 "Language-Team: Greek\n"
 "Language: el\n"
@@ -13,15 +13,10 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. Plugin Name of the plugin
-#: helios-images.php includes/class-settings.php:236
-#: includes/class-settings.php:237 includes/class-settings.php:442
+#: helios-images.php includes/class-settings.php:241
+#: includes/class-settings.php:242 includes/class-settings.php:487
 msgid "Helios Image Optimizer"
 msgstr "Helios Image Optimizer"
-
-#. Plugin URI of the plugin
-#: helios-images.php
-msgid "https://wpheroes.gr/plugins/helios-image-optimizer/"
-msgstr "https://wpheroes.gr/plugins/helios-image-optimizer/"
 
 #. Description of the plugin
 #: helios-images.php
@@ -38,15 +33,15 @@ msgstr ""
 msgid "WPHeroes"
 msgstr "WPHeroes"
 
-#: helios-images.php:137 includes/stoa/class-registry.php:507
+#: helios-images.php:159 includes/stoa/class-registry.php:507
 msgid "Local image conversion, delivery modes, and optimization controls."
 msgstr "Τοπική βελτιστοποίηση εικόνων και έλεγχος εμφάνισης WebP/AVIF."
 
-#: includes/class-converter.php:703 includes/class-settings.php:759
+#: includes/class-converter.php:823 includes/class-settings.php:803
 msgid "Helios"
 msgstr "Helios"
 
-#: includes/class-converter.php:1909
+#: includes/class-converter.php:2056
 msgid ""
 "The processing checkpoint could not be saved. No encoder was started. Ask "
 "your administrator to check database writes."
@@ -55,7 +50,7 @@ msgstr ""
 "κωδικοποίηση. Ζητήστε από τον διαχειριστή να ελέγξει την εγγραφή στη βάση "
 "δεδομένων."
 
-#: includes/class-converter.php:1910
+#: includes/class-converter.php:2057
 msgid ""
 "The image exceeded its processing time limit. Replace it with a smaller file "
 "using Replace image; its attachment ID and URLs are kept."
@@ -64,7 +59,7 @@ msgstr ""
 "εικόνας και δώστε μικρότερο αρχείο. Το αναγνωριστικό και οι διευθύνσεις της "
 "διατηρούνται."
 
-#: includes/class-converter.php:1911
+#: includes/class-converter.php:2058
 msgid ""
 "Safe image processing is unavailable. Open Server checks and ask your host "
 "to enable the isolated PHP worker and its watchdog."
@@ -73,7 +68,7 @@ msgstr ""
 "διακομιστή και ζητήστε από τον πάροχο να ενεργοποιήσει τον απομονωμένο PHP "
 "worker και τον μηχανισμό επιτήρησής του."
 
-#: includes/class-converter.php:1912
+#: includes/class-converter.php:2059
 msgid ""
 "An image replacement was interrupted. Open Replace image to recover it "
 "before optimizing."
@@ -81,23 +76,23 @@ msgstr ""
 "Η αντικατάσταση εικόνας διακόπηκε. Ανοίξτε την Αντικατάσταση εικόνας για "
 "επαναφορά πριν από τη βελτιστοποίηση."
 
-#: includes/class-converter.php:1913
+#: includes/class-converter.php:2060
 msgid "The image is larger than 50 megapixels or 64 MB."
 msgstr "Η εικόνα ξεπερνά τα 50 megapixel ή τα 64 MB."
 
-#: includes/class-converter.php:1914
+#: includes/class-converter.php:2061
 msgid "The server does not have enough PHP memory for this image."
 msgstr "Ο διακομιστής δεν έχει αρκετή μνήμη PHP για αυτή την εικόνα."
 
-#: includes/class-converter.php:1915
+#: includes/class-converter.php:2062
 msgid "CMYK images are left untouched to protect their colours."
 msgstr "Οι εικόνες CMYK δεν αλλάζουν, για να προστατευτούν τα χρώματά τους."
 
-#: includes/class-converter.php:1916
+#: includes/class-converter.php:2063
 msgid "Animated images are left untouched."
 msgstr "Οι κινούμενες εικόνες δεν αλλάζουν."
 
-#: includes/class-converter.php:1917
+#: includes/class-converter.php:2068
 msgid ""
 "The image has a wide-gamut colour profile. Imagick is required to keep its "
 "colours."
@@ -105,7 +100,7 @@ msgstr ""
 "Η εικόνα έχει διευρυμένο χρωματικό προφίλ. Χρειάζεται το Imagick για να "
 "διατηρηθούν τα χρώματά της."
 
-#: includes/class-converter.php:1918
+#: includes/class-converter.php:2069
 msgid ""
 "AVIF skipped because WebP is already small and little processing time "
 "remains."
@@ -113,24 +108,24 @@ msgstr ""
 "Το AVIF παραλείφθηκε. Το WebP είναι ήδη μικρό και απομένει λίγος χρόνος "
 "επεξεργασίας."
 
-#: includes/class-converter.php:1919
+#: includes/class-converter.php:2070
 msgid "AVIF skipped because WebP is as small or smaller."
 msgstr "Το AVIF παραλείφθηκε επειδή το WebP έχει ίδιο ή μικρότερο μέγεθος."
 
-#: includes/class-converter.php:1920
+#: includes/class-converter.php:2071
 msgid ""
 "AVIF skipped because the extra encoding time saved less than 5% over WebP."
 msgstr ""
 "Το AVIF παραλείφθηκε επειδή ο επιπλέον χρόνος κωδικοποίησης έδωσε λιγότερο "
 "από 5% εξοικονόμηση σε σχέση με το WebP."
 
-#: includes/class-converter.php:1921
+#: includes/class-converter.php:2072
 msgid "The verified original is unavailable. The existing files were kept."
 msgstr ""
 "Το επαληθευμένο πρωτότυπο δεν είναι διαθέσιμο. Τα υπάρχοντα αρχεία "
 "διατηρήθηκαν."
 
-#: includes/class-converter.php:1922
+#: includes/class-converter.php:2073
 msgid ""
 "This format cannot preserve the image colour profile with the installed "
 "Imagick codecs. The original and supported formats are kept."
@@ -139,7 +134,7 @@ msgstr ""
 "εγκατεστημένους κωδικοποιητές Imagick. Το πρωτότυπο και οι υποστηριζόμενες "
 "μορφές διατηρούνται."
 
-#: includes/class-converter.php:1923
+#: includes/class-converter.php:2074
 msgid ""
 "The file changed outside Helios. Optimize this image individually to accept "
 "the new file."
@@ -147,11 +142,11 @@ msgstr ""
 "Το αρχείο άλλαξε εκτός Helios. Βελτιστοποιήστε τη συγκεκριμένη εικόνα για να "
 "αποδεχτείτε το νέο αρχείο."
 
-#: includes/class-converter.php:1924
+#: includes/class-converter.php:2075
 msgid "A verified backup could not be created or confirmed."
 msgstr "Δεν ήταν δυνατή η δημιουργία ή η επιβεβαίωση ασφαλούς αντιγράφου."
 
-#: includes/class-converter.php:1925
+#: includes/class-converter.php:2076
 msgid ""
 "An older backup has no Helios record, so Helios cannot tell which file is "
 "the original. That file was left as it is."
@@ -159,7 +154,7 @@ msgstr ""
 "Υπάρχει παλιό αντίγραφο χωρίς καταγραφή του Helios, οπότε δεν είναι βέβαιο "
 "ποιο αρχείο είναι το πρωτότυπο. Το αρχείο έμεινε ως έχει."
 
-#: includes/class-converter.php:1926
+#: includes/class-converter.php:2077
 msgid ""
 "The files changed since they were shown. Reload the page and compare them "
 "again."
@@ -167,7 +162,7 @@ msgstr ""
 "Τα αρχεία άλλαξαν από τότε που εμφανίστηκαν. Φορτώστε ξανά τη σελίδα και "
 "συγκρίνετέ τα."
 
-#: includes/class-converter.php:1927
+#: includes/class-converter.php:2078
 msgid ""
 "The older file has other dimensions or another type, so it cannot replace "
 "the image."
@@ -175,46 +170,46 @@ msgstr ""
 "Το παλιό αρχείο έχει άλλες διαστάσεις ή τύπο, οπότε δεν μπορεί να "
 "αντικαταστήσει την εικόνα."
 
-#: includes/class-converter.php:1928
+#: includes/class-converter.php:2079
 msgid "A restore was interrupted. Retry the restore first."
 msgstr "Μια επαναφορά διακόπηκε. Επαναλάβετε πρώτα την επαναφορά."
 
-#: includes/class-converter.php:1929
+#: includes/class-converter.php:2080
 msgid "Another process is working on this image."
 msgstr "Μια άλλη διεργασία επεξεργάζεται αυτή την εικόνα."
 
-#: includes/class-converter.php:1930
+#: includes/class-converter.php:2081
 msgid "The image file is missing, read-only or not supported."
 msgstr "Το αρχείο λείπει, είναι μόνο για ανάγνωση ή δεν υποστηρίζεται."
 
-#: includes/class-converter.php:1931
+#: includes/class-converter.php:2082
 msgid "A thumbnail file is missing. Regenerate thumbnails and try again."
 msgstr ""
 "Λείπει μια μικρογραφία. Δημιουργήστε ξανά τις μικρογραφίες και δοκιμάστε "
 "πάλι."
 
-#: includes/class-converter.php:1932
+#: includes/class-converter.php:2083
 msgid "The file is not a valid image of its declared type."
 msgstr "Το αρχείο δεν είναι έγκυρη εικόνα του τύπου που δηλώνει."
 
-#: includes/class-converter.php:1933
+#: includes/class-converter.php:2084
 msgid "A WebP or AVIF copy could not be created."
 msgstr "Δεν ήταν δυνατή η δημιουργία αντιγράφου WebP ή AVIF."
 
-#: includes/class-converter.php:1934
+#: includes/class-converter.php:2085
 msgid "The server image library could not encode this file."
 msgstr ""
 "Η βιβλιοθήκη εικόνων του διακομιστή δεν μπόρεσε να κωδικοποιήσει το αρχείο."
 
-#: includes/class-converter.php:1935
+#: includes/class-converter.php:2086
 msgid "The image is in an excluded folder."
 msgstr "Η εικόνα βρίσκεται σε φάκελο που έχει εξαιρεθεί."
 
-#: includes/class-converter.php:1936
+#: includes/class-converter.php:2087
 msgid "The disk is almost full. Free some space and try again."
 msgstr "Ο δίσκος είναι σχεδόν γεμάτος. Ελευθερώστε χώρο και δοκιμάστε ξανά."
 
-#: includes/class-converter.php:1937
+#: includes/class-converter.php:2088
 msgid ""
 "The server interrupted image processing. Automatic retries are stopped. Use "
 "Replace image to provide a smaller file without changing site links."
@@ -223,53 +218,53 @@ msgstr ""
 "σταμάτησαν. Χρησιμοποιήστε την Αντικατάσταση εικόνας για μικρότερο αρχείο, "
 "χωρίς αλλαγή των συνδέσμων του ιστοτόπου."
 
-#: includes/class-converter.php:1938
+#: includes/class-converter.php:2089
 msgid "You are not allowed to edit this image."
 msgstr "Δεν έχετε δικαίωμα επεξεργασίας αυτής της εικόνας."
 
-#: includes/class-converter.php:1950
+#: includes/class-converter.php:2101
 msgid "Restore interrupted. Retry restore to complete recovery."
 msgstr "Η επαναφορά διακόπηκε. Επαναλάβετέ την για να ολοκληρωθεί."
 
-#: includes/class-converter.php:1959 includes/class-settings.php:2063
+#: includes/class-converter.php:2110 includes/class-settings.php:2330
 msgid "Not optimized yet"
 msgstr "Δεν έχει βελτιστοποιηθεί"
 
-#: includes/class-converter.php:1959 includes/class-library-review.php:280
-#: includes/class-queue-policy.php:96 includes/class-settings.php:2063
+#: includes/class-converter.php:2110 includes/class-library-review.php:280
+#: includes/class-queue-policy.php:110 includes/class-settings.php:2330
 msgid "Left unchanged"
 msgstr "Έμεινε ως έχει"
 
-#: includes/class-converter.php:1972
+#: includes/class-converter.php:2123
 msgid "to"
 msgstr "σε"
 
 #. translators: %d: number of image files.
-#: includes/class-converter.php:1976
+#: includes/class-converter.php:2127
 #, php-format
 msgid "%d file"
 msgid_plural "%d files"
 msgstr[0] "%d αρχείο"
 msgstr[1] "%d αρχεία"
 
-#: includes/class-converter.php:1998
+#: includes/class-converter.php:2149
 msgid "smaller for modern browsers"
 msgstr "μικρότερη για σύγχρονους browsers"
 
-#: includes/class-converter.php:1998
+#: includes/class-converter.php:2149
 msgid "smaller files"
 msgstr "μικρότερα αρχεία"
 
-#: includes/class-converter.php:2004
+#: includes/class-converter.php:2155
 msgid "Visitors download"
 msgstr "Οι επισκέπτες κατεβάζουν"
 
-#: includes/class-converter.php:2005
+#: includes/class-converter.php:2156
 msgid "JPEG, PNG or WebP files"
 msgstr "Αρχεία JPEG, PNG ή WebP"
 
 #. translators: %d: number of image files.
-#: includes/class-converter.php:2007
+#: includes/class-converter.php:2158
 #, php-format
 msgid "All sizes (%d file)"
 msgid_plural "All sizes (%d files)"
@@ -277,42 +272,42 @@ msgstr[0] "Όλα τα μεγέθη (%d αρχείο)"
 msgstr[1] "Όλα τα μεγέθη (%d αρχεία)"
 
 #. translators: %s: image format.
-#: includes/class-converter.php:2034
+#: includes/class-converter.php:2185
 #, php-format
 msgid "Original %s"
 msgstr "Αρχικό %s"
 
 #. translators: %s: image format.
-#: includes/class-converter.php:2037
+#: includes/class-converter.php:2188
 #, php-format
 msgid "%s now"
 msgstr "%s τώρα"
 
-#: includes/class-converter.php:2049
+#: includes/class-converter.php:2200
 msgid "Not used: turned off"
 msgstr "Δεν χρησιμοποιείται: είναι κλειστό"
 
-#: includes/class-converter.php:2051
+#: includes/class-converter.php:2202
 msgid "Not supported by this server"
 msgstr "Δεν υποστηρίζεται από τον διακομιστή"
 
-#: includes/class-converter.php:2053
+#: includes/class-converter.php:2204
 msgid "Turned off"
 msgstr "Είναι κλειστό"
 
-#: includes/class-converter.php:2057
+#: includes/class-converter.php:2208
 msgid "Not kept: it was not smaller"
 msgstr "Δεν κρατήθηκε: δεν ήταν μικρότερο"
 
-#: includes/class-converter.php:2059
+#: includes/class-converter.php:2210
 msgid "Created after you choose"
 msgstr "Θα δημιουργηθεί μετά την επιλογή"
 
-#: includes/class-converter.php:2059
+#: includes/class-converter.php:2210
 msgid "Not created yet"
 msgstr "Δεν έχει δημιουργηθεί ακόμη"
 
-#: includes/class-converter.php:2094
+#: includes/class-converter.php:2245
 msgid "Full-size image"
 msgstr "Εικόνα πλήρους μεγέθους"
 
@@ -368,82 +363,82 @@ msgstr "Σε αναμονή βελτιστοποίησης"
 msgid "Need attention"
 msgstr "Χρειάζονται προσοχή"
 
-#: includes/class-dashboard.php:83
+#: includes/class-dashboard.php:86
 msgid "Some images need attention. Open Helios to review them."
 msgstr "Κάποιες εικόνες χρειάζονται προσοχή. Ανοίξτε το Helios για έλεγχο."
 
-#: includes/class-dashboard.php:86
+#: includes/class-dashboard.php:89
 msgid "Open Helios"
 msgstr "Άνοιγμα Helios"
 
+#: includes/class-dashboard.php:89 includes/class-existing-resize-admin.php:141
 #: includes/class-first-run.php:142
-#: includes/class-dashboard.php:86
 msgid "Media Library"
 msgstr "Βιβλιοθήκη πολυμέσων"
 
-#: includes/class-dashboard.php:104
+#: includes/class-dashboard.php:107
 msgid "Image downloads for visitors"
 msgstr "Λήψεις εικόνων από επισκέπτες"
 
-#: includes/class-dashboard.php:106
+#: includes/class-dashboard.php:109
 msgid "Preparing statistics. Refresh shortly; images are not being recompressed."
 msgstr "Ετοιμάζονται τα στατιστικά. Ανανεώστε σε λίγο· οι εικόνες δεν συμπιέζονται ξανά."
 
-#: includes/class-dashboard.php:108
+#: includes/class-dashboard.php:111
 msgid "Optimize images to see estimated download savings."
 msgstr "Βελτιστοποιήστε εικόνες για να δείτε την εκτιμώμενη εξοικονόμηση στις λήψεις."
 
-#: includes/class-dashboard.php:112
+#: includes/class-dashboard.php:115
 msgid "less data to download (estimate)"
 msgstr "λιγότερα δεδομένα στις λήψεις (εκτίμηση)"
 
-#: includes/class-dashboard.php:115
+#: includes/class-dashboard.php:118
 msgid "Before optimization"
 msgstr "Πριν τη βελτιστοποίηση"
 
-#: includes/class-dashboard.php:116
+#: includes/class-dashboard.php:119
 msgid "With Helios (estimated)"
 msgstr "Με το Helios (εκτίμηση)"
 
 #. translators: 1: total download savings, 2: the part saved by WebP and AVIF.
-#: includes/class-dashboard.php:121
+#: includes/class-dashboard.php:124
 #, php-format
 msgid "%1$s less to download, including %2$s saved by WebP/AVIF."
 msgstr "Συνολικά %1$s λιγότερα, από τα οποία %2$s χάρη σε WebP/AVIF."
 
 #. translators: %s: total download savings.
-#: includes/class-dashboard.php:124
+#: includes/class-dashboard.php:127
 #, php-format
 msgid "%s less to download from compression. WebP/AVIF delivery is off."
 msgstr "%s λιγότερα χάρη στη συμπίεση. Η προβολή WebP/AVIF είναι απενεργοποιημένη."
 
-#: includes/class-dashboard.php:127
+#: includes/class-dashboard.php:130
 msgid "How these savings are estimated"
 msgstr "Πώς υπολογίζεται η εκτίμηση"
 
 #. translators: %s: recorded attachment count.
-#: includes/class-dashboard.php:129
+#: includes/class-dashboard.php:132
 #, php-format
 msgid "Helios counts each file once across %s recorded images and their thumbnails, using the formats selected in your delivery settings. Actual downloads vary by page, browser and cache."
 msgstr "Το Helios υπολογίζει το μέγεθος κάθε αρχείου μία φορά, για %s καταγεγραμμένες εικόνες και τις μικρογραφίες τους, με βάση τις ρυθμίσεις προβολής. Οι πραγματικές λήψεις διαφέρουν ανά σελίδα, πρόγραμμα περιήγησης και προσωρινή μνήμη."
 
-#: includes/class-delivery-audit.php:25
+#: includes/class-delivery-audit.php:28
 msgid "Helios delivery sample"
 msgstr "Δείγμα παράδοσης Helios"
 
-#: includes/class-delivery-audit.php:25
+#: includes/class-delivery-audit.php:28
 msgid "Checking selected pages…"
 msgstr "Ελέγχονται οι επιλεγμένες σελίδες…"
 
-#: includes/class-delivery-audit.php:25
+#: includes/class-delivery-audit.php:29
 msgid "Check stopped. Review the error and try again."
 msgstr "Ο έλεγχος σταμάτησε. Δείτε το σφάλμα και δοκιμάστε ξανά."
 
-#: includes/class-delivery-audit.php:36
+#: includes/class-delivery-audit.php:45
 msgid "This image or size is not available."
 msgstr "Αυτή η εικόνα ή διάσταση δεν είναι διαθέσιμη."
 
-#: includes/class-delivery-audit.php:39
+#: includes/class-delivery-audit.php:48
 msgid ""
 "Could not add this size. Check for an existing size, a pending image action "
 "or a server limit."
@@ -451,7 +446,7 @@ msgstr ""
 "Δεν προστέθηκε το μέγεθος. Ελέγξτε αν υπάρχει ήδη, αν εκκρεμεί εργασία στην "
 "εικόνα ή αν ισχύει όριο του διακομιστή."
 
-#: includes/class-delivery-audit.php:41
+#: includes/class-delivery-audit.php:50
 msgid ""
 "Responsive size ready. Run the page check again to see what the browser "
 "selects."
@@ -460,71 +455,71 @@ msgstr ""
 "επιλέγει ο browser."
 
 #. translators: %d: optional new responsive size width in pixels.
-#: includes/class-delivery-audit.php:54
+#: includes/class-delivery-audit.php:63
 #, php-format
 msgid "Add %d px size to this image"
 msgstr "Προσθήκη μεγέθους %d px στην εικόνα"
 
-#: includes/class-delivery-audit.php:76
+#: includes/class-delivery-audit.php:96
 msgid "Enter up to three published page URLs."
 msgstr "Εισαγάγετε έως τρεις διευθύνσεις δημοσιευμένων σελίδων."
 
-#: includes/class-delivery-audit.php:78
+#: includes/class-delivery-audit.php:98
 msgid "Enter one to three published page URLs."
 msgstr "Εισαγάγετε μία έως τρεις διευθύνσεις δημοσιευμένων σελίδων."
 
-#: includes/class-delivery-audit.php:79
+#: includes/class-delivery-audit.php:108
 msgid ""
 "Use canonical published page URLs on this site, without queries or passwords."
 msgstr ""
 "Χρησιμοποιήστε τις κανονικές διευθύνσεις δημοσιευμένων σελίδων αυτού του "
 "ιστοτόπου, χωρίς παραμέτρους ή κωδικούς."
 
-#: includes/class-delivery-audit.php:112
+#: includes/class-delivery-audit.php:156
 msgid "Public HTTP probe failed or was blocked."
 msgstr "Το δημόσιο αίτημα ελέγχου HTTP απέτυχε ή αποκλείστηκε."
 
-#: includes/class-delivery-audit.php:127
+#: includes/class-delivery-audit.php:181 includes/class-delivery-audit.php:292
 msgid "Expired or invalid page sample."
 msgstr "Το δείγμα σελίδας έληξε ή δεν είναι έγκυρο."
 
-#: includes/class-delivery-audit.php:130
+#: includes/class-delivery-audit.php:184
 msgid "Sample too large."
 msgstr "Το δείγμα είναι πολύ μεγάλο."
 
-#: includes/class-delivery-audit.php:132
+#: includes/class-delivery-audit.php:186
 msgid "At most 12 image observations per page."
 msgstr "Επιτρέπονται έως 12 παρατηρήσεις εικόνων ανά σελίδα."
 
-#: includes/class-delivery-audit.php:166
+#: includes/class-delivery-audit.php:223
 msgid "Private/local destination; public probe blocked."
 msgstr ""
 "Ιδιωτικός ή τοπικός προορισμός. Το δημόσιο αίτημα ελέγχου αποκλείστηκε."
 
-#: includes/class-delivery-audit.php:166
+#: includes/class-delivery-audit.php:223
 msgid "Page probe time budget reached."
 msgstr "Εξαντλήθηκε ο διαθέσιμος χρόνος ελέγχου της σελίδας."
 
-#: includes/class-delivery-audit.php:167
+#: includes/class-delivery-audit.php:224
 msgid "Outside same-site public uploads scope."
 msgstr ""
 "Εκτός του πεδίου ελέγχου των δημόσιων μεταφορτώσεων αυτού του ιστοτόπου."
 
-#: includes/class-delivery-audit.php:176
+#: includes/class-delivery-audit.php:226
 msgid "Selection unknown or outside same-site uploads scope; untested."
 msgstr ""
 "Άγνωστη επιλογή ή εικόνα εκτός των μεταφορτώσεων του ιστοτόπου. Δεν "
 "ελέγχθηκε."
 
-#: includes/class-delivery-audit.php:176
+#: includes/class-delivery-audit.php:226
 msgid "Browser selected a modern URL."
 msgstr "Ο browser επέλεξε διεύθυνση σύγχρονης μορφής."
 
-#: includes/class-delivery-audit.php:176
+#: includes/class-delivery-audit.php:226
 msgid "No unambiguous browser selection observed."
 msgstr "Δεν παρατηρήθηκε σαφής επιλογή του browser."
 
-#: includes/class-delivery-audit.php:176
+#: includes/class-delivery-audit.php:226
 msgid ""
 "Original selected; modern copy exists. Check candidates, browser support and "
 "delivery policy."
@@ -532,13 +527,13 @@ msgstr ""
 "Επιλέχθηκε το αρχικό αρχείο, αλλά υπάρχει σύγχρονο αντίγραφο. Ελέγξτε τις "
 "διαθέσιμες επιλογές, την υποστήριξη του browser και τις ρυθμίσεις παράδοσης."
 
-#: includes/class-delivery-audit.php:176
+#: includes/class-delivery-audit.php:226
 msgid "Original selected; no eligible on-disk modern copy found for this URL."
 msgstr ""
 "Επιλέχθηκε το αρχικό αρχείο. Δεν βρέθηκε κατάλληλο σύγχρονο αντίγραφο στον "
 "δίσκο για αυτή τη διεύθυνση."
 
-#: includes/class-delivery-audit.php:197
+#: includes/class-delivery-audit.php:248
 msgid ""
 "Administrator signed-in browser; anonymous HTTP probes are separate samples. "
 "Up to six images per viewport, first 1000 elements, one page at a time. "
@@ -552,93 +547,97 @@ msgstr ""
 "Resource Timing σημαίνουν άγνωστο μέγεθος λήψης."
 
 #. translators: 1: sample viewport width in CSS pixels, 2: pixel density used for the size recommendation.
-#: includes/class-delivery-audit.php:273
+#: includes/class-delivery-audit.php:373
 #, php-format
 msgid "Viewport: %1$d px · sizing at %2$s× density"
 msgstr "Πλάτος προβολής: %1$d px · υπολογισμός για πυκνότητα %2$s×"
 
-#: includes/class-delivery-audit.php:279 includes/class-delivery-audit.php:282
+#: includes/class-delivery-audit.php:379 includes/class-delivery-audit.php:382
 msgid "unknown"
 msgstr "άγνωστο"
 
-#: includes/class-delivery-audit.php:280
+#: includes/class-delivery-audit.php:380
 msgid "untested"
 msgstr "δεν ελέγχθηκε"
 
-#: includes/class-delivery-audit.php:281
+#: includes/class-delivery-audit.php:381
 msgid "Image"
 msgstr "Εικόνα"
 
-#: includes/class-delivery-audit.php:281
+#: includes/class-delivery-audit.php:381
 msgid "Inline background"
 msgstr "Ενσωματωμένο φόντο"
 
-#: includes/class-delivery-audit.php:281
+#: includes/class-delivery-audit.php:381
+#: includes/class-delivery-baseline.php:212
 msgid "Sample verified"
 msgstr "Το δείγμα επαληθεύτηκε"
 
-#: includes/class-delivery-audit.php:281
+#: includes/class-delivery-audit.php:381
+#: includes/class-delivery-baseline.php:215
 msgid "Untested"
 msgstr "Δεν ελέγχθηκε"
 
-#: includes/class-delivery-audit.php:281 includes/class-settings.php:773
+#: includes/class-delivery-audit.php:381
+#: includes/class-delivery-baseline.php:214 includes/class-settings.php:817
 msgid "Unavailable"
 msgstr "Μη διαθέσιμη"
 
-#: includes/class-delivery-audit.php:281
+#: includes/class-delivery-audit.php:381
+#: includes/class-delivery-baseline.php:213
 msgid "Unverified"
 msgstr "Δεν επαληθεύτηκε"
 
-#: includes/class-delivery-audit.php:283
+#: includes/class-delivery-audit.php:383
 msgid "none found"
 msgstr "δεν βρέθηκαν"
 
 #. translators: 1: browser response bytes or unknown, 2: available modern formats; second sentence: public probe format, size and result.
-#: includes/class-delivery-audit.php:285
+#: includes/class-delivery-audit.php:385
 msgid "Selection unknown or outside scope"
 msgstr "Άγνωστη επιλογή ή εκτός πεδίου ελέγχου"
 
 #. translators: 1: browser response bytes or unknown, 2: available modern formats; second sentence: public probe format, size and result.
-#: includes/class-delivery-audit.php:285
+#: includes/class-delivery-audit.php:385
 #, php-format
 msgid "Browser response bytes: %1$s. Modern files on disk: %2$s."
 msgstr "Δεδομένα απόκρισης browser: %1$s. Σύγχρονα αρχεία στον δίσκο: %2$s."
 
 #. translators: 1: browser response bytes or unknown, 2: available modern formats; second sentence: public probe format, size and result.
-#: includes/class-delivery-audit.php:285
+#: includes/class-delivery-audit.php:385
 #, php-format
 msgid "Separate public probe: %1$s · %2$s · %3$s."
 msgstr "Ξεχωριστό δημόσιο αίτημα ελέγχου: %1$s · %2$s · %3$s."
 
 #. translators: 1: browser response bytes or unknown, 2: available modern formats; second sentence: public probe format, size and result.
-#: includes/class-delivery-audit.php:285
+#: includes/class-delivery-audit.php:385
 msgid "Detailed request evidence"
 msgstr "Αναλυτικά στοιχεία αιτήματος"
 
-#: includes/class-delivery-audit.php:288
+#: includes/class-delivery-audit.php:388
 msgid "No images observed within this sample. Content is untested."
 msgstr ""
 "Δεν παρατηρήθηκαν εικόνες σε αυτό το δείγμα. Το περιεχόμενο δεν έχει "
 "ελεγχθεί."
 
-#: includes/class-delivery-audit.php:293
+#: includes/class-delivery-audit.php:393
 msgid "LCP was not observed in this browser sample."
 msgstr "Δεν καταγράφηκε LCP σε αυτό το δείγμα του browser."
 
 #. translators: %s: lab observation time, in seconds.
-#: includes/class-delivery-audit.php:295
+#: includes/class-delivery-audit.php:395
 #, php-format
 msgid "Observed LCP: text at %s s."
 msgstr "Καταγεγραμμένο LCP: κείμενο στα %s δευτ."
 
 #. translators: %s: lab observation time, in seconds.
-#: includes/class-delivery-audit.php:295
+#: includes/class-delivery-audit.php:395
 #, php-format
 msgid "Observed LCP: image at %s s."
 msgstr "Καταγεγραμμένο LCP: εικόνα στα %s δευτ."
 
 #. translators: 1 and 2: selected file width and height; 3 and 4: suggested width and height.
-#: includes/class-delivery-audit.php:305
+#: includes/class-delivery-audit.php:405
 #, php-format
 msgid "Oversized image: %1$d × %2$d px. Aim for %3$d × %4$d px here."
 msgstr ""
@@ -646,14 +645,14 @@ msgstr ""
 "× %4$d px."
 
 #. translators: %s: approximate byte savings based on a pixel-area estimate.
-#: includes/class-delivery-audit.php:308
+#: includes/class-delivery-audit.php:408
 #, php-format
 msgid "Potential saving: about %s. Actual savings depend on encoding."
 msgstr ""
 "Πιθανή εξοικονόμηση: περίπου %s. Η πραγματική εξαρτάται από την κωδικοποίηση."
 
 #. translators: %d: existing smaller responsive image candidate width in pixels.
-#: includes/class-delivery-audit.php:312
+#: includes/class-delivery-audit.php:412
 #, php-format
 msgid ""
 "A %d px candidate is already listed. Check whether sizes matches the "
@@ -662,7 +661,7 @@ msgstr ""
 "Υπάρχει ήδη έκδοση %d px. Ελέγξτε αν το sizes αντιστοιχεί στο πλάτος "
 "εμφάνισης."
 
-#: includes/class-delivery-audit.php:314
+#: includes/class-delivery-audit.php:414
 msgid ""
 "No smaller suitable candidate was observed. Review responsive sizes for this "
 "image."
@@ -670,14 +669,14 @@ msgstr ""
 "Δεν εντοπίστηκε κατάλληλο μικρότερο αρχείο. Ελέγξτε τα διαθέσιμα μεγέθη της "
 "εικόνας."
 
-#: includes/class-delivery-audit.php:320
+#: includes/class-delivery-audit.php:420
 msgid ""
 "This LCP image uses lazy loading. Test eager loading on this image only."
 msgstr ""
 "Η εικόνα LCP φορτώνει με καθυστέρηση λόγω lazy loading. Δοκιμάστε άμεση "
 "φόρτωση μόνο σε αυτή την εικόνα."
 
-#: includes/class-delivery-audit.php:321
+#: includes/class-delivery-audit.php:421
 msgid ""
 "This LCP image was requested late. Check how it is discovered before testing "
 "fetchpriority or preload. Check for an existing preload first."
@@ -687,23 +686,23 @@ msgstr ""
 "ήδη preload."
 
 #. translators: 1: discovery delay, 2: request duration, 3: render delay, in milliseconds.
-#: includes/class-delivery-audit.php:323
+#: includes/class-delivery-audit.php:428
 msgid "LCP timing details"
 msgstr "Χρόνοι LCP"
 
 #. translators: 1: discovery delay, 2: request duration, 3: render delay, in milliseconds.
-#: includes/class-delivery-audit.php:323
+#: includes/class-delivery-audit.php:428
 #, php-format
 msgid "Discovery: %1$d ms · request: %2$d ms · render delay: %3$d ms"
 msgstr ""
 "Έναρξη αιτήματος: %1$d ms · διάρκεια: %2$d ms · καθυστέρηση εμφάνισης: %3$d "
 "ms"
 
-#: includes/class-delivery-audit.php:333
+#: includes/class-delivery-audit.php:439
 msgid "Check delivery on selected pages"
 msgstr "Έλεγχος παράδοσης σε επιλεγμένες σελίδες"
 
-#: includes/class-delivery-audit.php:334
+#: includes/class-delivery-audit.php:440
 msgid ""
 "See which images this browser selects and compare them with a separate "
 "public check. Review image sizes and LCP at mobile and desktop widths."
@@ -712,17 +711,17 @@ msgstr ""
 "δημόσιο έλεγχο. Ελέγξτε μεγέθη εικόνων και LCP σε πλάτος κινητού και "
 "υπολογιστή."
 
-#: includes/class-delivery-audit.php:336
+#: includes/class-delivery-audit.php:442
 msgid "Enter up to 3 published page URLs from this site, one per line."
 msgstr ""
 "Εισαγάγετε έως 3 URL δημοσιευμένων σελίδων αυτού του ιστοτόπου, ένα ανά "
 "γραμμή."
 
-#: includes/class-delivery-audit.php:337
+#: includes/class-delivery-audit.php:443
 msgid "Click Check selected pages and wait for the results."
 msgstr "Πατήστε «Έλεγχος επιλεγμένων σελίδων» και περιμένετε τα αποτελέσματα."
 
-#: includes/class-delivery-audit.php:338
+#: includes/class-delivery-audit.php:444
 msgid ""
 "Review any original-format images. If you change delivery or clear caches, "
 "run the check again."
@@ -730,7 +729,7 @@ msgstr ""
 "Ελέγξτε όσες εικόνες εμφανίζονται στην αρχική μορφή. Μετά από αλλαγές στην "
 "παράδοση ή καθαρισμό cache, επαναλάβετε τον έλεγχο."
 
-#: includes/class-delivery-audit.php:340
+#: includes/class-delivery-audit.php:446
 msgid ""
 "Pages load normally while you are signed in, including their third-party "
 "assets. Choose pages you trust."
@@ -738,11 +737,11 @@ msgstr ""
 "Οι σελίδες ανοίγουν κανονικά με τη σύνδεσή σας, μαζί με περιεχόμενο τρίτων. "
 "Επιλέξτε σελίδες που εμπιστεύεστε."
 
-#: includes/class-delivery-audit.php:341
+#: includes/class-delivery-audit.php:447
 msgid "How the page check works"
 msgstr "Πώς λειτουργεί ο έλεγχος σελίδων"
 
-#: includes/class-delivery-audit.php:342
+#: includes/class-delivery-audit.php:448
 msgid ""
 "Each viewport loads in a same-site frame for up to 10 seconds. LCP is a lab "
 "observation. The separate public check allows 12 uploads URLs, 2 MB per "
@@ -753,11 +752,11 @@ msgstr ""
 "έλεγχος περιορίζεται σε 12 URL εικόνων, 2 MB ανά απόκριση και 12 "
 "δευτερόλεπτα ανά σελίδα."
 
-#: includes/class-delivery-audit.php:344
+#: includes/class-delivery-audit.php:450
 msgid "Published page URLs"
 msgstr "Διευθύνσεις δημοσιευμένων σελίδων"
 
-#: includes/class-delivery-audit.php:346
+#: includes/class-delivery-audit.php:452
 msgid "Check selected pages"
 msgstr "Έλεγχος επιλεγμένων σελίδων"
 
@@ -876,23 +875,23 @@ msgstr "ρητές διευθύνσεις σύγχρονων μορφών στο
 msgid "original background URL only"
 msgstr "μόνο αρχική διεύθυνση φόντου"
 
-#: includes/class-library-references.php:23
+#: includes/class-library-references.php:108
 msgid "Attachment parent"
 msgstr "Γονικό περιεχόμενο συνημμένου"
 
-#: includes/class-library-references.php:50
+#: includes/class-library-references.php:135
 msgid "Stored content or inline CSS"
 msgstr "Αποθηκευμένο περιεχόμενο ή ενσωματωμένο CSS"
 
-#: includes/class-library-references.php:60
+#: includes/class-library-references.php:145
 msgid "Featured image"
 msgstr "Προτεινόμενη εικόνα"
 
-#: includes/class-library-references.php:63
+#: includes/class-library-references.php:148
 msgid "Product gallery"
 msgstr "Συλλογή εικόνων προϊόντος"
 
-#: includes/class-library-references.php:67
+#: includes/class-library-references.php:152
 msgid "Possible Elementor reference"
 msgstr "Πιθανή αναφορά από Elementor"
 
@@ -954,7 +953,7 @@ msgstr "Πανομοιότυπα αρχεία σε διαφορετικές δι
 msgid "Images with Helios-created sizes"
 msgstr "Εικόνες με μεγέθη που δημιούργησε το Helios"
 
-#: includes/class-library-review.php:70 includes/class-settings.php:539
+#: includes/class-library-review.php:70 includes/class-settings.php:587
 msgid "Image library review"
 msgstr "Έλεγχος βιβλιοθήκης εικόνων"
 
@@ -975,7 +974,7 @@ msgid "Storage inventory"
 msgstr "Απογραφή αποθήκευσης"
 
 #: includes/class-library-review.php:75 includes/class-library-review.php:283
-#: includes/class-settings.php:638
+#: includes/class-settings.php:682
 msgid "Image action history"
 msgstr "Ιστορικό ενεργειών εικόνων"
 
@@ -1107,7 +1106,7 @@ msgstr "Ορισμένα αρχεία σε αυτή την εγγραφή δεν
 msgid "Review usage and duplicates"
 msgstr "Έλεγχος χρήσης και διπλότυπων"
 
-#: includes/class-library-review.php:187 includes/class-settings.php:2093
+#: includes/class-library-review.php:187 includes/class-settings.php:2364
 msgid "View history"
 msgstr "Προβολή ιστορικού"
 
@@ -1119,9 +1118,9 @@ msgstr "Προεπισκόπηση εκκαθάρισης μεγέθους"
 msgid "Open replacement recovery"
 msgstr "Άνοιγμα ανάκτησης αντικατάστασης"
 
-#: includes/class-library-review.php:192 includes/class-replacement.php:350
-#: includes/class-replacement.php:387 includes/class-settings.php:1617
-#: includes/class-settings.php:2072
+#: includes/class-library-review.php:192 includes/class-replacement.php:409
+#: includes/class-replacement.php:455 includes/class-settings.php:1802
+#: includes/class-settings.php:2339
 msgid "Replace image"
 msgstr "Αντικατάσταση εικόνας"
 
@@ -1280,12 +1279,12 @@ msgstr "Διαχείριση WordPress"
 msgid "Automatic upload"
 msgstr "Αυτόματη μεταφόρτωση"
 
-#: includes/class-library-review.php:280 includes/class-settings.php:299
-#: includes/class-settings.php:2065
+#: includes/class-library-review.php:280 includes/class-settings.php:304
+#: includes/class-settings.php:2332
 msgid "Optimized"
 msgstr "Βελτιστοποιημένη"
 
-#: includes/class-library-review.php:280 includes/class-settings.php:2065
+#: includes/class-library-review.php:280 includes/class-settings.php:2332
 msgid "Partly optimized"
 msgstr "Μερικώς βελτιστοποιημένη"
 
@@ -1327,23 +1326,27 @@ msgstr "Χρήστης #%d"
 msgid "Full-size file: %1$s → %2$s · %3$s seconds"
 msgstr "Αρχείο πλήρους μεγέθους: %1$s → %2$s · %3$s δευτερόλεπτα"
 
-#: includes/class-library-review.php:309 includes/class-settings.php:577
-#: includes/class-settings.php:1914
+#: includes/class-library-review.php:309
+#: includes/class-settings-profile.php:270 includes/class-settings.php:621
+#: includes/class-settings.php:2181
 msgid "Balanced"
 msgstr "Ισορροπημένη"
 
-#: includes/class-library-review.php:309 includes/class-settings.php:578
-#: includes/class-settings.php:1915
+#: includes/class-library-review.php:309
+#: includes/class-settings-profile.php:270 includes/class-settings.php:622
+#: includes/class-settings.php:2182
 msgid "Maximum savings"
 msgstr "Μέγιστη μείωση"
 
-#: includes/class-library-review.php:310 includes/class-settings.php:579
-#: includes/class-settings.php:1916
+#: includes/class-library-review.php:310
+#: includes/class-settings-profile.php:270 includes/class-settings.php:623
+#: includes/class-settings.php:2183
 msgid "Lossless"
 msgstr "Χωρίς απώλειες"
 
-#: includes/class-library-review.php:310 includes/class-settings.php:580
-#: includes/class-settings.php:1917
+#: includes/class-library-review.php:310
+#: includes/class-settings-profile.php:270 includes/class-settings.php:624
+#: includes/class-settings.php:2184
 msgid "Custom quality"
 msgstr "Προσαρμοσμένη ποιότητα"
 
@@ -1351,11 +1354,11 @@ msgstr "Προσαρμοσμένη ποιότητα"
 msgid "Older actions"
 msgstr "Παλιότερες ενέργειες"
 
-#: includes/class-page-cache.php:164
+#: includes/class-page-cache.php:172
 msgid "Refresh affected caches"
 msgstr "Ανανέωση σχετικών cache"
 
-#: includes/class-page-cache.php:165
+#: includes/class-page-cache.php:173
 msgid ""
 "Helios requests a refresh for changed image URLs and known affected pages. "
 "It does not clear the whole site."
@@ -1363,28 +1366,28 @@ msgstr ""
 "Το Helios ζητά ανανέωση για εικόνες που άλλαξαν και γνωστές σελίδες που τις "
 "χρησιμοποιούν. Δεν καθαρίζει ολόκληρο τον ιστότοπο."
 
-#: includes/class-page-cache.php:167
+#: includes/class-page-cache.php:175
 msgid "Check the pages where the changed images appear."
 msgstr "Ελέγξτε τις σελίδες όπου εμφανίζονται οι εικόνες που άλλαξαν."
 
-#: includes/class-page-cache.php:168
+#: includes/class-page-cache.php:176
 msgid ""
 "If old images remain, review the cache status and retry the listed URLs."
 msgstr ""
 "Αν βλέπετε ακόμη παλιές εικόνες, ελέγξτε την κατάσταση cache και επαναλάβετε "
 "για τα URL της λίστας."
 
-#: includes/class-page-cache.php:169
+#: includes/class-page-cache.php:177
 msgid "Run the page check again to confirm fresh images are served."
 msgstr ""
 "Επαναλάβετε τον έλεγχο σελίδων για να επιβεβαιώσετε ότι εμφανίζονται οι νέες "
 "εικόνες."
 
-#: includes/class-page-cache.php:171
+#: includes/class-page-cache.php:179
 msgid "Cache coverage and limitations"
 msgstr "Κάλυψη και περιορισμοί cache"
 
-#: includes/class-page-cache.php:172
+#: includes/class-page-cache.php:180
 msgid ""
 "Unknown pages, external caches and browser caches may need a manual refresh. "
 "Delivery setting changes also require checking cached HTML. An accepted "
@@ -1396,37 +1399,37 @@ msgstr ""
 "αποθηκευμένο HTML. Η αποδοχή ενός αιτήματος ανανέωσης δεν επιβεβαιώνει νέο "
 "περιεχόμενο. Τα στοιχεία πρόσβασης CDN και οι χρόνοι cache δεν αλλάζουν."
 
-#: includes/class-page-cache.php:175
+#: includes/class-page-cache.php:183
 msgid "Queued"
 msgstr "Στην ουρά"
 
-#: includes/class-page-cache.php:175
+#: includes/class-page-cache.php:183
 msgid "Retry queued"
 msgstr "Επανάληψη στην ουρά"
 
-#: includes/class-page-cache.php:175
+#: includes/class-page-cache.php:183
 msgid "Failed; review or retry"
 msgstr "Απέτυχε. Ελέγξτε ή δοκιμάστε ξανά"
 
-#: includes/class-page-cache.php:175
+#: includes/class-page-cache.php:183
 msgid "No supported adapter"
 msgstr "Δεν υπάρχει υποστηριζόμενος μηχανισμός cache"
 
-#: includes/class-page-cache.php:175
+#: includes/class-page-cache.php:183
 msgid "Sent to cache adapters; verification required"
 msgstr "Στάλθηκε στους μηχανισμούς cache. Απαιτείται επαλήθευση"
 
 #. translators: 1: URL count, 2: adapter dispatch state, 3: attempt number.
-#: includes/class-page-cache.php:177
+#: includes/class-page-cache.php:185
 #, php-format
 msgid "Latest plan: %1$d URLs · %2$s · attempt %3$d."
 msgstr "Τελευταίο πλάνο: %1$d διευθύνσεις · %2$s · προσπάθεια %3$d."
 
-#: includes/class-page-cache.php:178
+#: includes/class-page-cache.php:186
 msgid "Cache request evidence"
 msgstr "Στοιχεία αιτήματος cache"
 
-#: includes/class-page-cache.php:180
+#: includes/class-page-cache.php:188
 msgid "Retry these URLs"
 msgstr "Επανάληψη για αυτές τις διευθύνσεις"
 
@@ -1489,11 +1492,11 @@ msgstr "Τεκμηρίωση και αλλαγές"
 msgid "Open Stoa → Helios and review Server checks."
 msgstr "Ανοίξτε Stoa → Helios και δείτε τους «Ελέγχους διακομιστή»."
 
-#: includes/class-plugin-details.php:139 includes/class-settings.php:547
+#: includes/class-plugin-details.php:139
 msgid "Choose compression and formats in Settings, then save."
 msgstr "Επιλέξτε συμπίεση και μορφές στις «Ρυθμίσεις» και αποθηκεύστε."
 
-#: includes/class-plugin-details.php:140 includes/class-settings.php:548
+#: includes/class-plugin-details.php:140
 msgid "Test one image in the Media Library and check how it looks."
 msgstr ""
 "Δοκιμάστε μία εικόνα στη Βιβλιοθήκη Πολυμέσων και ελέγξτε την εμφάνισή της."
@@ -1542,32 +1545,32 @@ msgstr ""
 msgid "Read the version history and release notes"
 msgstr "Δείτε το ιστορικό εκδόσεων και τις αλλαγές"
 
-#: includes/class-queue-policy.php:96
+#: includes/class-queue-policy.php:110
 msgid "Continuing in bounded steps"
 msgstr "Συνέχεια σε περιορισμένα βήματα"
 
-#: includes/class-queue-policy.php:96
+#: includes/class-queue-policy.php:110
 msgid "Waiting for the active worker"
 msgstr "Αναμονή για την ενεργή διεργασία"
 
-#: includes/class-queue-policy.php:96
+#: includes/class-queue-policy.php:110
 msgid "Needs review"
 msgstr "Χρειάζεται έλεγχο"
 
-#: includes/class-queue-policy.php:96
+#: includes/class-queue-policy.php:110
 msgid "Finished with format limitations"
 msgstr "Ολοκληρώθηκε με περιορισμούς μορφών"
 
-#: includes/class-queue-policy.php:96
+#: includes/class-queue-policy.php:110
 msgid "Finished"
 msgstr "Ολοκληρώθηκε"
 
-#: includes/class-queue-policy.php:97
+#: includes/class-queue-policy.php:111
 msgid "Processing result recorded"
 msgstr "Το αποτέλεσμα επεξεργασίας καταγράφηκε"
 
 #. translators: 1: work result, 2: last step seconds, 3: cumulative active seconds.
-#: includes/class-queue-policy.php:100
+#: includes/class-queue-policy.php:114
 #, php-format
 msgid "Latest work: %1$s. Last step %2$s s; cumulative active work %3$s s."
 msgstr ""
@@ -1575,51 +1578,51 @@ msgstr ""
 "%3$s δευτ."
 
 #. translators: %s: next allowed site-local timestamp.
-#: includes/class-queue-policy.php:105
+#: includes/class-queue-policy.php:119
 msgid "Automatic work can continue when WordPress runs its scheduled tasks."
 msgstr ""
 "Η αυτόματη εργασία συνεχίζεται όταν το WordPress εκτελεί τις "
 "προγραμματισμένες εργασίες του."
 
 #. translators: %s: next allowed site-local timestamp.
-#: includes/class-queue-policy.php:105
+#: includes/class-queue-policy.php:119
 #, php-format
 msgid "Next automatic work: %s (site time)."
 msgstr "Επόμενη αυτόματη εργασία: %s (ώρα ιστοτόπου)."
 
-#: includes/class-queue-policy.php:107
+#: includes/class-queue-policy.php:121
 msgid "Processing times"
 msgstr "Χρόνοι επεξεργασίας"
 
-#: includes/class-queue-policy.php:113
+#: includes/class-queue-policy.php:127
 msgid "Queue schedule and pacing"
 msgstr "Ωράριο και ρυθμός ουράς"
 
-#: includes/class-queue-policy.php:115
+#: includes/class-queue-policy.php:129
 msgid "Only start automatic work during this window"
 msgstr "Έναρξη αυτόματων εργασιών μόνο σε αυτό το ωράριο"
 
-#: includes/class-queue-policy.php:116
+#: includes/class-queue-policy.php:130
 msgid "From"
 msgstr "Από"
 
-#: includes/class-queue-policy.php:116
+#: includes/class-queue-policy.php:130
 msgid "Until"
 msgstr "Έως"
 
 #. translators: %s: WordPress site time zone.
-#: includes/class-queue-policy.php:118
+#: includes/class-queue-policy.php:132
 #, php-format
 msgid "Site time zone: %s. Applies to bulk work and background uploads."
 msgstr ""
 "Ζώνη ώρας ιστοτόπου: %s. Ισχύει για μαζική εργασία και μεταφορτώσεις στο "
 "παρασκήνιο."
 
-#: includes/class-queue-policy.php:119
+#: includes/class-queue-policy.php:133
 msgid "Advanced queue controls"
 msgstr "Προχωρημένες ρυθμίσεις ουράς"
 
-#: includes/class-queue-policy.php:120
+#: includes/class-queue-policy.php:134
 msgid ""
 "Windows can cross midnight. Matching start and end times mean all day. "
 "Single-image actions run when you request them."
@@ -1627,19 +1630,19 @@ msgstr ""
 "Το ωράριο μπορεί να περνά τα μεσάνυχτα. Ίδια ώρα έναρξης και λήξης σημαίνει "
 "όλη την ημέρα. Οι μεμονωμένες εικόνες εκτελούνται όταν το ζητήσετε."
 
-#: includes/class-queue-policy.php:121
+#: includes/class-queue-policy.php:135 includes/class-settings-profile.php:228
 msgid "Pause between images (seconds)"
 msgstr "Παύση μεταξύ εικόνων (δευτερόλεπτα)"
 
-#: includes/class-queue-policy.php:121
+#: includes/class-queue-policy.php:135 includes/class-settings-profile.php:229
 msgid "Maximum images started per batch"
 msgstr "Μέγιστες εικόνες που ξεκινούν ανά παρτίδα"
 
-#: includes/class-queue-policy.php:121
+#: includes/class-queue-policy.php:135 includes/class-settings-profile.php:230
 msgid "Stop starting new work after (seconds)"
 msgstr "Διακοπή έναρξης νέας εργασίας μετά από (δευτερόλεπτα)"
 
-#: includes/class-queue-policy.php:124
+#: includes/class-queue-policy.php:138
 msgid ""
 "A running encode finishes within its per-image worker limit. Pauses defer "
 "the next request; PHP does not sleep between images. WP-Cron needs site "
@@ -1650,66 +1653,66 @@ msgstr ""
 "WP-Cron χρειάζεται κίνηση στον ιστότοπο ή προγραμματισμένη εργασία στον "
 "διακομιστή."
 
-#: includes/class-replacement.php:44
+#: includes/class-replacement.php:45
 msgid "This image must be a readable local upload with WordPress metadata."
 msgstr ""
 "Η εικόνα πρέπει να είναι αναγνώσιμο τοπικό αρχείο μεταφόρτωσης με "
 "μεταδεδομένα WordPress."
 
-#: includes/class-replacement.php:47
+#: includes/class-replacement.php:48
 msgid "An image size has an unsafe filename."
 msgstr "Ένα μέγεθος εικόνας έχει μη ασφαλές όνομα αρχείου."
 
-#: includes/class-replacement.php:51
+#: includes/class-replacement.php:52
 msgid "An existing thumbnail has no valid dimensions."
 msgstr "Μια υπάρχουσα μικρογραφία δεν έχει έγκυρες διαστάσεις."
 
-#: includes/class-replacement.php:57
+#: includes/class-replacement.php:58
 msgid "The original image has an unsafe filename."
 msgstr "Το πρωτότυπο έχει μη ασφαλές όνομα αρχείου."
 
-#: includes/class-replacement.php:60
+#: includes/class-replacement.php:61
 msgid "An existing image size cannot be replaced safely."
 msgstr "Ένα υπάρχον μέγεθος εικόνας δεν μπορεί να αντικατασταθεί με ασφάλεια."
 
-#: includes/class-replacement.php:69
+#: includes/class-replacement.php:70
 msgid "The image path is not safe for replacement."
 msgstr "Η διαδρομή της εικόνας δεν είναι ασφαλής για αντικατάσταση."
 
-#: includes/class-replacement.php:72
+#: includes/class-replacement.php:73
 msgid "The image could not be locked."
 msgstr "Δεν ήταν δυνατό το κλείδωμα της εικόνας."
 
-#: includes/class-replacement.php:74
+#: includes/class-replacement.php:75
 msgid "Another process is using this image. Try again shortly."
 msgstr ""
 "Μια άλλη διεργασία χρησιμοποιεί αυτή την εικόνα. Δοκιμάστε ξανά σε λίγο."
 
-#: includes/class-replacement.php:83
+#: includes/class-replacement.php:84
 msgid "The destination is outside local uploads."
 msgstr "Ο προορισμός βρίσκεται εκτός των τοπικών μεταφορτώσεων."
 
-#: includes/class-replacement.php:85
+#: includes/class-replacement.php:86
 msgid "Not enough free disk space for a safe replacement."
 msgstr "Δεν υπάρχει αρκετός ελεύθερος χώρος για ασφαλή αντικατάσταση."
 
-#: includes/class-replacement.php:87
+#: includes/class-replacement.php:88
 msgid "A replacement could not be staged."
 msgstr "Δεν ήταν δυνατή η προετοιμασία της αντικατάστασης."
 
-#: includes/class-replacement.php:112 includes/class-replacement.php:327
+#: includes/class-replacement.php:113 includes/class-replacement.php:386
 msgid "You cannot replace this image."
 msgstr "Δεν επιτρέπεται να αντικαταστήσετε αυτή την εικόνα."
 
-#: includes/class-replacement.php:113
+#: includes/class-replacement.php:115
 msgid "Recover the interrupted replacement first."
 msgstr "Ανακτήστε πρώτα την αντικατάσταση που διακόπηκε."
 
-#: includes/class-replacement.php:114
+#: includes/class-replacement.php:116
 msgid "Choose a regular image file no larger than 10 MB."
 msgstr "Επιλέξτε κανονικό αρχείο εικόνας έως 10 MB."
 
-#: includes/class-replacement.php:116
+#: includes/class-replacement.php:118
 msgid ""
 "Choose the same image format, no larger than 10 MB or 10 megapixels. The "
 "existing image has not changed."
@@ -1717,7 +1720,7 @@ msgstr ""
 "Επιλέξτε την ίδια μορφή εικόνας, έως 10 MB και 10 megapixel. Η υπάρχουσα "
 "εικόνα δεν έχει αλλάξει."
 
-#: includes/class-replacement.php:132
+#: includes/class-replacement.php:134
 msgid ""
 "The replacement also exceeded the processing time limit. Choose a smaller "
 "file; the existing image is unchanged."
@@ -1725,7 +1728,7 @@ msgstr ""
 "Και το νέο αρχείο ξεπέρασε το όριο χρόνου επεξεργασίας. Επιλέξτε μικρότερο "
 "αρχείο. Η υπάρχουσα εικόνα δεν έχει αλλάξει."
 
-#: includes/class-replacement.php:132
+#: includes/class-replacement.php:134
 msgid ""
 "The replacement could not be prepared safely. Check Server checks or choose "
 "another image."
@@ -1733,24 +1736,24 @@ msgstr ""
 "Δεν ήταν δυνατή η ασφαλής προετοιμασία της αντικατάστασης. Δείτε τους "
 "Ελέγχους διακομιστή ή επιλέξτε άλλη εικόνα."
 
-#: includes/class-replacement.php:134
+#: includes/class-replacement.php:136
 msgid "A replacement size failed validation."
 msgstr "Ένα μέγεθος της νέας εικόνας δεν πέρασε την επαλήθευση."
 
-#: includes/class-replacement.php:138
+#: includes/class-replacement.php:140
 msgid "An image ownership record is unsafe."
 msgstr "Μια καταγραφή κυριότητας εικόνας δεν είναι ασφαλής."
 
-#: includes/class-replacement.php:140
+#: includes/class-replacement.php:142
 msgid "Resolve the existing image recovery before replacing it."
 msgstr "Ολοκληρώστε την υπάρχουσα ανάκτηση πριν αντικαταστήσετε την εικόνα."
 
-#: includes/class-replacement.php:143
+#: includes/class-replacement.php:145
 msgid "Choose the correct original backup before replacing this image."
 msgstr ""
 "Επιλέξτε το σωστό αντίγραφο πρωτοτύπου πριν αντικαταστήσετε την εικόνα."
 
-#: includes/class-replacement.php:147
+#: includes/class-replacement.php:149
 msgid ""
 "A modern copy changed outside Helios. Resolve that copy before replacing the "
 "image."
@@ -1758,24 +1761,24 @@ msgstr ""
 "Ένα σύγχρονο αντίγραφο άλλαξε εκτός Helios. Επιλύστε το ζήτημα αυτού του "
 "αντιγράφου πριν αντικαταστήσετε την εικόνα."
 
-#: includes/class-replacement.php:154
+#: includes/class-replacement.php:156
 msgid "The new original backup could not be verified."
 msgstr "Δεν ήταν δυνατή η επαλήθευση του νέου αντιγράφου πρωτοτύπου."
 
-#: includes/class-replacement.php:158
+#: includes/class-replacement.php:160
 msgid "The new ownership record could not be staged."
 msgstr "Δεν ήταν δυνατή η προετοιμασία της νέας καταγραφής κυριότητας."
 
-#: includes/class-replacement.php:163
+#: includes/class-replacement.php:185
 msgid "A replacement path is unsafe."
 msgstr "Μια διαδρομή αντικατάστασης δεν είναι ασφαλής."
 
-#: includes/class-replacement.php:165
+#: includes/class-replacement.php:187
 msgid "Not enough disk space to retain the previous image safely."
 msgstr ""
 "Δεν υπάρχει αρκετός χώρος για ασφαλή διατήρηση της προηγούμενης εικόνας."
 
-#: includes/class-replacement.php:172 includes/class-replacement.php:184
+#: includes/class-replacement.php:194 includes/class-replacement.php:207
 msgid ""
 "Replacement preparation exceeded the time limit. The current image is "
 "unchanged."
@@ -1783,78 +1786,78 @@ msgstr ""
 "Η προετοιμασία της αντικατάστασης ξεπέρασε το χρονικό όριο. Η τρέχουσα "
 "εικόνα δεν έχει αλλάξει."
 
-#: includes/class-replacement.php:176
+#: includes/class-replacement.php:199
 msgid "The replacement recovery journal could not be saved."
 msgstr "Δεν αποθηκεύτηκε το αρχείο καταγραφής ανάκτησης της αντικατάστασης."
 
-#: includes/class-replacement.php:181
+#: includes/class-replacement.php:204
 msgid "The previous image could not be retained privately."
 msgstr "Δεν ήταν δυνατή η ιδιωτική διατήρηση της προηγούμενης εικόνας."
 
-#: includes/class-replacement.php:185
+#: includes/class-replacement.php:208
 msgid ""
 "Image metadata changed during preparation. Retry with the current image."
 msgstr ""
 "Τα μεταδεδομένα της εικόνας άλλαξαν κατά την προετοιμασία. Δοκιμάστε ξανά με "
 "την τρέχουσα εικόνα."
 
-#: includes/class-replacement.php:186
+#: includes/class-replacement.php:209
 msgid ""
 "An image file changed during preparation. The replacement was not committed."
 msgstr ""
 "Ένα αρχείο εικόνας άλλαξε κατά την προετοιμασία. Η αντικατάσταση δεν "
 "εφαρμόστηκε."
 
-#: includes/class-replacement.php:188
+#: includes/class-replacement.php:211
 msgid "The prepared recovery journal could not be confirmed."
 msgstr "Δεν επιβεβαιώθηκε το αρχείο καταγραφής της έτοιμης αντικατάστασης."
 
-#: includes/class-replacement.php:190
+#: includes/class-replacement.php:213
 msgid "Replacement status could not be saved."
 msgstr "Δεν αποθηκεύτηκε η κατάσταση αντικατάστασης."
 
-#: includes/class-replacement.php:192
+#: includes/class-replacement.php:215
 msgid "The replacement could not be locked for recovery."
 msgstr "Δεν ήταν δυνατό το κλείδωμα της αντικατάστασης για ανάκτηση."
 
-#: includes/class-replacement.php:196
+#: includes/class-replacement.php:219
 msgid "A stale image copy could not be retired."
 msgstr "Δεν ήταν δυνατή η αφαίρεση ενός παλιού αντιγράφου εικόνας."
 
-#: includes/class-replacement.php:200
+#: includes/class-replacement.php:223
 msgid "A replacement file could not be committed. Recover the previous image."
 msgstr ""
 "Δεν ήταν δυνατή η οριστική αποθήκευση ενός νέου αρχείου. Ανακτήστε την "
 "προηγούμενη εικόνα."
 
-#: includes/class-replacement.php:205
+#: includes/class-replacement.php:167
 msgid "WordPress could not save the replacement metadata."
 msgstr "Το WordPress δεν αποθήκευσε τα νέα μεταδεδομένα της εικόνας."
 
-#: includes/class-replacement.php:209
+#: includes/class-replacement.php:228
 msgid "The previous-version record could not be saved."
 msgstr "Δεν αποθηκεύτηκε η καταγραφή της προηγούμενης έκδοσης."
 
-#: includes/class-replacement.php:211
+#: includes/class-replacement.php:230
 msgid "The replacement still needs recovery confirmation."
 msgstr "Η αντικατάσταση χρειάζεται ακόμη επιβεβαίωση ανάκτησης."
 
-#: includes/class-replacement.php:218
+#: includes/class-replacement.php:235
 msgid ""
 "Replacement was interrupted. Use Recover previous image before continuing."
 msgstr ""
 "Η αντικατάσταση διακόπηκε. Χρησιμοποιήστε την Ανάκτηση προηγούμενης εικόνας "
 "πριν συνεχίσετε."
 
-#: includes/class-replacement.php:277 includes/class-replacement.php:337
+#: includes/class-replacement.php:336 includes/class-replacement.php:396
 msgid "You cannot recover this image."
 msgstr "Δεν επιτρέπεται να ανακτήσετε αυτή την εικόνα."
 
-#: includes/class-replacement.php:278
+#: includes/class-replacement.php:337
 msgid "No interrupted replacement was found."
 msgstr "Δεν βρέθηκε αντικατάσταση που διακόπηκε."
 
-#: includes/class-replacement.php:280
+#: includes/class-replacement.php:339
 msgid ""
 "Recovery did not complete. Free disk space if needed, and ask an "
 "administrator to check changed files or missing verified backups."
@@ -1862,7 +1865,7 @@ msgstr ""
 "Η ανάκτηση δεν ολοκληρώθηκε. Ελευθερώστε χώρο αν χρειάζεται και ζητήστε από "
 "διαχειριστή να ελέγξει αλλαγμένα αρχεία ή επαληθευμένα αντίγραφα που λείπουν."
 
-#: includes/class-replacement.php:321
+#: includes/class-replacement.php:380
 msgid ""
 "Image replaced successfully. Its attachment ID, image URL and existing "
 "thumbnail URLs are unchanged. Purge any external CDN cache if the old image "
@@ -1872,13 +1875,13 @@ msgstr ""
 "οι υπάρχουσες διευθύνσεις μικρογραφιών διατηρούνται. Αν εξακολουθεί να "
 "εμφανίζεται η παλιά εικόνα, εκκαθαρίστε τη σχετική εξωτερική cache/CDN."
 
-#: includes/class-replacement.php:331
+#: includes/class-replacement.php:390
 msgid "Choose a valid uploaded image within your server upload limit."
 msgstr ""
 "Επιλέξτε έγκυρη μεταφορτωμένη εικόνα εντός του ορίου μεταφόρτωσης του "
 "διακομιστή."
 
-#: includes/class-replacement.php:339
+#: includes/class-replacement.php:398
 msgid ""
 "The previous image was recovered. You can now choose another replacement."
 msgstr ""
@@ -1886,37 +1889,37 @@ msgstr ""
 "αντικατάστασης."
 
 #. translators: %d: cumulative image processing limit in seconds.
-#: includes/class-replacement.php:355
+#: includes/class-replacement.php:414
 #, php-format
 msgid "Processing stopped at the %d-second image limit. Choose a smaller file."
 msgstr ""
 "Η επεξεργασία σταμάτησε στο όριο των %d δευτερολέπτων ανά εικόνα. Επιλέξτε "
 "μικρότερο αρχείο."
 
-#: includes/class-replacement.php:356
+#: includes/class-replacement.php:415
 msgid "Replace this image without changing its links across your site."
 msgstr ""
 "Αντικαταστήστε την εικόνα χωρίς να αλλάξετε τους συνδέσμους της στον "
 "ιστότοπο."
 
-#: includes/class-replacement.php:359
+#: includes/class-replacement.php:418
 msgid "Prepare a smaller file in the same format (JPEG, PNG or WebP)."
 msgstr "Ετοιμάστε μικρότερο αρχείο στην ίδια μορφή (JPEG, PNG ή WebP)."
 
-#: includes/class-replacement.php:360
+#: includes/class-replacement.php:419
 msgid "Choose the file below, then click Replace this image."
 msgstr ""
 "Επιλέξτε το αρχείο παρακάτω και πατήστε «Αντικατάσταση αυτής της εικόνας»."
 
-#: includes/class-replacement.php:361
+#: includes/class-replacement.php:420
 msgid "Check the updated image on a page where it appears."
 msgstr "Ελέγξτε τη νέα εικόνα σε μια σελίδα όπου εμφανίζεται."
 
-#: includes/class-replacement.php:364
+#: includes/class-replacement.php:423
 msgid "What stays the same and how recovery works"
 msgstr "Τι διατηρείται και πώς γίνεται η ανάκτηση"
 
-#: includes/class-replacement.php:365
+#: includes/class-replacement.php:424
 msgid ""
 "Keep this attachment ID and its existing image and thumbnail URLs. Existing "
 "posts, featured images and galleries continue to use this attachment. "
@@ -1927,7 +1930,7 @@ msgstr ""
 "συλλογές συνεχίζουν να χρησιμοποιούν το ίδιο συνημμένο. Τα προηγούμενα "
 "αρχεία διατηρούνται ιδιωτικά για ανάκτηση."
 
-#: includes/class-replacement.php:370
+#: includes/class-replacement.php:429
 msgid ""
 "A replacement was interrupted. Recover the previous image before another "
 "operation."
@@ -1935,7 +1938,7 @@ msgstr ""
 "Μια αντικατάσταση διακόπηκε. Ανακτήστε την προηγούμενη εικόνα πριν από άλλη "
 "ενέργεια."
 
-#: includes/class-replacement.php:371
+#: includes/class-replacement.php:430
 msgid ""
 "Choose a smaller replacement in the same image format (up to 10 MB and 10 "
 "megapixels)."
@@ -1943,20 +1946,20 @@ msgstr ""
 "Επιλέξτε μικρότερο αρχείο στην ίδια μορφή εικόνας (έως 10 MB και 10 "
 "megapixel)."
 
-#: includes/class-replacement.php:372
+#: includes/class-replacement.php:431
 msgid "Recover previous image"
 msgstr "Ανάκτηση προηγούμενης εικόνας"
 
-#: includes/class-replacement.php:372
+#: includes/class-replacement.php:431
 msgid "Replace this image"
 msgstr "Αντικατάσταση αυτής της εικόνας"
 
-#: includes/class-external-admin.php:100
-#: includes/class-replacement.php:374
+#: includes/class-external-admin.php:98 includes/class-migration-admin.php:126
+#: includes/class-replacement.php:433
 msgid "Back to overview"
 msgstr "Επιστροφή στην επισκόπηση"
 
-#: includes/class-replacement.php:387
+#: includes/class-replacement.php:455
 msgid ""
 "An image replacement was interrupted. Recover the previous image before "
 "continuing."
@@ -1964,7 +1967,7 @@ msgstr ""
 "Μια αντικατάσταση εικόνας διακόπηκε. Ανακτήστε την προηγούμενη εικόνα πριν "
 "συνεχίσετε."
 
-#: includes/class-replacement.php:387
+#: includes/class-replacement.php:455
 msgid ""
 "Helios stopped a heavy or interrupted image. Replace it with a smaller file "
 "while keeping its site links."
@@ -1973,7 +1976,8 @@ msgstr ""
 "διακόπηκε. Αντικαταστήστε την με μικρότερο αρχείο, διατηρώντας τους "
 "συνδέσμους του ιστοτόπου."
 
-#: includes/class-replacement.php:387
+#: includes/class-existing-resize-admin.php:180
+#: includes/class-replacement.php:455
 msgid "Recover image"
 msgstr "Ανάκτηση εικόνας"
 
@@ -2011,7 +2015,7 @@ msgstr ""
 "εγγραφή δημιουργίας."
 
 #: includes/class-responsive-cleanup.php:143
-#: includes/class-responsive-cleanup.php:144 includes/class-settings.php:2089
+#: includes/class-responsive-cleanup.php:144 includes/class-settings.php:2360
 msgid "Manage added image sizes"
 msgstr "Διαχείριση πρόσθετων μεγεθών"
 
@@ -2243,64 +2247,64 @@ msgstr ""
 msgid "Technical details for your host"
 msgstr "Τεχνικές λεπτομέρειες για τη φιλοξενία"
 
-#: includes/class-server-environment.php:96
+#: includes/class-server-environment.php:97
 msgid "Helios found server features that need attention."
 msgstr "Το Helios εντόπισε δυνατότητες του διακομιστή που χρειάζονται προσοχή."
 
-#: includes/class-server-environment.php:96
+#: includes/class-server-environment.php:97
 msgid "See what is missing and how to enable it"
 msgstr "Δείτε τι λείπει και πώς ενεργοποιείται"
 
-#: includes/class-server-environment.php:114
+#: includes/class-server-environment.php:115
 msgid "You are not allowed to check this server."
 msgstr "Δεν επιτρέπεται να ελέγξετε αυτόν τον διακομιστή."
 
-#: includes/class-server-environment.php:129 includes/class-settings.php:773
+#: includes/class-server-environment.php:130 includes/class-settings.php:817
 msgid "Available"
 msgstr "Διαθέσιμο"
 
-#: includes/class-server-environment.php:129
+#: includes/class-server-environment.php:130
 msgid "Recommended improvement"
 msgstr "Συνιστώμενη βελτίωση"
 
-#: includes/class-server-environment.php:129
+#: includes/class-server-environment.php:130
 msgid "Required"
 msgstr "Απαραίτητο"
 
-#: includes/class-server-environment.php:129
+#: includes/class-server-environment.php:130
 msgid "Optional fallback"
 msgstr "Προαιρετική εναλλακτική"
 
-#: includes/class-first-run.php:232
-#: includes/class-server-environment.php:132 includes/class-settings.php:458
+#: includes/class-first-run.php:232 includes/class-server-environment.php:133
+#: includes/class-settings.php:503
 msgid "Server checks"
 msgstr "Έλεγχοι διακομιστή"
 
-#: includes/class-server-environment.php:133
+#: includes/class-server-environment.php:134
 msgid "What your server supports and what needs attention."
 msgstr "Τι υποστηρίζει ο διακομιστής σας και τι χρειάζεται προσοχή."
 
-#: includes/class-server-environment.php:135 includes/class-site-health.php:57
+#: includes/class-server-environment.php:136 includes/class-site-health.php:57
 msgid "Required and recommended server checks passed."
 msgstr "Οι απαραίτητοι και συνιστώμενοι έλεγχοι διακομιστή πέρασαν."
 
-#: includes/class-server-environment.php:138
+#: includes/class-server-environment.php:139
 msgid "All detected features"
 msgstr "Όλες οι δυνατότητες που εντοπίστηκαν"
 
-#: includes/class-server-environment.php:139
+#: includes/class-server-environment.php:140
 msgid "Feature"
 msgstr "Δυνατότητα"
 
-#: includes/class-server-environment.php:139
+#: includes/class-server-environment.php:140
 msgid "Status"
 msgstr "Κατάσταση"
 
-#: includes/class-server-environment.php:145
+#: includes/class-server-environment.php:146
 msgid "What to do next"
 msgstr "Τι να κάνετε — σε 3 βήματα"
 
-#: includes/class-server-environment.php:147
+#: includes/class-server-environment.php:148
 msgid ""
 "Send the message below to your hosting support. They need to enable the "
 "missing features for this website."
@@ -2308,11 +2312,11 @@ msgstr ""
 "Στείλτε το παρακάτω μήνυμα στην υποστήριξη της φιλοξενίας σας, για να "
 "ενεργοποιήσει όσα λείπουν από τον ιστότοπο."
 
-#: includes/class-server-environment.php:148
+#: includes/class-server-environment.php:149
 msgid "When they confirm the changes, click Recheck server."
 msgstr "Μόλις επιβεβαιώσουν τις αλλαγές, πατήστε «Επανέλεγχος διακομιστή»."
 
-#: includes/class-server-environment.php:149
+#: includes/class-server-environment.php:150
 msgid ""
 "If a new image format becomes available, optimize the affected images again "
 "to create the missing copies."
@@ -2320,19 +2324,19 @@ msgstr ""
 "Αν ενεργοποιηθεί νέα μορφή εικόνας, βελτιστοποιήστε ξανά τις σχετικές "
 "εικόνες για να δημιουργηθούν τα αντίγραφα που έλειπαν."
 
-#: includes/class-server-environment.php:152
+#: includes/class-server-environment.php:153
 msgid "Ready-to-send support message"
 msgstr "Έτοιμο μήνυμα για την υποστήριξη"
 
-#: includes/class-server-environment.php:153
+#: includes/class-server-environment.php:154
 msgid "Message to hosting support"
 msgstr "Μήνυμα προς την υποστήριξη φιλοξενίας"
 
-#: includes/class-server-environment.php:158
+#: includes/class-server-environment.php:159
 msgid "Managing the server yourself?"
 msgstr "Διαχειρίζεστε εσείς τον διακομιστή;"
 
-#: includes/class-server-environment.php:159
+#: includes/class-server-environment.php:160
 msgid ""
 "Use the PHP version assigned to this website. The command line may use a "
 "different version. Helios cannot install server packages."
@@ -2341,11 +2345,11 @@ msgstr ""
 "χρησιμοποιεί διαφορετική έκδοση. Το Helios δεν εγκαθιστά πακέτα στον "
 "διακομιστή."
 
-#: includes/class-server-environment.php:162
+#: includes/class-server-environment.php:163
 msgid "Check the domain PHP version in MultiPHP Manager."
 msgstr "Ελέγξτε την έκδοση PHP του domain στο MultiPHP Manager."
 
-#: includes/class-server-environment.php:163
+#: includes/class-server-environment.php:164
 msgid ""
 "In WHM → EasyApache 4 → Customize → PHP Extensions, install the required "
 "extensions for that version."
@@ -2353,7 +2357,7 @@ msgstr ""
 "Στο WHM → EasyApache 4 → Customize → PHP Extensions, εγκαταστήστε τις "
 "επεκτάσεις που λείπουν για τη συγκεκριμένη έκδοση."
 
-#: includes/class-server-environment.php:164
+#: includes/class-server-environment.php:165
 msgid ""
 "For Imagick, also check WHM → Module Installers → PHP PECL. ImageMagick and "
 "its WebP/AVIF libraries may need installation by your host."
@@ -2362,7 +2366,7 @@ msgstr ""
 "φιλοξενία ίσως χρειαστεί να εγκαταστήσει το ImageMagick και τις βιβλιοθήκες "
 "WebP/AVIF."
 
-#: includes/class-server-environment.php:169
+#: includes/class-server-environment.php:170
 msgid ""
 "Open Tools & Settings → PHP Settings and select the website PHP version and "
 "handler."
@@ -2370,7 +2374,7 @@ msgstr ""
 "Ανοίξτε Tools & Settings → PHP Settings και επιλέξτε την έκδοση και τον "
 "handler PHP του ιστοτόπου."
 
-#: includes/class-server-environment.php:170
+#: includes/class-server-environment.php:171
 msgid ""
 "Enable the required extensions. If an extension or codec is not listed, ask "
 "your host to install it."
@@ -2378,11 +2382,11 @@ msgstr ""
 "Ενεργοποιήστε τις επεκτάσεις που λείπουν. Αν κάποια επέκταση ή κωδικοποιητής "
 "δεν εμφανίζεται, ζητήστε την εγκατάστασή του από τη φιλοξενία."
 
-#: includes/class-server-environment.php:173
+#: includes/class-server-environment.php:174
 msgid "Shared hosting"
 msgstr "Κοινόχρηστη φιλοξενία"
 
-#: includes/class-server-environment.php:174
+#: includes/class-server-environment.php:175
 msgid ""
 "Use your PHP extension selector, if available. Otherwise, send the support "
 "message above to your host."
@@ -2390,7 +2394,7 @@ msgstr ""
 "Χρησιμοποιήστε την επιλογή επεκτάσεων PHP, αν παρέχεται. Διαφορετικά, "
 "στείλτε στη φιλοξενία το παραπάνω έτοιμο μήνυμα."
 
-#: includes/class-server-environment.php:176
+#: includes/class-server-environment.php:177
 msgid ""
 "After changing packages, reload the website PHP service if needed, then "
 "recheck here."
@@ -2398,23 +2402,23 @@ msgstr ""
 "Μετά τις αλλαγές, επανεκκινήστε την υπηρεσία PHP του ιστοτόπου αν χρειάζεται "
 "και κάντε επανέλεγχο εδώ."
 
-#: includes/class-server-environment.php:177
+#: includes/class-server-environment.php:178
 msgid "WordPress PHP extension recommendations"
 msgstr "Συστάσεις WordPress για επεκτάσεις PHP"
 
-#: includes/class-server-environment.php:183
+#: includes/class-server-environment.php:184
 msgid "Recheck server"
 msgstr "Επανέλεγχος διακομιστή"
 
 #. translators: 1: website URL, 2: PHP version, 3: PHP handler.
-#: includes/class-server-environment.php:192
+#: includes/class-server-environment.php:194
 #, php-format
 msgid "Please check the PHP environment serving %1$s (PHP %2$s, handler %3$s)."
 msgstr ""
 "Παρακαλώ ελέγξτε το περιβάλλον PHP που εξυπηρετεί το %1$s (PHP %2$s, handler "
 "%3$s)."
 
-#: includes/class-server-environment.php:196
+#: includes/class-server-environment.php:198
 msgid ""
 "Please apply changes to this domain PHP version, reload its PHP service if "
 "needed, and confirm the extensions and codecs work in web requests. Preserve "
@@ -2425,94 +2429,94 @@ msgstr ""
 "επεκτάσεις και οι κωδικοποιητές λειτουργούν σε αιτήματα του ιστοτόπου. "
 "Διατηρήστε τις υπάρχουσες ρυθμίσεις."
 
-#: includes/class-settings.php:297 includes/class-settings.php:734
-#: includes/class-settings.php:949
+#: includes/class-settings.php:302 includes/class-settings.php:778
+#: includes/class-settings.php:993
 msgid "Optimize with Helios"
 msgstr "Βελτιστοποίηση με Helios"
 
-#: includes/class-settings.php:298
+#: includes/class-settings.php:303
 msgid "Optimizing..."
 msgstr "Βελτιστοποίηση..."
 
-#: includes/class-settings.php:300 includes/class-settings.php:741
-#: includes/class-settings.php:951 includes/class-settings.php:2085
+#: includes/class-settings.php:305 includes/class-settings.php:785
+#: includes/class-settings.php:996 includes/class-settings.php:2352
 msgid "Revert to original"
 msgstr "Επαναφορά πρωτότυπου"
 
-#: includes/class-settings.php:301
+#: includes/class-settings.php:306
 msgid "Reverting..."
 msgstr "Επαναφορά..."
 
-#: includes/class-settings.php:302
+#: includes/class-settings.php:307
 msgid "Original restored"
 msgstr "Το πρωτότυπο επανήλθε"
 
-#: includes/class-settings.php:303
+#: includes/class-settings.php:308
 msgid "Optimization failed"
 msgstr "Η βελτιστοποίηση απέτυχε"
 
-#: includes/class-settings.php:304
+#: includes/class-settings.php:309
 msgid "Starting queue..."
 msgstr "Εκκίνηση ουράς..."
 
-#: includes/class-settings.php:305
+#: includes/class-settings.php:310
 msgid "Processing queue..."
 msgstr "Επεξεργασία ουράς..."
 
-#: includes/class-settings.php:306
+#: includes/class-settings.php:311
 msgid "Queue paused"
 msgstr "Η ουρά είναι σε παύση"
 
-#: includes/class-settings.php:307
+#: includes/class-settings.php:312
 msgid "Queue complete"
 msgstr "Η ουρά ολοκληρώθηκε"
 
-#: includes/class-settings.php:308
+#: includes/class-settings.php:313
 msgid "Queue idle"
 msgstr "Η ουρά είναι ανενεργή"
 
-#: includes/class-settings.php:309 includes/class-settings.php:523
+#: includes/class-settings.php:314 includes/class-settings.php:569
 msgid "Resume queue"
 msgstr "Συνέχεια"
 
-#: includes/class-settings.php:310 includes/class-settings.php:522
+#: includes/class-settings.php:315 includes/class-settings.php:568
 msgid "Pause queue"
 msgstr "Παύση"
 
-#: includes/class-settings.php:311 includes/class-settings.php:521
+#: includes/class-settings.php:316 includes/class-settings.php:567
 msgid "Start bulk optimization"
 msgstr "Έναρξη μαζικής βελτιστοποίησης"
 
-#: includes/class-settings.php:312
+#: includes/class-settings.php:317
 msgid "Unexpected response from Helios."
 msgstr "Μη αναμενόμενη απάντηση από το Helios."
 
-#: includes/class-settings.php:313
+#: includes/class-settings.php:318
 msgid "Kept"
 msgstr "Διατηρούνται"
 
-#: includes/class-settings.php:314
+#: includes/class-settings.php:319
 msgid "Never touched"
 msgstr "Δεν αλλάζουν ποτέ"
 
-#: includes/class-settings.php:315
+#: includes/class-settings.php:320
 msgid "None"
 msgstr "Καμία"
 
-#: includes/class-settings.php:316
+#: includes/class-settings.php:321
 msgid "Copied"
 msgstr "Αντιγράφηκε"
 
-#: includes/class-settings.php:317
+#: includes/class-settings.php:322
 msgid "Checking..."
 msgstr "Έλεγχος..."
 
-#: includes/class-settings.php:318
+#: includes/class-settings.php:323
 msgid "You have unsaved changes. Save them before starting."
 msgstr "Υπάρχουν μη αποθηκευμένες αλλαγές. Αποθηκεύστε τις πριν ξεκινήσετε."
 
 #. translators: %s: number of days.
-#: includes/class-settings.php:320
+#: includes/class-settings.php:325
 #, php-format
 msgid ""
 "Permanently delete original backups older than %s days? This cannot be "
@@ -2521,7 +2525,7 @@ msgstr ""
 "Οριστική διαγραφή αντιγράφων πρωτοτύπων παλαιότερων από %s ημέρες; Η "
 "ενέργεια δεν αναιρείται."
 
-#: includes/class-settings.php:321
+#: includes/class-settings.php:326
 msgid ""
 "Permanently delete ALL original backups? No image can be reverted after "
 "this. This cannot be undone."
@@ -2529,7 +2533,7 @@ msgstr ""
 "Οριστική διαγραφή ΟΛΩΝ των αντιγράφων πρωτοτύπων; Μετά καμία εικόνα δεν θα "
 "μπορεί να επανέλθει. Η ενέργεια δεν αναιρείται."
 
-#: includes/class-settings.php:322
+#: includes/class-settings.php:327
 msgid ""
 "Replace the image with the older file? The current image is kept under "
 "another name. Existing thumbnails do not change."
@@ -2537,46 +2541,46 @@ msgstr ""
 "Αντικατάσταση της εικόνας με το παλιό αρχείο; Η τωρινή εικόνα διατηρείται με "
 "άλλο όνομα. Οι υπάρχουσες μικρογραφίες δεν αλλάζουν."
 
-#: includes/class-settings.php:323
+#: includes/class-settings.php:328
 msgid "Optimizing the chosen image..."
 msgstr "Βελτιστοποιείται η εικόνα..."
 
-#: includes/class-settings.php:324
+#: includes/class-settings.php:329
 msgid "The full-size image was not changed."
 msgstr "Η εικόνα πλήρους μεγέθους δεν άλλαξε."
 
-#: includes/class-settings.php:325 includes/class-settings.php:1441
+#: includes/class-settings.php:330 includes/class-settings.php:1621
 msgid "Enter a number of days between 0 and 3650."
 msgstr "Βάλτε αριθμό ημερών από 0 έως 3650."
 
-#: includes/class-settings.php:326
+#: includes/class-settings.php:331
 msgid "Deleting old backups..."
 msgstr "Διαγραφή παλιών αντιγράφων..."
 
 #. translators: %s: freed size in megabytes.
-#: includes/class-settings.php:328
+#: includes/class-settings.php:333
 #, php-format
 msgid "Finished. Freed %s MB."
 msgstr "Ολοκληρώθηκε. Ελευθερώθηκαν %s MB."
 
-#: includes/class-settings.php:329
+#: includes/class-settings.php:334
 msgid "Scanning images…"
 msgstr "Γίνεται σάρωση εικόνων…"
 
-#: includes/class-settings.php:330
+#: includes/class-settings.php:335
 msgid "Scan complete. Open the updated results."
 msgstr "Η σάρωση ολοκληρώθηκε. Ανοίξτε τα ενημερωμένα αποτελέσματα."
 
-#: includes/class-settings.php:331
+#: includes/class-settings.php:336
 msgid "Generating preview…"
 msgstr "Δημιουργείται η προεπισκόπηση…"
 
-#: includes/class-settings.php:332
+#: includes/class-settings.php:337
 msgid "The request did not complete. Please try again."
 msgstr "Το αίτημα δεν ολοκληρώθηκε. Δοκιμάστε ξανά."
 
 #. translators: %d: smallest allowed size in pixels.
-#: includes/class-settings.php:371
+#: includes/class-settings.php:383
 #, php-format
 msgid ""
 "Large uploads cannot be resized below %d pixels. Helios used that value."
@@ -2584,134 +2588,137 @@ msgstr ""
 "Οι μεγάλες εικόνες δεν μικραίνουν κάτω από %d pixel. Το Helios χρησιμοποίησε "
 "αυτή την τιμή."
 
-#: includes/class-settings.php:409
+#: includes/class-settings.php:423
 msgid "AVIF is not available on this server. Helios kept AVIF disabled."
 msgstr "Το AVIF δεν υποστηρίζεται σε αυτόν τον διακομιστή και έμεινε ανενεργό."
 
-#: includes/class-settings.php:419
+#: includes/class-settings.php:435
 msgid "WebP is not available on this server. Helios kept WebP disabled."
 msgstr "Το WebP δεν υποστηρίζεται σε αυτόν τον διακομιστή και έμεινε ανενεργό."
 
-#: includes/class-settings.php:443
+#: includes/class-settings.php:488
 msgid "Smaller images. Safe originals. The same image URLs."
 msgstr "Μικρότερες εικόνες. Ασφαλή πρωτότυπα. Ίδια URL εικόνων."
 
-#: includes/class-settings.php:445
+#: includes/class-settings.php:490
 msgid "Server support"
 msgstr "Δυνατότητες διακομιστή"
 
-#: includes/class-settings.php:447
+#: includes/class-settings.php:492
 msgid "Image library"
 msgstr "Βιβλιοθήκη εικόνων"
 
-#: includes/class-settings.php:454
+#: includes/class-settings.php:499
 msgid "Settings sections"
 msgstr "Ενότητες ρυθμίσεων"
 
-#: includes/class-settings.php:455 includes/stoa/class-registry.php:440
+#: includes/class-settings.php:500 includes/stoa/class-registry.php:440
 msgid "Overview"
 msgstr "Επισκόπηση"
 
-#: includes/class-first-run.php:232
-#: includes/class-settings.php:456 includes/class-settings.php:569
-#: includes/class-settings.php:939 includes/stoa/class-registry.php:468
+#: includes/class-first-run.php:232 includes/class-settings.php:501
+#: includes/class-settings.php:612 includes/class-settings.php:983
+#: includes/stoa/class-registry.php:468
 msgid "Settings"
 msgstr "Ρυθμίσεις"
 
-#: includes/class-settings.php:456 includes/class-settings.php:679
+#: includes/class-settings.php:501 includes/class-settings.php:723
 msgid "You have unsaved changes."
 msgstr "Υπάρχουν μη αποθηκευμένες αλλαγές."
 
-#: includes/class-settings.php:457 includes/class-settings.php:692
+#: includes/class-settings.php:502 includes/class-settings.php:736
 msgid "Original backups"
 msgstr "Αντίγραφα πρωτοτύπων"
 
-#: includes/class-settings.php:486
+#: includes/class-settings.php:531
 msgid "Images in library"
 msgstr "Εικόνες στη βιβλιοθήκη"
 
-#: includes/class-settings.php:487
+#: includes/class-settings.php:532
 msgid "Before compression (images + thumbnails)"
 msgstr "Πριν από τη συμπίεση (εικόνες και μικρογραφίες)"
 
-#: includes/class-settings.php:488
+#: includes/class-settings.php:533
 msgid "Total space saved"
 msgstr "Συνολική μείωση"
 
-#: includes/class-settings.php:489
+#: includes/class-settings.php:534
 msgid "Average reduction"
 msgstr "Μέση μείωση"
 
-#: includes/class-settings.php:504
+#: includes/class-settings.php:549
 msgid "of your images are up to date"
 msgstr "των εικόνων σας είναι ενημερωμένες"
 
-#: includes/class-settings.php:524
+#: includes/class-settings.php:570
 msgid "Upload images"
 msgstr "Μεταφόρτωση εικόνων"
 
-#: includes/class-settings.php:540
+#: includes/class-settings.php:588
 msgid "Find images worth reviewing, inspect storage and check recent actions."
 msgstr ""
 "Βρείτε εικόνες που αξίζει να ελέγξετε, δείτε τον αποθηκευτικό χώρο και τις "
 "πρόσφατες ενέργειες."
 
-#: includes/class-settings.php:541
+#: includes/class-settings.php:589
 msgid "Open library review"
 msgstr "Άνοιγμα ελέγχου βιβλιοθήκης"
 
-#: includes/class-settings.php:574
+#: includes/class-settings.php:618
 msgid "1. Choose how to compress images"
 msgstr "1. Επιλέξτε συμπίεση"
 
-#: includes/class-settings.php:576 includes/class-settings.php:670
-#: includes/class-settings.php:1925
+#: includes/class-settings-profile.php:224 includes/class-settings.php:620
+#: includes/class-settings.php:714 includes/class-settings.php:2192
 msgid "Compression"
 msgstr "Συμπίεση"
 
-#: includes/class-settings.php:576
+#: includes/class-settings.php:620
 msgid "Start with Balanced for most images. You can adjust the quality later."
 msgstr ""
 "Ξεκινήστε με την Ισορροπημένη συμπίεση. Μπορείτε να αλλάξετε την ποιότητα "
 "αργότερα."
 
-#: includes/class-settings.php:577
+#: includes/class-settings.php:621
 msgid "Looks identical for almost every photo."
 msgstr "Δείχνει ίδια σχεδόν σε κάθε φωτογραφία."
 
-#: includes/class-settings.php:578
+#: includes/class-settings.php:622
 msgid "Smallest files. Fine detail may soften slightly."
 msgstr "Τα μικρότερα αρχεία. Οι λεπτομέρειες ίσως μαλακώσουν λίγο."
 
-#: includes/class-settings.php:579
+#: includes/class-settings.php:623
 msgid "Only removes invisible data from JPEG and PNG."
 msgstr "Αφαιρεί μόνο αόρατα δεδομένα από JPEG και PNG."
 
-#: includes/class-settings.php:580
+#: includes/class-settings.php:624
 msgid "Set the quality of each format yourself."
 msgstr "Ορίζετε εσείς την ποιότητα κάθε μορφής."
 
-#: includes/class-settings.php:585 includes/class-settings.php:1933
+#: includes/class-settings-profile.php:224 includes/class-settings.php:629
+#: includes/class-settings.php:2200
 msgid "JPEG quality"
 msgstr "Ποιότητα JPEG"
 
-#: includes/class-settings.php:586 includes/class-settings.php:1933
+#: includes/class-settings-profile.php:225 includes/class-settings.php:630
+#: includes/class-settings.php:2200
 msgid "WebP quality"
 msgstr "Ποιότητα WebP"
 
-#: includes/class-settings.php:587 includes/class-settings.php:1933
+#: includes/class-settings-profile.php:225 includes/class-settings.php:631
+#: includes/class-settings.php:2200
 msgid "AVIF quality"
 msgstr "Ποιότητα AVIF"
 
-#: includes/class-settings.php:593
+#: includes/class-settings.php:637
 msgid "Formats and originals"
 msgstr "Μορφές και πρωτότυπα"
 
-#: includes/class-settings.php:595
+#: includes/class-settings.php:639
 msgid "Create smaller WebP copies of images and thumbnails."
 msgstr "Δημιουργία μικρότερων αντιγράφων WebP για εικόνες και μικρογραφίες."
 
-#: includes/class-settings.php:596
+#: includes/class-settings.php:640
 msgid ""
 "Usually smaller than WebP. Takes longer to create; other formats remain as "
 "fallback."
@@ -2719,11 +2726,11 @@ msgstr ""
 "Συνήθως μικρότερα από τα WebP. Η δημιουργία αργεί περισσότερο· οι άλλες "
 "μορφές παραμένουν εφεδρικές."
 
-#: includes/class-settings.php:598
+#: includes/class-settings-profile.php:227 includes/class-settings.php:642
 msgid "Balance file size and encoding time"
 msgstr "Εξισορρόπηση μεγέθους και χρόνου κωδικοποίησης"
 
-#: includes/class-settings.php:598
+#: includes/class-settings.php:642
 msgid ""
 "Keep WebP as a fallback. Helios may skip AVIF when WebP is already small or "
 "the extra savings do not justify the work. Choose this to reduce encoding "
@@ -2733,11 +2740,11 @@ msgstr ""
 "όταν το WebP είναι ήδη μικρό ή η επιπλέον εξοικονόμηση είναι μικρή. Χρήσιμο "
 "σε διακομιστές με υψηλό φόρτο."
 
-#: includes/class-settings.php:599
+#: includes/class-settings.php:643
 msgid "Keep original backup"
 msgstr "Διατήρηση πρωτοτύπων"
 
-#: includes/class-settings.php:599
+#: includes/class-settings.php:643
 msgid ""
 "Keep a backup before compressing originals. Turn off to create modern copies "
 "only, without changing originals."
@@ -2745,7 +2752,7 @@ msgstr ""
 "Κρατά αντίγραφο πριν τη συμπίεση πρωτοτύπων. Απενεργοποιήστε για να "
 "δημιουργούνται μόνο σύγχρονα αντίγραφα, χωρίς αλλαγή των πρωτοτύπων."
 
-#: includes/class-settings.php:601
+#: includes/class-settings.php:645
 msgid ""
 "With these settings Helios has nothing to do. Turn on WebP, AVIF or original "
 "backups."
@@ -2753,47 +2760,47 @@ msgstr ""
 "Με αυτές τις ρυθμίσεις το Helios δεν έχει τι να κάνει. Ενεργοποιήστε WebP, "
 "AVIF ή τη διατήρηση πρωτοτύπου."
 
-#: includes/class-settings.php:605
+#: includes/class-settings.php:649
 msgid "2. Set up optimization and delivery"
 msgstr "2. Ρυθμίστε τη βελτιστοποίηση και την προβολή"
 
-#: includes/class-settings.php:607 includes/class-settings.php:673
+#: includes/class-settings.php:651 includes/class-settings.php:717
 msgid "New uploads"
 msgstr "Νέες μεταφορτώσεις"
 
-#: includes/class-settings.php:607
+#: includes/class-settings.php:651
 msgid "Choose Background to keep uploads fast."
 msgstr "Επιλέξτε «Στο παρασκήνιο» για γρήγορες μεταφορτώσεις."
 
-#: includes/class-settings.php:608
+#: includes/class-settings.php:652
 msgid "In the background"
 msgstr "Στο παρασκήνιο"
 
-#: includes/class-settings.php:608
+#: includes/class-settings.php:652
 msgid "Uploads stay fast."
 msgstr "Οι μεταφορτώσεις μένουν γρήγορες."
 
-#: includes/class-settings.php:609
+#: includes/class-settings.php:653
 msgid "During upload"
 msgstr "Κατά τη μεταφόρτωση"
 
-#: includes/class-settings.php:609
+#: includes/class-settings.php:653
 msgid "Ready at once, but each upload takes longer."
 msgstr "Έτοιμες αμέσως, αλλά κάθε μεταφόρτωση αργεί περισσότερο."
 
-#: includes/class-settings.php:610
+#: includes/class-settings.php:654
 msgid "Manually"
 msgstr "Χειροκίνητα"
 
-#: includes/class-settings.php:610
+#: includes/class-settings.php:654
 msgid "Only when you start it."
 msgstr "Μόνο όταν το ξεκινήσετε."
 
-#: includes/class-settings.php:612
+#: includes/class-settings.php:656
 msgid "Processing time per image (seconds)"
 msgstr "Χρόνος επεξεργασίας ανά εικόνα (δευτερόλεπτα)"
 
-#: includes/class-settings.php:612
+#: includes/class-settings.php:656
 msgid ""
 "5–60 seconds for an image and its thumbnails. If time runs out, Helios stops "
 "and asks for a smaller replacement."
@@ -2801,11 +2808,11 @@ msgstr ""
 "5–60 δευτερόλεπτα για την εικόνα και τις μικρογραφίες της. Στο όριο, το "
 "Helios σταματά και ζητά μικρότερο αρχείο αντικατάστασης."
 
-#: includes/class-settings.php:616
+#: includes/class-settings.php:660
 msgid "Resize large uploads"
 msgstr "Αλλαγή μεγέθους μεγάλων εικόνων"
 
-#: includes/class-settings.php:616
+#: includes/class-settings.php:660
 msgid ""
 "Maximum long edge, in pixels. Use 0 for no resize. WordPress keeps the full "
 "original."
@@ -2813,11 +2820,11 @@ msgstr ""
 "Μέγιστη μεγάλη πλευρά, σε pixel. Βάλτε 0 για διατήρηση διαστάσεων. Το "
 "WordPress κρατά το πλήρες πρωτότυπο."
 
-#: includes/class-settings.php:624
+#: includes/class-settings.php:668
 msgid "Show WebP and AVIF to visitors"
 msgstr "Εμφάνιση WebP και AVIF στους επισκέπτες"
 
-#: includes/class-settings.php:624
+#: includes/class-settings.php:668
 msgid ""
 "Choose Picture tags if you are unsure. Browsers can still load the original "
 "format."
@@ -2825,36 +2832,36 @@ msgstr ""
 "Προτιμήστε τις «Ετικέτες picture». Οι περιηγητές μπορούν να φορτώσουν την "
 "αρχική μορφή αν χρειαστεί."
 
-#: includes/class-settings.php:625
+#: includes/class-settings.php:669
 msgid "Picture tags"
 msgstr "Ετικέτες picture"
 
-#: includes/class-settings.php:625
+#: includes/class-settings.php:669
 msgid "Recommended. Uses modern copies with an original fallback."
 msgstr ""
 "Προτείνεται. Χρησιμοποιεί σύγχρονα αντίγραφα, με εφεδρική την αρχική μορφή."
 
-#: includes/class-settings.php:626
+#: includes/class-settings.php:670
 msgid "Server rules"
 msgstr "Κανόνες διακομιστή"
 
-#: includes/class-settings.php:626
+#: includes/class-settings.php:670
 msgid "Can cover CSS backgrounds after hosting and CDN verification."
 msgstr "Μπορεί να καλύψει φόντα CSS μετά από επαλήθευση φιλοξενίας και CDN."
 
-#: includes/class-settings.php:627
+#: includes/class-settings.php:671
 msgid "Create files only"
 msgstr "Μόνο δημιουργία αρχείων"
 
-#: includes/class-settings.php:627
+#: includes/class-settings.php:671
 msgid "Visitors keep getting the original formats."
 msgstr "Οι επισκέπτες βλέπουν τις αρχικές μορφές."
 
-#: includes/class-settings.php:629
+#: includes/class-settings.php:673
 msgid "Optimize inline CSS background images"
 msgstr "Βελτιστοποίηση ενσωματωμένων φόντων CSS"
 
-#: includes/class-settings.php:629
+#: includes/class-settings.php:673
 msgid ""
 "For Picture tags mode. Covers inline background-image URLs, with an original "
 "fallback."
@@ -2862,11 +2869,11 @@ msgstr ""
 "Για τη λειτουργία «Ετικέτες picture». Καλύπτει inline URL background-image, "
 "με εφεδρική την αρχική μορφή."
 
-#: includes/class-settings.php:639
+#: includes/class-settings.php:683
 msgid "Keep action history for"
 msgstr "Διατήρηση ιστορικού ενεργειών για"
 
-#: includes/class-settings.php:639
+#: includes/class-settings.php:683
 msgid ""
 "This only controls audit records. It does not remove original backups or "
 "recovery data."
@@ -2875,73 +2882,73 @@ msgstr ""
 "ανάκτησης διατηρούνται."
 
 #. translators: %d: days of retained action history.
-#: includes/class-settings.php:644
+#: includes/class-settings.php:688
 #, php-format
 msgid "%d days"
 msgstr "%d ημέρες"
 
-#: includes/class-settings.php:652
+#: includes/class-settings.php:696
 msgid "Exclusions"
 msgstr "Εξαιρέσεις"
 
-#: includes/class-settings.php:652
+#: includes/class-settings.php:696
 msgid "Choose images and thumbnail sizes to skip."
 msgstr "Επιλέξτε εικόνες και μεγέθη μικρογραφιών που εξαιρούνται."
 
-#: includes/class-settings.php:656
+#: includes/class-settings.php:700
 msgid "Exclude folders or files"
 msgstr "Εξαίρεση φακέλων ή αρχείων"
 
-#: includes/class-settings.php:657
+#: includes/class-settings.php:701
 msgid "One per line, inside uploads. For example 2024/05 or logo.png."
 msgstr "Ένα ανά γραμμή, μέσα στο uploads. Για παράδειγμα 2024/05 ή logo.png."
 
-#: includes/class-settings.php:664
+#: includes/class-settings.php:708
 msgid "Your setup"
 msgstr "Η ρύθμισή σας"
 
-#: includes/class-settings.php:665
+#: includes/class-settings.php:709
 msgid "3. Review and save"
 msgstr "3. Ελέγξτε και αποθηκεύστε"
 
-#: includes/class-settings.php:667
+#: includes/class-settings.php:711
 msgid "Review your selections"
 msgstr "Δείτε τις επιλογές σας"
 
-#: includes/class-settings.php:671
+#: includes/class-settings.php:715
 msgid "Formats"
 msgstr "Μορφές"
 
-#: includes/class-settings.php:672
+#: includes/class-settings.php:716
 msgid "Originals"
 msgstr "Πρωτότυπα"
 
-#: includes/class-settings.php:674 includes/class-site-health.php:77
+#: includes/class-settings.php:718 includes/class-site-health.php:77
 msgid "Delivery"
 msgstr "Παράδοση"
 
-#: includes/class-settings.php:680
+#: includes/class-settings.php:724
 msgid "Save settings"
 msgstr "Αποθήκευση ρυθμίσεων"
 
-#: includes/class-settings.php:682
+#: includes/class-settings.php:726
 msgid "After saving, test one image before updating the rest."
 msgstr ""
 "Αφού αποθηκεύσετε, δοκιμάστε μία εικόνα πριν ενημερώσετε τις υπόλοιπες."
 
-#: includes/class-settings.php:682
+#: includes/class-settings.php:726
 msgid "Update them from the overview"
 msgstr "Ενημερώστε τις από την επισκόπηση"
 
-#: includes/class-settings.php:694
+#: includes/class-settings.php:738
 msgid "Your originals"
 msgstr "Τα πρωτότυπά σας"
 
-#: includes/class-settings.php:699 includes/class-settings.php:708
+#: includes/class-settings.php:743 includes/class-settings.php:752
 msgid "Delete old backups"
 msgstr "Διαγραφή παλιών αντιγράφων"
 
-#: includes/class-settings.php:700
+#: includes/class-settings.php:744
 msgid ""
 "Permanent deletion: these images cannot be restored or recompressed with "
 "different settings."
@@ -2949,37 +2956,37 @@ msgstr ""
 "Οριστική διαγραφή: αυτές οι εικόνες δεν θα μπορούν να επανέλθουν ή να "
 "συμπιεστούν με άλλες ρυθμίσεις."
 
-#: includes/class-settings.php:702
+#: includes/class-settings.php:746
 msgid "Choose the backup age in days."
 msgstr "Επιλέξτε την ηλικία των αντιγράφων σε ημέρες."
 
-#: includes/class-settings.php:703
+#: includes/class-settings.php:747
 msgid "Click Delete old backups and review the confirmation."
 msgstr "Πατήστε «Διαγραφή παλιών αντιγράφων» και ελέγξτε την επιβεβαίωση."
 
-#: includes/class-settings.php:706
+#: includes/class-settings.php:750
 msgid "Older than (days)"
 msgstr "Παλαιότερα από (ημέρες)"
 
-#: includes/class-settings.php:799
+#: includes/class-settings.php:843
 msgid "This server cannot create this format. Ask your host to enable it."
 msgstr ""
 "Ο διακομιστής δεν μπορεί να δημιουργήσει αυτή τη μορφή. Ζητήστε από τον "
 "πάροχο να την ενεργοποιήσει."
 
-#: includes/class-settings.php:833
+#: includes/class-settings.php:877
 msgid "Recommended"
 msgstr "Προτείνεται"
 
-#: includes/class-settings.php:867 includes/class-settings.php:869
+#: includes/class-settings.php:911 includes/class-settings.php:913
 msgid "Skip these thumbnail sizes"
 msgstr "Εξαίρεση μεγεθών"
 
-#: includes/class-settings.php:870
+#: includes/class-settings.php:914
 msgid "Checked sizes are left as WordPress created them."
 msgstr "Τα επιλεγμένα μεγέθη μένουν όπως τα δημιούργησε το WordPress."
 
-#: includes/class-settings.php:893
+#: includes/class-settings.php:937
 msgid ""
 "Server rules need hosting and cache checks before use. Choose Picture tags "
 "if you are unsure."
@@ -2987,11 +2994,11 @@ msgstr ""
 "Οι κανόνες διακομιστή χρειάζονται έλεγχο φιλοξενίας και cache πριν "
 "χρησιμοποιηθούν. Αν δεν είστε σίγουροι, επιλέξτε «Ετικέτες picture»."
 
-#: includes/class-settings.php:894
+#: includes/class-settings.php:938
 msgid "Server rules: setup and cache requirements"
 msgstr "Κανόνες διακομιστή: ρύθμιση και απαιτήσεις cache"
 
-#: includes/class-settings.php:895
+#: includes/class-settings.php:939
 msgid ""
 "Server rules readiness is unverified until public requests pass the delivery "
 "check. Vary: Accept alone does not separate cached formats. Cloudflare Free "
@@ -3006,12 +3013,12 @@ msgstr ""
 "παραλλαγών. Προτιμήστε ετικέτες picture με ρητές διευθύνσεις φόντων, εκτός "
 "αν ο πάροχος επαληθεύσει κάθε επίπεδο cache."
 
-#: includes/class-settings.php:897
+#: includes/class-settings.php:941
 msgid "Save the settings to set up the rules for your server."
 msgstr ""
 "Αποθηκεύστε τις ρυθμίσεις για να ετοιμαστούν οι κανόνες του διακομιστή σας."
 
-#: includes/class-settings.php:899
+#: includes/class-settings.php:943
 msgid ""
 "The PHP server does not identify as Apache/LiteSpeed. A hosting "
 "administrator must verify which front server serves static files. For nginx, "
@@ -3022,11 +3029,11 @@ msgstr ""
 "Για nginx, ελέγξτε αυτούς τους κανόνες πριν από άλλους κανόνες εικόνων και "
 "επανεκκινήστε το nginx:"
 
-#: includes/class-settings.php:900
+#: includes/class-settings.php:944
 msgid "nginx rules"
 msgstr "Κανόνες nginx"
 
-#: includes/class-settings.php:902
+#: includes/class-settings.php:946
 msgid ""
 "Rules exist in uploads/.htaccess. This does not prove that nginx, Engintron "
 "or a CDN forwards static requests to Apache. The host must verify "
@@ -3036,7 +3043,7 @@ msgstr ""
 "Engintron ή CDN προωθούν τα στατικά αιτήματα στον Apache. Ο πάροχος πρέπει "
 "να ελέγξει mod_rewrite, mod_headers και κάθε ενδιάμεση cache."
 
-#: includes/class-settings.php:904
+#: includes/class-settings.php:948
 msgid ""
 "The rules are not in the uploads .htaccess file, so visitors still get the "
 "original images. Check that the uploads folder is writable, or choose "
@@ -3046,48 +3053,48 @@ msgstr ""
 "βλέπουν ακόμη τις αρχικές εικόνες. Ελέγξτε ότι ο φάκελος uploads είναι "
 "εγγράψιμος ή επιλέξτε Ετικέτες picture."
 
-#: includes/class-settings.php:916
+#: includes/class-settings.php:960
 msgid "Copy"
 msgstr "Αντιγραφή"
 
-#: includes/class-settings.php:950
+#: includes/class-settings.php:995
 msgid "Keep current originals (preserve legacy backups)"
 msgstr "Διατήρηση τρεχόντων πρωτοτύπων (και παλιών αντιγράφων)"
 
 #. translators: 1: finished count, 2: queued count, 3: failed count.
-#: includes/class-settings.php:1007
+#: includes/class-settings.php:1055
 #, php-format
 msgid "Helios: %1$d done, %2$d queued, %3$d failed."
 msgstr "Helios: %1$d ολοκληρώθηκαν, %2$d σε ουρά, %3$d απέτυχαν."
 
-#: includes/class-settings.php:1055
+#: includes/class-settings.php:1103
 msgid "Another queue request is active. Retry after it finishes."
 msgstr "Η ουρά εξυπηρετεί άλλο αίτημα. Δοκιμάστε ξανά σε λίγο."
 
 #. translators: 1: attachment ID, 2: reason.
-#: includes/class-settings.php:1175
+#: includes/class-settings.php:1312
 #, php-format
 msgid "Attachment #%1$d could not be optimized. %2$s"
 msgstr "Το συνημμένο #%1$d δεν βελτιστοποιήθηκε. %2$s"
 
-#: includes/class-settings.php:1276 includes/class-settings.php:1494
+#: includes/class-settings.php:1456 includes/class-settings.php:1674
 msgid "Missing attachment id."
 msgstr "Λείπει το αναγνωριστικό συνημμένου."
 
-#: includes/class-settings.php:1286 includes/class-settings.php:1388
+#: includes/class-settings.php:1466 includes/class-settings.php:1568
 msgid "Helios could not optimize this attachment."
 msgstr "Το Helios δεν μπόρεσε να βελτιστοποιήσει το συνημμένο."
 
-#: includes/class-settings.php:1310 includes/class-settings.php:1325
-#: includes/class-settings.php:1348
+#: includes/class-settings.php:1490 includes/class-settings.php:1505
+#: includes/class-settings.php:1528
 msgid "You cannot edit this image."
 msgstr "Δεν έχετε δικαίωμα επεξεργασίας αυτής της εικόνας."
 
-#: includes/class-settings.php:1317
+#: includes/class-settings.php:1497
 msgid "Unavailable or too large to preview"
 msgstr "Μη διαθέσιμο ή πολύ μεγάλο για προεπισκόπηση"
 
-#: includes/class-settings.php:1332
+#: includes/class-settings.php:1512
 msgid ""
 "A safe preview is unavailable. Try again when the image is idle, or choose "
 "quality manually."
@@ -3095,13 +3102,13 @@ msgstr ""
 "Η ασφαλής προεπισκόπηση δεν είναι διαθέσιμη. Δοκιμάστε ξανά όταν ολοκληρωθεί "
 "η επεξεργασία ή επιλέξτε ποιότητα χειροκίνητα."
 
-#: includes/class-settings.php:1335
+#: includes/class-settings.php:1515
 msgid "The sample has transparency. Start with Lossless to protect edges."
 msgstr ""
 "Το δείγμα έχει διαφάνεια. Ξεκινήστε με «Χωρίς απώλειες» για να διατηρήσετε "
 "τα περιγράμματα."
 
-#: includes/class-settings.php:1336
+#: includes/class-settings.php:1516
 msgid ""
 "The sample has flat areas or sharp edges. Start with Lossless for text and "
 "graphics."
@@ -3109,7 +3116,7 @@ msgstr ""
 "Το δείγμα έχει επίπεδα χρώματα ή έντονα περιγράμματα. Επιλέξτε «Χωρίς "
 "απώλειες» για κείμενο και γραφικά."
 
-#: includes/class-settings.php:1337
+#: includes/class-settings.php:1517
 msgid ""
 "The sample looks like a continuous-tone photo. Try Balanced and review fine "
 "detail."
@@ -3117,7 +3124,7 @@ msgstr ""
 "Το δείγμα μοιάζει με φωτογραφία με ομαλές διαβαθμίσεις. Δοκιμάστε την "
 "«Ισορροπημένη» συμπίεση και ελέγξτε τις λεπτομέρειες."
 
-#: includes/class-settings.php:1338
+#: includes/class-settings.php:1518
 msgid ""
 "The sample is inconclusive. Start with Lossless and review it before "
 "choosing."
@@ -3125,60 +3132,60 @@ msgstr ""
 "Το δείγμα δεν αρκεί για σίγουρη εκτίμηση. Ξεκινήστε με «Χωρίς απώλειες» και "
 "ελέγξτε πριν αποφασίσετε."
 
-#: includes/class-settings.php:1357
+#: includes/class-settings.php:1537
 msgid "Choose a preset or enter quality values within the displayed ranges."
 msgstr ""
 "Επιλέξτε μια ρύθμιση ή δώστε τιμές ποιότητας εντός των ορίων που φαίνονται."
 
-#: includes/class-settings.php:1360
+#: includes/class-settings.php:1540
 msgid ""
 "Image quality could not be saved. Check for pending media work and try again."
 msgstr ""
 "Η ποιότητα δεν αποθηκεύτηκε. Ελέγξτε αν εκκρεμεί επεξεργασία της εικόνας και "
 "δοκιμάστε ξανά."
 
-#: includes/class-settings.php:1362
+#: includes/class-settings.php:1542
 msgid "Image quality saved. Optimize this image to apply it."
 msgstr ""
 "Η ποιότητα αποθηκεύτηκε. Βελτιστοποιήστε αυτή την εικόνα για να εφαρμοστεί."
 
-#: includes/class-settings.php:1413
+#: includes/class-settings.php:1593
 msgid "Which image is the correct one?"
 msgstr "Ποια εικόνα είναι η σωστή;"
 
-#: includes/class-settings.php:1414
+#: includes/class-settings.php:1594
 msgid "Choose one and Helios optimizes it right away."
 msgstr "Διαλέξτε μία και το Helios τη βελτιστοποιεί αμέσως."
 
-#: includes/class-settings.php:1419
+#: includes/class-settings.php:1599
 msgid "Current image"
 msgstr "Τωρινή εικόνα"
 
-#: includes/class-settings.php:1419
+#: includes/class-settings.php:1599
 msgid "Keep and optimize"
 msgstr "Κράτα και βελτιστοποίησε"
 
-#: includes/class-settings.php:1420
+#: includes/class-settings.php:1600
 msgid "Older file"
 msgstr "Παλιό αρχείο"
 
-#: includes/class-settings.php:1420
+#: includes/class-settings.php:1600
 msgid "Use and optimize"
 msgstr "Χρήση και βελτιστοποίηση"
 
-#: includes/class-settings.php:1423
+#: includes/class-settings.php:1603
 msgid "Some thumbnails have an older file"
 msgstr "Κάποιες μικρογραφίες έχουν παλιό αρχείο"
 
-#: includes/class-settings.php:1424
+#: includes/class-settings.php:1604
 msgid "The thumbnails in use are kept."
 msgstr "Κρατιούνται οι μικρογραφίες που χρησιμοποιούνται."
 
-#: includes/class-settings.php:1425
+#: includes/class-settings.php:1605
 msgid "Keep thumbnails and optimize"
 msgstr "Κράτα τις μικρογραφίες και βελτιστοποίησε"
 
-#: includes/class-settings.php:1428
+#: includes/class-settings.php:1608
 msgid ""
 "Nothing is deleted. The other file is kept in the same folder under another "
 "name."
@@ -3186,34 +3193,34 @@ msgstr ""
 "Δεν διαγράφεται τίποτα. Το άλλο αρχείο μένει στον ίδιο φάκελο με άλλο όνομα."
 
 #. translators: %s: total size of backups.
-#: includes/class-settings.php:1469
+#: includes/class-settings.php:1649
 #, php-format
 msgid "Backups use about %s. They are what makes exact restore possible."
 msgstr ""
 "Τα αντίγραφα καταλαμβάνουν περίπου %s. Χάρη σε αυτά γίνεται η ακριβής "
 "επαναφορά."
 
-#: includes/class-settings.php:1500
+#: includes/class-settings.php:1680
 msgid "Helios could not restore the original image."
 msgstr "Το Helios δεν μπόρεσε να επαναφέρει το πρωτότυπο."
 
 #. translators: %s: number of images.
-#: includes/class-settings.php:1602
+#: includes/class-settings.php:1787
 #, php-format
 msgid "%s image needs attention"
 msgid_plural "%s images need attention"
 msgstr[0] "%s εικόνα χρειάζεται προσοχή"
 msgstr[1] "%s εικόνες χρειάζονται προσοχή"
 
-#: includes/class-settings.php:1603 includes/class-settings.php:2079
+#: includes/class-settings.php:1788 includes/class-settings.php:2346
 msgid "Try again"
 msgstr "Δοκιμή ξανά"
 
-#: includes/class-settings.php:1606
+#: includes/class-settings.php:1791
 msgid "Helios could not optimize these images."
 msgstr "Το Helios δεν μπόρεσε να βελτιστοποιήσει αυτές τις εικόνες."
 
-#: includes/class-settings.php:1608
+#: includes/class-settings.php:1793
 msgid ""
 "Open an image, compare the files, then choose which to keep. Neither file is "
 "deleted."
@@ -3222,37 +3229,37 @@ msgstr ""
 "Κανένα δεν διαγράφεται."
 
 #. translators: %s: number of images not listed.
-#: includes/class-settings.php:1624
+#: includes/class-settings.php:1809
 #, php-format
 msgid "And %s more."
 msgstr "Και ακόμη %s."
 
-#: includes/class-settings.php:1656
+#: includes/class-settings.php:1885
 msgid "You do not have permission to manage Helios."
 msgstr "Δεν έχετε δικαίωμα διαχείρισης του Helios."
 
-#: includes/class-settings.php:1794
+#: includes/class-settings.php:2060
 msgid "Optimizing your images"
 msgstr "Οι εικόνες σας βελτιστοποιούνται"
 
-#: includes/class-settings.php:1797
+#: includes/class-settings.php:2063
 msgid "Optimization is paused"
 msgstr "Η βελτιστοποίηση είναι σε παύση"
 
-#: includes/class-settings.php:1800
+#: includes/class-settings.php:2067
 msgid "Add your first image"
 msgstr "Προσθέστε την πρώτη σας εικόνα"
 
-#: includes/class-settings.php:1803
+#: includes/class-settings.php:2070
 msgid "Every image is up to date"
 msgstr "Όλες οι εικόνες είναι ενημερωμένες"
 
-#: includes/class-settings.php:1807
+#: includes/class-settings.php:2074
 msgid "Nothing left to optimize"
 msgstr "Δεν μένει κάτι για βελτιστοποίηση"
 
 #. translators: %s: number of images.
-#: includes/class-settings.php:1811
+#: includes/class-settings.php:2078
 #, php-format
 msgid "%s image to optimize"
 msgid_plural "%s images to optimize"
@@ -3260,7 +3267,7 @@ msgstr[0] "%s εικόνα για βελτιστοποίηση"
 msgstr[1] "%s εικόνες για βελτιστοποίηση"
 
 #. translators: %s: next allowed site-local queue timestamp.
-#: includes/class-settings.php:1841
+#: includes/class-settings.php:2108
 #, php-format
 msgid ""
 "Queue waiting until %s (site time). Explicit single-image actions remain "
@@ -3269,71 +3276,71 @@ msgstr ""
 "Η ουρά περιμένει έως %s (ώρα ιστοτόπου). Οι ρητές ενέργειες ανά εικόνα "
 "παραμένουν διαθέσιμες."
 
-#: includes/class-settings.php:1846
+#: includes/class-settings.php:2112
 msgid "The queue is paused and can continue from the current position."
 msgstr "Η ουρά είναι σε παύση και μπορεί να συνεχίσει από εκεί που έμεινε."
 
-#: includes/class-settings.php:1849
+#: includes/class-settings.php:2115
 msgid "You can close this page. Helios continues in the background."
 msgstr "Μπορείτε να κλείσετε τη σελίδα. Το Helios συνεχίζει στο παρασκήνιο."
 
-#: includes/class-settings.php:1852
+#: includes/class-settings.php:2119
 msgid "Your library has no JPEG, PNG or WebP images yet."
 msgstr "Η βιβλιοθήκη δεν έχει ακόμη εικόνες JPEG, PNG ή WebP."
 
-#: includes/class-settings.php:1856
+#: includes/class-settings.php:2123
 msgid "The other images are up to date. See below what needs you."
 msgstr ""
 "Οι υπόλοιπες εικόνες είναι ενημερωμένες. Δείτε παρακάτω τι χρειάζεται από "
 "εσάς."
 
 #. translators: 1: optimized image count, 2: unchanged image count, 3: error count.
-#: includes/class-settings.php:1861
+#: includes/class-settings.php:2128
 #, php-format
 msgid "Finished %1$d images, %2$d left unchanged, %3$d errors."
 msgstr "Ολοκληρώθηκαν %1$d εικόνες, %2$d έμειναν ως είχαν, %3$d σφάλματα."
 
-#: includes/class-settings.php:1868
+#: includes/class-settings.php:2135
 msgid "New uploads follow your settings."
 msgstr "Οι νέες μεταφορτώσεις ακολουθούν τις ρυθμίσεις σας."
 
-#: includes/class-settings.php:1873
+#: includes/class-settings.php:2140
 msgid "They have not been optimized yet."
 msgstr "Δεν έχουν βελτιστοποιηθεί ακόμη."
 
-#: includes/class-settings.php:1876
+#: includes/class-settings.php:2143
 msgid "They were optimized with earlier settings."
 msgstr "Βελτιστοποιήθηκαν με παλιότερες ρυθμίσεις."
 
 #. translators: 1: images never optimized, 2: images optimized with earlier settings.
-#: includes/class-settings.php:1880
+#: includes/class-settings.php:2147
 #, php-format
 msgid "New: %1$s. Optimized with earlier settings: %2$s."
 msgstr "Νέες: %1$s. Βελτιστοποιημένες με παλιότερες ρυθμίσεις: %2$s."
 
 #. translators: 1: processed image count, 2: total image count.
-#: includes/class-settings.php:1890
+#: includes/class-settings.php:2157
 #, php-format
 msgid "%1$d of %2$d processed"
 msgstr "%1$d από %2$d"
 
 #. translators: %d: error count.
-#: includes/class-settings.php:1904
+#: includes/class-settings.php:2171
 #, php-format
 msgid "%d error"
 msgid_plural "%d errors"
 msgstr[0] "%d σφάλμα"
 msgstr[1] "%d σφάλματα"
 
-#: includes/class-settings.php:1913
+#: includes/class-settings.php:2180
 msgid "Use global settings"
 msgstr "Χρήση γενικών ρυθμίσεων"
 
-#: includes/class-settings.php:1922
+#: includes/class-settings.php:2189
 msgid "Quality for this image"
 msgstr "Ποιότητα για αυτή την εικόνα"
 
-#: includes/class-settings.php:1924
+#: includes/class-settings.php:2191
 msgid ""
 "Applies to this image and its included thumbnails the next time it is "
 "optimized. This setting stays with the image if you replace its file."
@@ -3341,48 +3348,48 @@ msgstr ""
 "Ισχύει για την εικόνα και τις μικρογραφίες της που θα βελτιστοποιηθούν την "
 "επόμενη φορά. Η επιλογή διατηρείται αν αντικαταστήσετε το αρχείο."
 
-#: includes/class-settings.php:1939
+#: includes/class-settings.php:2206
 msgid "Save image quality"
 msgstr "Αποθήκευση ποιότητας εικόνας"
 
-#: includes/class-settings.php:1941
+#: includes/class-settings.php:2208
 msgid "Generate a private preview to see a suggested preset before saving."
 msgstr ""
 "Δείτε σε ιδιωτική προεπισκόπηση την προτεινόμενη συμπίεση πριν αποθηκεύσετε."
 
-#: includes/class-settings.php:1942
+#: includes/class-settings.php:2209
 msgid "Preview suggested quality"
 msgstr "Προεπισκόπηση προτεινόμενης ποιότητας"
 
-#: includes/class-settings.php:1946 includes/class-settings.php:1961
+#: includes/class-settings.php:2213 includes/class-settings.php:2228
 msgid "Original"
 msgstr "Πρωτότυπο"
 
-#: includes/class-settings.php:1947
+#: includes/class-settings.php:2214
 msgid "Suggested compression"
 msgstr "Προτεινόμενη συμπίεση"
 
-#: includes/class-settings.php:1949
+#: includes/class-settings.php:2216
 msgid "Select this preset"
 msgstr "Επιλογή αυτής της ρύθμισης"
 
-#: includes/class-settings.php:1962
+#: includes/class-settings.php:2229
 msgid "Current JPEG, PNG or WebP"
 msgstr "Τρέχον JPEG, PNG ή WebP"
 
-#: includes/class-settings.php:1963
+#: includes/class-settings.php:2230
 msgid "WebP copy"
 msgstr "Αντίγραφο WebP"
 
-#: includes/class-settings.php:1964
+#: includes/class-settings.php:2231
 msgid "AVIF copy"
 msgstr "Αντίγραφο AVIF"
 
-#: includes/class-settings.php:1969
+#: includes/class-settings.php:2236
 msgid "Compare image formats"
 msgstr "Σύγκριση μορφών εικόνας"
 
-#: includes/class-settings.php:1971
+#: includes/class-settings.php:2238
 msgid ""
 "Compare two available files. The preview loads files up to 16 MB and keeps "
 "their original pixels."
@@ -3390,35 +3397,35 @@ msgstr ""
 "Συγκρίνετε δύο διαθέσιμα αρχεία. Η προεπισκόπηση φορτώνει αρχεία έως 16 MB "
 "στην αρχική τους ανάλυση."
 
-#: includes/class-settings.php:1976
+#: includes/class-settings.php:2243
 msgid "Left image"
 msgstr "Αριστερή εικόνα"
 
-#: includes/class-settings.php:1976
+#: includes/class-settings.php:2243
 msgid "Right image"
 msgstr "Δεξιά εικόνα"
 
-#: includes/class-settings.php:1991
+#: includes/class-settings.php:2258
 msgid "Comparison divider"
 msgstr "Διαχωριστικό σύγκρισης"
 
-#: includes/class-settings.php:1992
+#: includes/class-settings.php:2259
 msgid "Zoom"
 msgstr "Ζουμ"
 
-#: includes/class-settings.php:1993
+#: includes/class-settings.php:2260
 msgid "Horizontal pan"
 msgstr "Οριζόντια μετακίνηση"
 
-#: includes/class-settings.php:1994
+#: includes/class-settings.php:2261
 msgid "Vertical pan"
 msgstr "Κατακόρυφη μετακίνηση"
 
-#: includes/class-settings.php:2006
+#: includes/class-settings.php:2273
 msgid "Visitors cannot open the originals."
 msgstr "Οι επισκέπτες δεν μπορούν να ανοίξουν τα πρωτότυπα."
 
-#: includes/class-settings.php:2013
+#: includes/class-settings.php:2280
 msgid ""
 "Original backups are publicly accessible, including location data. Ask your "
 "host to protect them."
@@ -3426,7 +3433,7 @@ msgstr ""
 "Τα αντίγραφα πρωτοτύπων είναι δημόσια προσβάσιμα, μαζί με δεδομένα "
 "τοποθεσίας. Ζητήστε προστασία από τη φιλοξενία."
 
-#: includes/class-settings.php:2014
+#: includes/class-settings.php:2281
 msgid ""
 "Backup privacy could not be verified. Ask your host to check access and "
 "apply the rule below."
@@ -3434,27 +3441,27 @@ msgstr ""
 "Δεν επιβεβαιώθηκε το απόρρητο των αντιγράφων. Ζητήστε από τη φιλοξενία "
 "έλεγχο πρόσβασης και εφαρμογή του παρακάτω κανόνα."
 
-#: includes/class-settings.php:2018
+#: includes/class-settings.php:2285
 msgid "Send the protection rule below to your host."
 msgstr "Στείλτε τον παρακάτω κανόνα προστασίας στη φιλοξενία σας."
 
-#: includes/class-settings.php:2019
+#: includes/class-settings.php:2286
 msgid "After they apply it, click Check again."
 msgstr "Μόλις τον εφαρμόσουν, πατήστε «Νέος έλεγχος»."
 
-#: includes/class-settings.php:2021
+#: includes/class-settings.php:2288
 msgid "Protection rule for your host"
 msgstr "Κανόνας προστασίας για τη φιλοξενία"
 
-#: includes/class-settings.php:2022
+#: includes/class-settings.php:2289
 msgid "Server rule that protects the originals"
 msgstr "Κανόνας διακομιστή που προστατεύει τα πρωτότυπα"
 
-#: includes/class-settings.php:2024
+#: includes/class-settings.php:2291
 msgid "Check again"
 msgstr "Νέος έλεγχος"
 
-#: includes/class-settings.php:2035
+#: includes/class-settings.php:2302
 msgid ""
 "This server has no image library. Ask your host to enable Imagick or GD, "
 "then come back."
@@ -3462,31 +3469,31 @@ msgstr ""
 "Ο διακομιστής δεν έχει βιβλιοθήκη εικόνων. Ζητήστε από τον πάροχο να "
 "ενεργοποιήσει το Imagick ή το GD."
 
-#: includes/class-settings.php:2046
+#: includes/class-settings.php:2313
 msgid "Original files stay unchanged."
 msgstr "Τα αρχικά αρχεία μένουν αμετάβλητα."
 
-#: includes/class-settings.php:2047
+#: includes/class-settings.php:2314
 msgid "Backups are kept for restoring originals."
 msgstr "Κρατούνται αντίγραφα για επαναφορά των πρωτοτύπων."
 
 #. translators: %s: comma separated list of missing server features.
-#: includes/class-settings.php:2050
+#: includes/class-settings.php:2317
 #, php-format
 msgid "Helios works here. For the best results, ask your host to enable: %s."
 msgstr ""
 "Το Helios λειτουργεί εδώ. Για καλύτερα αποτελέσματα, ζητήστε από τον πάροχο "
 "να ενεργοποιήσει: %s."
 
-#: includes/class-settings.php:2061
+#: includes/class-settings.php:2328
 msgid "Restore interrupted"
 msgstr "Η επαναφορά διακόπηκε"
 
-#: includes/class-settings.php:2079
+#: includes/class-settings.php:2346
 msgid "Optimize image"
 msgstr "Βελτιστοποίηση εικόνας"
 
-#: includes/class-settings.php:2079
+#: includes/class-settings.php:2346
 msgid "Optimize again"
 msgstr "Βελτιστοποίηση ξανά"
 
@@ -3816,8 +3823,7 @@ msgstr "Ρυθμίσεις ειδοποιήσεων ακύρωσης WooCommerce
 msgid "You are not allowed to download this report."
 msgstr "Δεν έχετε δικαίωμα λήψης αυτής της αναφοράς."
 
-#: includes/class-support-bundle.php:161
-#: includes/class-support-bundle.php:187
+#: includes/class-support-bundle.php:161 includes/class-support-bundle.php:187
 msgid "The support report could not be prepared."
 msgstr "Η αναφορά υποστήριξης δεν ήταν δυνατό να ετοιμαστεί."
 
@@ -3973,235 +3979,233 @@ msgstr "Άνοιγμα μαζικής βελτιστοποίησης"
 msgid "Skip the sample for now"
 msgstr "Παράλειψη της δοκιμής προς το παρόν"
 
-#: includes/class-converter.php:2014
+#: includes/class-converter.php:2064
 msgid "The server needs an Imagick build with animated WebP support. Helios kept the animation as uploaded."
 msgstr "Ο διακομιστής χρειάζεται Imagick με υποστήριξη κινούμενου WebP. Το Helios κράτησε το αρχικό αρχείο."
 
-#: includes/class-converter.php:2015
+#: includes/class-converter.php:2065
 msgid "This animation exceeds the safe limits or uses an unsupported frame layout. Helios kept the original."
 msgstr "Η κίνηση ξεπερνά τα όρια ασφαλείας ή έχει διάταξη καρέ που δεν υποστηρίζεται. Το Helios κράτησε το πρωτότυπο."
 
-#: includes/class-converter.php:2016
+#: includes/class-converter.php:2066
 msgid "Helios kept the original because it could not verify an equivalent WebP animation."
 msgstr "Το Helios κράτησε το πρωτότυπο επειδή δεν μπόρεσε να επαληθεύσει ισοδύναμη κίνηση WebP."
 
-#: includes/class-converter.php:2017
+#: includes/class-converter.php:2067
 msgid "Helios kept the animation as uploaded because the verified WebP would not save space."
 msgstr "Το Helios κράτησε την αρχική κίνηση επειδή το επαληθευμένο WebP δεν θα εξοικονομούσε χώρο."
 
-#: includes/class-external-admin.php:55
+#: includes/class-external-admin.php:53
 msgid "Allowed folders saved."
 msgstr "Οι επιτρεπόμενοι φάκελοι αποθηκεύτηκαν."
 
-#: includes/class-external-admin.php:56
+#: includes/class-external-admin.php:54
 msgid "Inventory updated. Review the files before processing them."
 msgstr "Η καταγραφή ενημερώθηκε. Ελέγξτε τα αρχεία πριν τα επεξεργαστείτε."
 
-#: includes/class-external-admin.php:57
+#: includes/class-external-admin.php:55
 msgid "Enter up to five distinct, local image folders under wp-content. Protected folders and overlapping roots are excluded."
 msgstr "Ορίστε έως πέντε διαφορετικούς φακέλους εικόνων μέσα στο wp-content. Οι προστατευμένοι φάκελοι εξαιρούνται. Κάθε φάκελος πρέπει να δηλώνεται μόνο μία φορά."
 
-#: includes/class-external-admin.php:58
+#: includes/class-external-admin.php:56
 msgid "The folder or file is unavailable, or a folder operation is busy."
 msgstr "Ο φάκελος ή το αρχείο είναι προσωρινά μη διαθέσιμο. Ελέγξτε μήπως εκτελείται ήδη κάποια εργασία."
 
-#: includes/class-external-admin.php:59
+#: includes/class-external-admin.php:57
 msgid "This file already has a verified optimized version."
 msgstr "Αυτό το αρχείο έχει ήδη επαληθευμένη βελτιστοποιημένη έκδοση."
 
-#: includes/class-external-admin.php:60
+#: includes/class-external-admin.php:58
 msgid "File optimized at the same URL. Original stored privately."
 msgstr "Το αρχείο βελτιστοποιήθηκε στο ίδιο URL. Το πρωτότυπο αποθηκεύτηκε ιδιωτικά."
 
-#: includes/class-external-admin.php:61
+#: includes/class-external-admin.php:59
 msgid "Original restored at the same URL."
 msgstr "Το πρωτότυπο επανήλθε στο ίδιο URL."
 
-#: includes/class-external-admin.php:62
+#: includes/class-external-admin.php:60
 msgid "Interrupted operation checked. Review the file status before continuing."
 msgstr "Η διακοπή ελέγχθηκε. Δείτε την κατάσταση του αρχείου πριν συνεχίσετε."
 
-#: includes/class-external-admin.php:63
+#: includes/class-external-admin.php:61
 msgid "There is no optimized file to restore."
 msgstr "Δεν υπάρχει βελτιστοποιημένο αρχείο για επαναφορά."
 
-#: includes/class-external-admin.php:64
+#: includes/class-external-admin.php:62
 msgid "The file changed outside Helios. Its existing bytes and backup were kept."
 msgstr "Το αρχείο άλλαξε εκτός Helios. Διατηρήθηκαν το υπάρχον αρχείο και το αντίγραφο ασφαλείας."
 
-#: includes/class-external-admin.php:65
+#: includes/class-external-admin.php:63
 msgid "Refresh the inventory and review this file before optimizing."
 msgstr "Ενημερώστε την καταγραφή και ελέγξτε αυτό το αρχείο πριν το βελτιστοποιήσετε."
 
-#: includes/class-external-admin.php:66
+#: includes/class-external-admin.php:64
 msgid "Processing is outside the configured schedule or another image was just processed. Try again when the queue allows work."
 msgstr "Η ουρά περιμένει το προγραμματισμένο ωράριο ή την παύση ανάμεσα στις εικόνες. Δοκιμάστε ξανά όταν επιτρέπεται η επεξεργασία."
 
-#: includes/class-external-admin.php:67
+#: includes/class-external-admin.php:65
 msgid "File kept because compression saved less than 2%."
 msgstr "Το αρχείο διατηρήθηκε επειδή η συμπίεση εξοικονόμησε λιγότερο από 2%."
 
-#: includes/class-external-admin.php:68
+#: includes/class-external-admin.php:66
 msgid "Helios could not confirm the operation. Review the pending recovery entry."
 msgstr "Το Helios δεν μπόρεσε να επιβεβαιώσει την ενέργεια. Ελέγξτε την καταχώριση ανάκτησης."
 
-#: includes/class-settings.php:549
-#: includes/class-external-admin.php:99
+#: includes/class-external-admin.php:97 includes/class-settings.php:591
 msgid "Image folders outside Media Library"
 msgstr "Φάκελοι εικόνων εκτός Βιβλιοθήκης πολυμέσων"
 
-#: includes/class-external-admin.php:103
+#: includes/class-external-admin.php:101
 msgid "Allowed folders"
 msgstr "Επιτρεπόμενοι φάκελοι"
 
-#: includes/class-external-admin.php:104
+#: includes/class-external-admin.php:102
 msgid "Enter paths relative to wp-content, one per line. Use dedicated image folders such as site-images. Media Library uploads and protected directories are excluded."
 msgstr "Γράψτε έναν φάκελο ανά γραμμή, σε σχέση με το wp-content. Χρησιμοποιήστε φακέλους μόνο για εικόνες, όπως site-images. Τα αρχεία της Βιβλιοθήκης πολυμέσων και οι προστατευμένοι φάκελοι εξαιρούνται."
 
-#: includes/class-external-admin.php:105
+#: includes/class-external-admin.php:103
 msgid "Remove a path to stop all operations in that folder. Existing private backups remain available if the folder is allowed again."
 msgstr "Αφαιρέστε τη διαδρομή για να σταματήσουν οι εργασίες στον φάκελο. Τα ιδιωτικά αντίγραφα θα είναι διαθέσιμα αν τον επιτρέψετε ξανά."
 
-#: includes/class-external-admin.php:107
+#: includes/class-external-admin.php:105
 msgid "Approved image folder paths"
 msgstr "Διαδρομές επιτρεπόμενων φακέλων εικόνων"
 
-#: includes/class-external-admin.php:109
+#: includes/class-external-admin.php:107
 msgid "Save allowed folders"
 msgstr "Αποθήκευση επιτρεπόμενων φακέλων"
 
-#: includes/class-external-admin.php:114
+#: includes/class-external-admin.php:112
 msgid "Preview folder images"
 msgstr "Προεπισκόπηση εικόνων φακέλου"
 
-#: includes/class-external-admin.php:115
+#: includes/class-external-admin.php:113
 msgid "Scan a folder, then choose JPEG, PNG or WebP files up to 4 MB and 12 megapixels. Each file keeps its URL. Originals stay private in the WordPress database."
 msgstr "Σαρώστε έναν φάκελο και επιλέξτε JPEG, PNG ή WebP έως 4 MB και 12 megapixel. Κάθε αρχείο κρατά το URL του. Τα πρωτότυπα φυλάσσονται ιδιωτικά στη βάση δεδομένων του WordPress."
 
-#: includes/class-external-admin.php:140
+#: includes/class-external-admin.php:138
 msgid "Scan next batch"
 msgstr "Σάρωση επόμενης ομάδας"
 
-#: includes/class-external-admin.php:144
+#: includes/class-external-admin.php:142
 msgid "Restart inventory"
 msgstr "Νέα καταγραφή"
 
-#: includes/class-external-admin.php:149
+#: includes/class-external-admin.php:147
 msgid "The scan reached a limit. Allow a smaller folder if you need to review more files."
 msgstr "Η σάρωση έφτασε σε όριο. Επιτρέψτε έναν μικρότερο φάκελο αν χρειάζεται να ελέγξετε περισσότερα αρχεία."
 
-#: includes/class-external-admin.php:151
+#: includes/class-external-admin.php:149
 msgid "Inventory scan finished."
 msgstr "Η καταγραφή ολοκληρώθηκε."
 
-#: includes/class-external-admin.php:152
+#: includes/class-external-admin.php:150
 msgid "No eligible files in this inventory yet."
 msgstr "Δεν έχουν καταγραφεί ακόμη κατάλληλα αρχεία."
 
-#: includes/class-external-admin.php:163
+#: includes/class-external-admin.php:161
 msgid "Check interrupted operation"
 msgstr "Έλεγχος διακοπής"
 
-#: includes/class-external-admin.php:164
+#: includes/class-external-admin.php:162
 msgid "Restore original file"
 msgstr "Επαναφορά πρωτότυπου αρχείου"
 
-#: includes/class-external-admin.php:164
+#: includes/class-external-admin.php:162
 msgid "Optimize this file"
 msgstr "Βελτιστοποίηση αυτού του αρχείου"
 
-#: includes/class-external-admin.php:170
+#: includes/class-external-admin.php:168
 msgid "Next files"
 msgstr "Επόμενα αρχεία"
 
-#: includes/class-external-admin.php:171
+#: includes/class-external-admin.php:169
 msgid "First files"
 msgstr "Πρώτα αρχεία"
 
-#: includes/class-settings-profile.php:173
+#: includes/class-settings-profile.php:177
 msgid "Settings profile applied."
 msgstr "Το προφίλ ρυθμίσεων εφαρμόστηκε."
 
-#: includes/class-settings-profile.php:174
+#: includes/class-settings-profile.php:178
 msgid "Choose a valid Helios settings profile (JSON, up to 16 KB)."
 msgstr "Επιλέξτε έγκυρο προφίλ ρυθμίσεων Helios (JSON, έως 16 KB)."
 
-#: includes/class-settings-profile.php:175
+#: includes/class-settings-profile.php:179
 msgid "The preview expired or the settings changed. Preview the file again before applying it."
 msgstr "Η προεπισκόπηση έληξε ή οι ρυθμίσεις άλλαξαν. Δείτε ξανά την προεπισκόπηση πριν εφαρμόσετε το αρχείο."
 
-#: includes/class-settings-profile.php:176
+#: includes/class-settings-profile.php:180
 msgid "The profile could not be saved. Preview the file again and check the current settings."
 msgstr "Το προφίλ δεν αποθηκεύτηκε. Δείτε ξανά την προεπισκόπηση και ελέγξτε τις τρέχουσες ρυθμίσεις."
 
-#: includes/class-settings-profile.php:190
+#: includes/class-settings-profile.php:195
 msgid "Transfer settings between sites"
 msgstr "Μεταφορά ρυθμίσεων μεταξύ ιστοτόπων"
 
-#: includes/class-settings-profile.php:197
+#: includes/class-settings-profile.php:202
 msgid "Export saved compression, format and queue pacing settings. Each site keeps its own backup and delivery settings, exclusions and schedule."
 msgstr "Εξαγάγετε τις αποθηκευμένες ρυθμίσεις συμπίεσης, μορφών και ρυθμού επεξεργασίας. Κάθε ιστότοπος κρατά τις δικές του ρυθμίσεις για αντίγραφα, προβολή εικόνων, εξαιρέσεις και ωράριο."
 
-#: includes/class-settings-profile.php:201
+#: includes/class-settings-profile.php:206
 msgid "Download settings profile"
 msgstr "Λήψη προφίλ ρυθμίσεων"
 
-#: includes/class-settings-profile.php:206
+#: includes/class-settings-profile.php:211
 msgid "Choose a Helios profile (.json)"
 msgstr "Επιλέξτε προφίλ Helios (.json)"
 
-#: includes/class-settings-profile.php:208
+#: includes/class-settings-profile.php:213
 msgid "Preview settings changes"
 msgstr "Προεπισκόπηση αλλαγών"
 
-#: includes/class-settings-profile.php:228
+#: includes/class-settings-profile.php:233
 msgid "Review profile changes"
 msgstr "Ελέγξτε τις αλλαγές του προφίλ"
 
 #. translators: %s: image format such as AVIF.
-#: includes/class-settings-profile.php:233
+#: includes/class-settings-profile.php:238
 #, php-format
 msgid "%s was requested by the profile. This server cannot create it, so it will be off."
 msgstr "Το προφίλ ζητά τη μορφή %s. Ο διακομιστής δεν μπορεί να τη δημιουργήσει, οπότε θα παραμείνει απενεργοποιημένη."
 
-#: includes/class-settings-profile.php:238
+#: includes/class-settings-profile.php:243
 msgid "There are no settings changes to apply."
 msgstr "Δεν υπάρχουν αλλαγές ρυθμίσεων για εφαρμογή."
 
-#: includes/class-settings-profile.php:241
+#: includes/class-settings-profile.php:246
 msgid "Setting"
 msgstr "Ρύθμιση"
 
-#: includes/class-settings-profile.php:241
+#: includes/class-settings-profile.php:246
 msgid "Current"
 msgstr "Τρέχουσα τιμή"
 
-#: includes/class-settings-profile.php:241
+#: includes/class-settings-profile.php:246
 msgid "After import"
 msgstr "Μετά την εισαγωγή"
 
-#: includes/class-settings-profile.php:248
+#: includes/class-settings-profile.php:253
 msgid "Applying this profile saves the settings above. It does not start optimization."
 msgstr "Η εφαρμογή του προφίλ αποθηκεύει τις παραπάνω ρυθμίσεις. Η βελτιστοποίηση δεν ξεκινά αυτόματα."
 
-#: includes/class-settings-profile.php:255
+#: includes/class-settings-profile.php:260
 msgid "Apply profile settings"
 msgstr "Εφαρμογή ρυθμίσεων προφίλ"
 
-#: includes/class-settings-profile.php:257
+#: includes/class-settings-profile.php:262
 msgid "Cancel"
 msgstr "Ακύρωση"
 
-#: includes/class-settings-profile.php:268
+#: includes/class-settings-profile.php:273
 msgid "On"
 msgstr "Ενεργό"
 
-#: includes/class-settings-profile.php:268
+#: includes/class-settings-profile.php:273
 msgid "Off"
 msgstr "Ανενεργό"
 
-#: includes/class-dashboard.php:82
-#: includes/class-migration-admin.php:180
+#: includes/class-dashboard.php:82 includes/class-migration-admin.php:180
 msgid "Excluded from optimization"
 msgstr "Εξαιρούνται από τη βελτιστοποίηση"
 
@@ -4333,7 +4337,7 @@ msgstr[1] "Εξαίρεση %s εικόνων από το δείγμα"
 msgid "Remove exclusions in this sample"
 msgstr "Αφαίρεση εξαιρέσεων του δείγματος"
 
-#: includes/class-settings.php:565
+#: includes/class-settings.php:573
 msgid "Switching from another image optimizer?"
 msgstr "Αλλάζετε πρόσθετο βελτιστοποίησης εικόνων;"
 
@@ -4349,9 +4353,8 @@ msgstr "Επανήλθαν οι προηγούμενες διαστάσεις κ
 msgid "This confirmation expired. Open a new preview and review the image again."
 msgstr "Η επιβεβαίωση έληξε. Ανοίξτε νέα προεπισκόπηση και ελέγξτε ξανά την εικόνα."
 
-#: includes/class-existing-resize-admin.php:140
-#: includes/class-settings.php:990
-#: includes/class-settings.php:2141
+#: includes/class-existing-resize-admin.php:140 includes/class-settings.php:994
+#: includes/class-settings.php:2357
 msgid "Resize existing images"
 msgstr "Μείωση διαστάσεων υπαρχουσών εικόνων"
 
@@ -4384,7 +4387,7 @@ msgid "Cancel preview"
 msgstr "Ακύρωση προεπισκόπησης"
 
 #: includes/class-existing-resize-admin.php:186
-#: includes/class-settings.php:2141
+#: includes/class-settings.php:2357
 msgid "Restore previous dimensions"
 msgstr "Επαναφορά προηγούμενων διαστάσεων"
 
@@ -4512,43 +4515,43 @@ msgstr "Ο έλεγχος σελίδων ολοκληρώθηκε."
 msgid "Save a delivery baseline before running a recheck."
 msgstr "Αποθηκεύστε μια βάση σύγκρισης πριν τον επανέλεγχο."
 
-#: includes/class-delivery-audit.php:299
+#: includes/class-delivery-audit.php:300
 msgid "The delivery baseline could not be saved."
 msgstr "Δεν ήταν δυνατή η αποθήκευση της βάσης σύγκρισης."
 
-#: includes/class-delivery-audit.php:452
+#: includes/class-delivery-audit.php:458
 msgid "Delivery baseline"
 msgstr "Βάση σύγκρισης παράδοσης"
 
-#: includes/class-delivery-audit.php:453
+#: includes/class-delivery-audit.php:459
 msgid "Save the current sample, then recheck the same pages after a change to your theme, CDN or cache."
 msgstr "Αποθηκεύστε το τρέχον δείγμα. Μετά από αλλαγή στο θέμα, στο CDN ή στην cache, ελέγξτε ξανά τις ίδιες σελίδες."
 
-#: includes/class-delivery-audit.php:454
+#: includes/class-delivery-audit.php:460
 msgid "Saving again replaces the previous baseline."
 msgstr "Κάθε νέα αποθήκευση αντικαθιστά την προηγούμενη βάση."
 
-#: includes/class-delivery-audit.php:455
+#: includes/class-delivery-audit.php:461
 msgid "Sample scope and retention"
 msgstr "Τι καλύπτει το δείγμα και πόσο διατηρείται"
 
-#: includes/class-delivery-audit.php:456
+#: includes/class-delivery-audit.php:462
 msgid "Helios keeps one dated baseline on this site for up to 30 days. It samples up to six images per viewport on each of three pages. Use the same browser and device for a comparable recheck."
 msgstr "Το Helios κρατά μία χρονολογημένη βάση σε αυτόν τον ιστότοπο για έως 30 ημέρες. Ελέγχει έως έξι εικόνες ανά προβολή σε καθεμία από τις τρεις σελίδες. Για συγκρίσιμο επανέλεγχο, χρησιμοποιήστε τον ίδιο browser και την ίδια συσκευή."
 
-#: includes/class-delivery-audit.php:457
+#: includes/class-delivery-audit.php:463
 msgid "Browser observations are separate from anonymous HTTP probes. These manual checks do not measure visitor traffic, change images or clear caches."
 msgstr "Οι παρατηρήσεις στον συνδεδεμένο browser και οι ανώνυμοι έλεγχοι HTTP εμφανίζονται χωριστά. Οι χειροκίνητοι έλεγχοι αφήνουν τις εικόνες και την cache άθικτες. Για την κίνηση επισκεπτών χρειάζεστε στοιχεία επισκεψιμότητας."
 
-#: includes/class-delivery-audit.php:463
+#: includes/class-delivery-audit.php:469
 msgid "Check and save baseline"
 msgstr "Έλεγχος και αποθήκευση βάσης"
 
-#: includes/class-delivery-audit.php:464
+#: includes/class-delivery-audit.php:470
 msgid "Recheck saved pages"
 msgstr "Επανέλεγχος αποθηκευμένων σελίδων"
 
-#: includes/class-delivery-audit.php:465
+#: includes/class-delivery-audit.php:471
 msgid "Remove baseline"
 msgstr "Διαγραφή βάσης σύγκρισης"
 
@@ -4719,3 +4722,32 @@ msgstr "Κατάσταση δείγματος παράδοσης Helios"
 #: includes/class-abilities.php:57
 msgid "Read the latest recorded homepage check or your own selected-page audit. Returns only a status summary."
 msgstr "Δείτε μόνο τη σύνοψη του πιο πρόσφατου ελέγχου της αρχικής ή του δικού σας ελέγχου επιλεγμένων σελίδων."
+
+#. Plugin URI of the plugin
+#: helios-images.php
+msgid "https://github.com/wpheroesgr/helios-image-optimizer-public"
+msgstr "https://github.com/wpheroesgr/helios-image-optimizer-public"
+
+#: includes/class-delivery-audit.php:423
+msgid "A preload downloaded a different version of this image at this viewport. Check the theme’s image preload."
+msgstr "Στο συγκεκριμένο πλάτος οθόνης, η προφόρτωση κατέβασε άλλη έκδοση της εικόνας. Ελέγξτε την προφόρτωση εικόνων του θέματος."
+
+#: includes/class-delivery-audit.php:425
+msgid "The browser downloaded this image more than once, including a preload. Check the theme’s image preload."
+msgstr "Ο browser κατέβασε την εικόνα πάνω από μία φορά, μία από αυτές κατά την προφόρτωση. Ελέγξτε την προφόρτωση εικόνων του θέματος."
+
+#. translators: %s: next attempt in site-local time.
+#: includes/class-settings.php:1981
+#, php-format
+msgid "Server memory is low. Helios will try again at %s (site time)."
+msgstr "Η διαθέσιμη μνήμη του διακομιστή είναι χαμηλή. Το Helios θα ξαναδοκιμάσει στις %s (ώρα ιστοτόπου)."
+
+#: includes/class-settings.php:1986
+msgid "WordPress background processing is late. Keep this page open to continue the queue."
+msgstr "Η επεξεργασία στο παρασκήνιο καθυστερεί. Κρατήστε αυτή τη σελίδα ανοιχτή για να συνεχιστεί η ουρά."
+
+#. translators: %s: last completed work in site-local time.
+#: includes/class-settings.php:1996
+#, php-format
+msgid "Last progress at %s (site time)."
+msgstr "Τελευταία πρόοδος στις %s (ώρα ιστοτόπου)."

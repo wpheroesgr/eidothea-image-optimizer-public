@@ -236,6 +236,7 @@ class Delivery_Audit
                         'measured' => isset($observation['download']) && \is_numeric($observation['download']),
                         'lazy' => !empty($observation['lazy']),
                         'high' => ($observation['priority'] ?? '') === 'high',
+                        'preload' => \in_array($observation['preload'] ?? '', ['conflict', 'duplicate'], true) ? $observation['preload'] : '',
                         'discovery' => self::number($observation['discovery'] ?? null, 10000),
                         'download' => self::number($observation['download'] ?? null, 10000),
                         'render_delay' => self::number($observation['renderDelay'] ?? null, 10000),
@@ -418,6 +419,11 @@ class Delivery_Audit
             $lcp = $row['lcp'];
             if ($lcp['lazy']) $html .= '<p>' . \esc_html__('This LCP image uses lazy loading. Test eager loading on this image only.', 'helios-images') . '</p>';
             if ($lcp['discovery'] >= 250 && !$lcp['high']) $html .= '<p>' . \esc_html__('This LCP image was requested late. Check how it is discovered before testing fetchpriority or preload. Check for an existing preload first.', 'helios-images') . '</p>';
+            if ('conflict' === ($lcp['preload'] ?? '')) {
+                $html .= '<p>' . \esc_html__('A preload downloaded a different version of this image at this viewport. Check the theme’s image preload.', 'helios-images') . '</p>';
+            } elseif ('duplicate' === ($lcp['preload'] ?? '')) {
+                $html .= '<p>' . \esc_html__('The browser downloaded this image more than once, including a preload. Check the theme’s image preload.', 'helios-images') . '</p>';
+            }
             /* translators: 1: discovery delay, 2: request duration, 3: render delay, in milliseconds. */
             if ($lcp['measured']) $html .= '<details><summary>' . \esc_html__('LCP timing details', 'helios-images') . '</summary><p>' . \esc_html(\sprintf(__('Discovery: %1$d ms · request: %2$d ms · render delay: %3$d ms', 'helios-images'), $lcp['discovery'], $lcp['download'], $lcp['render_delay'])) . '</p></details>';
         }

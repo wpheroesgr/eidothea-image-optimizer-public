@@ -135,12 +135,18 @@
         const errors = consoleNode.querySelector("[data-helios-bulk-errors]");
         const errorList = consoleNode.querySelector("[data-helios-bulk-error-list]");
 
-        if (label) {
+        if (label && typeof payload.statusLabel === "string" && label.textContent !== payload.statusLabel) {
             label.textContent = payload.statusLabel;
         }
 
-        if (summary) {
+        if (summary && typeof payload.summary === "string" && summary.textContent !== payload.summary) {
             summary.textContent = payload.summary;
+        }
+
+        const lastProgress = consoleNode.querySelector("[data-helios-bulk-last-progress]");
+        if (lastProgress && typeof payload.lastProgressText === "string") {
+            lastProgress.hidden = !payload.lastProgressText;
+            lastProgress.textContent = payload.lastProgressText;
         }
 
         // A failed request says nothing about progress, so the last known numbers stay.
@@ -223,6 +229,20 @@
         });
     };
 
+    let bulkMetricsAt = Date.now();
+    const refreshBulkMetrics = async (force = false) => {
+        if (!force && Date.now() - bulkMetricsAt < 30000) return;
+        bulkMetricsAt = Date.now();
+        try {
+            const metrics = await post("helios_bulk_metrics");
+            // A pause command can arrive while totals are being read.
+            if (state.paused && metrics.status === "running") return;
+            renderBulkState(metrics);
+        } catch (_) {
+            // The queue remains usable when the optional dashboard refresh fails.
+        }
+    };
+
     const processBulkQueue = async () => {
         if (state.processing || state.paused) {
             return;
@@ -234,6 +254,7 @@
             const payload = await post("helios_bulk_process");
             state.failures = 0;
             renderBulkState(payload);
+            await refreshBulkMetrics(payload.isComplete);
 
             if (!payload.isComplete && payload.status === "running" && !state.paused) {
                 window.setTimeout(() => {
@@ -252,6 +273,7 @@
                     try {
                         const payload = await post("helios_bulk_status");
                         renderBulkState(payload);
+                        if (payload.isComplete) await refreshBulkMetrics(true);
                         state.processing = false;
 
                         if (payload.status === "running") {
@@ -283,10 +305,14 @@
         const resumeButton = consoleNode.querySelector("[data-helios-bulk-resume]");
 
         post("helios_bulk_status").then((payload) => {
+            // The initial dashboard already has totals and a button state for idle jobs.
+            if (payload.status === "idle") return;
             renderBulkState(payload);
 
             if (payload.status === "running") {
                 processBulkQueue();
+            } else if (payload.isComplete) {
+                refreshBulkMetrics(true);
             }
         }).catch(() => {});
 
@@ -313,7 +339,8 @@
                     const payload = await post("helios_bulk_start");
                     setButtonState(startButton, false);
                     renderBulkState(payload);
-                    processBulkQueue();
+                    if (payload.isComplete) await refreshBulkMetrics(true);
+                    else processBulkQueue();
                 } catch (error) {
                     setButtonState(startButton, false);
                     renderBulkFailure(error.message, true);

@@ -13,6 +13,7 @@ class Delivery
 
     /** @var array<int, array<string, mixed>> */
     private array $cache = [];
+    private ?array $page_files = null;
 
     public function register_hooks(): void
     {
@@ -45,6 +46,16 @@ class Delivery
     }
 
     public function filter_page(string $page): string
+    {
+        $this->page_files = [];
+        try {
+            return $this->rewrite_page($page);
+        } finally {
+            $this->page_files = null;
+        }
+    }
+
+    private function rewrite_page(string $page): string
     {
         if (false === \stripos(\substr($page, 0, 1000), '<html') || false === \stripos($page, '</html>')) {
             return $page; // JSON, XML, partial or streamed output.
@@ -235,21 +246,53 @@ class Delivery
             return '';
         }
         $file = \rtrim((string) $uploads['basedir'], '/') . '/' . $relative;
-        $variant = $file . '.helios.' . $format;
-        $statePath=$file.'.helios-state.json';
-        if (\is_link($statePath)) return '';
-        if (\is_file($statePath) && \filesize($statePath)<65536) {
-            $state=\json_decode((string)\file_get_contents($statePath),true);
-            if (!empty($state['replacement_pending'])) return '';
+        $source = $this->page_files[$file] ?? null;
+        if (null === $source) {
+            $source = $this->read_delivery_source($file);
+            if (null !== $this->page_files && \count($this->page_files) < 512) {
+                $this->page_files[$file] = $source;
+            }
         }
-        $written = @\filemtime($variant);
-        $source = @\filemtime($file);
-        if (! $written || ! $source || $written < $source || @\filesize($variant) >= @\filesize($file)) {
+        if (false === $source) {
             return '';
         }
 
-        $bytes = (int) @\filesize($variant);
+        $size = $source['variants'][$format] ?? null;
+        if (null === $size) {
+            $variant = $file . '.helios.' . $format;
+            $written = @\filemtime($variant);
+            $size = $written && $written >= $source['mtime'] ? (int) @\filesize($variant) : 0;
+            if ($size >= $source['bytes']) {
+                $size = 0;
+            }
+            if (isset($this->page_files[$file])) {
+                $this->page_files[$file]['variants'][$format] = $size;
+            }
+        }
+        if ($size <= 0) {
+            return '';
+        }
+
+        $bytes = $size;
         return $path . '.helios.' . $format . \substr($url, \strlen($path));
+    }
+
+    /** @return array{mtime:int,bytes:int,variants:array<string,int>}|false */
+    private function read_delivery_source(string $file)
+    {
+        $state_path = $file . '.helios-state.json';
+        if (\is_link($state_path)) {
+            return false;
+        }
+        if (\is_file($state_path) && \filesize($state_path) < 65536) {
+            $state = \json_decode((string) \file_get_contents($state_path), true);
+            if (!empty($state['replacement_pending'])) {
+                return false;
+            }
+        }
+        $mtime = @\filemtime($file);
+        $bytes = (int) @\filesize($file);
+        return $mtime && $bytes > 0 ? ['mtime' => $mtime, 'bytes' => $bytes, 'variants' => []] : false;
     }
 
     /** @return array<string, mixed> */

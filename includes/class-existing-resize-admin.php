@@ -142,7 +142,7 @@ final class Existing_Resize_Admin
             <?php if ($message) : ?><p role="status"><?php echo \esc_html($message); ?></p><?php endif; ?>
             <section class="helios-card">
                 <h2><?php \esc_html_e('1. Choose a maximum long edge', 'helios-images'); ?></h2>
-                <p><?php \esc_html_e('Select up to five images in the Media Library. Helios checks how each image is used and keeps its existing URLs.', 'helios-images'); ?></p>
+                <p><?php \esc_html_e('Select up to five images in the Media Library. Kirke checks how each image is used and keeps its existing URLs.', 'helios-images'); ?></p>
                 <?php if ($ids) : ?>
                     <?php self::form('preview',$ids); ?>
                         <label for="helios-resize-edge"><?php \esc_html_e('Maximum long edge (pixels)', 'helios-images'); ?></label>

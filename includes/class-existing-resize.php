@@ -33,17 +33,17 @@ final class Existing_Resize extends Replacement
             'format_replaced' => __('Restore the previous PNG before resizing this image.', 'helios-images'),
             'resized' => __('This image already has a resize restore point. Restore it before making another change.', 'helios-images'),
             'type' => __('Use a local JPEG, PNG or WebP of up to 10 MB and 10 megapixels.', 'helios-images'),
-            'backup' => __('A verified, private Helios original is required before resizing this image.', 'helios-images'),
+            'backup' => __('A verified, private Kirke original is required before resizing this image.', 'helios-images'),
             'commerce' => __('Kept at full size for a WooCommerce product or gallery.', 'helios-images'),
             'zoom' => __('Kept at full size because a zoom, gallery, lightbox or original link was found.', 'helios-images'),
-            'usage' => __('Helios could not verify how this image is used. It was kept at full size.', 'helios-images'),
+            'usage' => __('Kirke could not verify how this image is used. It was kept at full size.', 'helios-images'),
             'width' => __('The current image already fits this limit.', 'helios-images'),
             'sizes' => __('An existing image size could not be preserved at this limit. Try a larger long edge.', 'helios-images'),
             'changed' => __('The files, settings or usage changed. Run a fresh preview before applying.', 'helios-images'),
             'worker' => __('The smaller file could not be prepared within the safe processing limits.', 'helios-images'),
-            'gain' => __('The proposed file was not smaller. Helios kept the current image.', 'helios-images'),
+            'gain' => __('The proposed file was not smaller. Kirke kept the current image.', 'helios-images'),
             'variant' => __('An existing WebP or AVIF URL could not be preserved safely.', 'helios-images'),
-            'restore' => __('Helios could not verify the resize restore point and the current files. No further changes were made.', 'helios-images'),
+            'restore' => __('Kirke could not verify the resize restore point and the current files. No further changes were made.', 'helios-images'),
         ];
         return new \WP_Error($code, $messages[$code]);
     }
@@ -227,7 +227,7 @@ final class Existing_Resize extends Replacement
                     $marker = ['id'=>$journal['id'],'metadata'=>self::metadata_revision($new_meta)];
                     \update_post_meta($id,self::RESIZE_MARKER,$marker);
                     if (\wp_get_attachment_metadata($id,true) !== $new_meta || \get_post_meta($id,self::RESIZE_MARKER,true) !== $marker) {
-                        self::fail(__('The new dimensions could not be saved. Helios stopped the resize.', 'helios-images'));
+                        self::fail(__('The new dimensions could not be saved. Kirke stopped the resize.', 'helios-images'));
                     }
                     (new Converter())->record_existing_resize($id,$plan['file'],$new_meta,self::transaction_bytes($journal));
                 }, ['changed'=>\array_keys($public),'pages'=>$plan['pages']]);

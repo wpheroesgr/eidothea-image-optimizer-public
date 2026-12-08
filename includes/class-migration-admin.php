@@ -115,7 +115,7 @@ final class Migration_Admin
         $result = isset($_GET['migration_result']) ? \sanitize_key(\wp_unslash($_GET['migration_result'])) : '';
         $messages = [
             'scanned' => __('Sample checked.', 'helios-images'),
-            'skip' => __('The reviewed images are now excluded from Helios optimization.', 'helios-images'),
+            'skip' => __('The reviewed images are now excluded from Kirke optimization.', 'helios-images'),
             'undo' => __('The reviewed exclusions were removed. You can optimize these images later.', 'helios-images'),
             'stale' => __('The sample changed or expired. Refresh and review it again.', 'helios-images'),
             'partial' => __('Some changes could not be saved. Review the current status for each image.', 'helios-images'),
@@ -189,7 +189,7 @@ final class Migration_Admin
                 </li>
             <?php endforeach; ?>
         </ul>
-        <h2><?php \esc_html_e('3. Choose what Helios should skip', 'helios-images'); ?></h2>
+        <h2><?php \esc_html_e('3. Choose what Kirke should skip', 'helios-images'); ?></h2>
         <p><?php \esc_html_e('Only the images marked in this sample will be excluded. To undo, find the images in a sample and remove those exclusions.', 'helios-images'); ?></p>
         <?php if ($skip) : ?>
             <?php /* translators: %s: number of images in the exclusion plan. */ ?>

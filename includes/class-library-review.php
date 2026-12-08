@@ -49,7 +49,7 @@ final class Library_Review
             'usage' => __('Needs a usage check', 'helios-images'),
             'outdated' => __('Settings changed or awaiting optimization', 'helios-images'),
             'duplicates' => __('Exact byte matches on separate files', 'helios-images'),
-            'cleanup' => __('Images with Helios-created sizes', 'helios-images'),
+            'cleanup' => __('Images with Kirke-created sizes', 'helios-images'),
         ];
     }
 
@@ -68,7 +68,7 @@ final class Library_Review
         ?>
         <div class="wrap helios-admin helios-library">
             <h1><?php \esc_html_e('Image library review', 'helios-images'); ?></h1>
-            <p><a href="<?php echo \esc_url(\admin_url('admin.php?page=' . Settings::PAGE_SLUG)); ?>"><?php \esc_html_e('Back to Helios overview', 'helios-images'); ?></a></p>
+            <p><a href="<?php echo \esc_url(\admin_url('admin.php?page=' . Settings::PAGE_SLUG)); ?>"><?php \esc_html_e('Back to Kirke overview', 'helios-images'); ?></a></p>
             <nav class="stoa-settings-nav" aria-label="<?php \esc_attr_e('Library review sections', 'helios-images'); ?>">
                 <a href="<?php echo \esc_url(self::url()); ?>" <?php echo '' === $view ? 'aria-current="page"' : ''; ?>><?php \esc_html_e('Opportunities', 'helios-images'); ?></a>
                 <a href="<?php echo \esc_url(self::url(['library_view' => 'storage'])); ?>" <?php echo 'storage' === $view ? 'aria-current="page"' : ''; ?>><?php \esc_html_e('Storage inventory', 'helios-images'); ?></a>
@@ -226,7 +226,7 @@ final class Library_Review
             </dl>
             <?php endif; ?>
             <details class="helios-help"><summary><?php \esc_html_e('Review space you could reclaim', 'helios-images'); ?></summary>
-                <p><?php \esc_html_e('Use Preview size cleanup on an image with Helios-created sizes. It lists the exact verified files and bytes before deletion. Backups and copies without ownership evidence stay protected.', 'helios-images'); ?></p>
+                <p><?php \esc_html_e('Use Preview size cleanup on an image with Kirke-created sizes. It lists the exact verified files and bytes before deletion. Backups and copies without ownership evidence stay protected.', 'helios-images'); ?></p>
                 <p><a href="<?php echo \esc_url(self::url(['library_filter' => 'cleanup'])); ?>"><?php \esc_html_e('Review images', 'helios-images'); ?></a></p>
             </details>
         </section>

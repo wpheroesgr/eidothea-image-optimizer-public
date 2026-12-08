@@ -23,7 +23,7 @@ class Server_Environment
         $report = self::assess(Converter::get_capabilities(), $extensions);
         if (\class_exists(Worker::class)) {
             $ready = Worker::environment()['ready'];
-            $check = ['label'=>__('Isolated image worker', 'helios-images'), 'available'=>$ready, 'status'=>$ready?'good':'critical', 'impact'=>__('Helios requires an isolated worker to stop slow encoders safely.', 'helios-images'), 'fix'=>__('Ask the host to provide a matching PHP CLI with the website image extensions, allow proc_open/proc_terminate, and provide the timeout utility or CLI pcntl_alarm. Helios will not fall back to unbounded image processing.', 'helios-images')];
+            $check = ['label'=>__('Isolated image worker', 'helios-images'), 'available'=>$ready, 'status'=>$ready?'good':'critical', 'impact'=>__('Kirke requires an isolated worker to stop slow encoders safely.', 'helios-images'), 'fix'=>__('Ask the host to provide a matching PHP CLI with the website image extensions, allow proc_open/proc_terminate, and provide the timeout utility or CLI pcntl_alarm. Kirke will not fall back to unbounded image processing.', 'helios-images')];
             $report['checks']['worker']=$check;
             if (!$ready) {$report['issues']['worker']=$check;$report['status']='critical';}
         }
@@ -47,14 +47,14 @@ class Server_Environment
         $add('gd', 'GD', ! empty($capabilities['gd']), $working ? 'optional' : 'critical', __('GD provides an alternative image engine and codec fallback for ordinary images.', 'helios-images'), __('Enable the gd PHP extension if an alternative image engine is needed.', 'helios-images'));
         foreach (['webp' => 'WebP', 'avif' => 'AVIF'] as $format => $label) {
             /* translators: %s: image format or PHP extension name. */
-            $add($format, $label, ! empty($capabilities[$format]), 'recommended', sprintf(__('Helios cannot create %s copies on this server.', 'helios-images'), $label), sprintf(__('Ask the host for a GD or ImageMagick build with a working %s encoder. Installing the PHP extension alone may not include the codec.', 'helios-images'), $label));
+            $add($format, $label, ! empty($capabilities[$format]), 'recommended', sprintf(__('Kirke cannot create %s copies on this server.', 'helios-images'), $label), sprintf(__('Ask the host for a GD or ImageMagick build with a working %s encoder. Installing the PHP extension alone may not include the codec.', 'helios-images'), $label));
             if (! empty($capabilities['imagick'])) {
                 /* translators: %s: image format or PHP extension name. */
                 $add('imagick_' . $format, sprintf(__('Imagick %s with colour profiles', 'helios-images'), $label), ! empty($capabilities['imagick_' . $format]), 'recommended', sprintf(__('Standard images can still use GD. Images with wide-gamut colour profiles need Imagick to create %s copies safely.', 'helios-images'), $label), sprintf(__('Ask the host to add %s encoding support to ImageMagick and its delegates, then reload the website PHP service and recheck. For AVIF, the host should check libheif and an AV1 encoder.', 'helios-images'), $label));
             }
         }
         $impacts = [
-            'exif' => __('WordPress may not read camera metadata. Helios still reads JPEG orientation directly.', 'helios-images'),
+            'exif' => __('WordPress may not read camera metadata. Kirke still reads JPEG orientation directly.', 'helios-images'),
             'fileinfo' => __('WordPress uses Fileinfo to identify uploaded file types.', 'helios-images'),
             'iconv' => __('WordPress recommends Iconv for character conversion.', 'helios-images'),
             'mbstring' => __('WordPress recommends Mbstring for multibyte text handling.', 'helios-images'),
@@ -94,7 +94,7 @@ class Server_Environment
         $tone = 'critical' === $report['status'] ? 'error' : 'warning';
         $missing = \implode(', ', \array_column($report['issues'], 'label'));
         $classes = 'notice is-dismissible notice-' . $tone . ($inline ? ' inline' : '');
-        echo '<div class="' . \esc_attr($classes) . '"><p><strong>' . \esc_html__('Helios found server features that need attention.', 'helios-images') . '</strong> ' . \esc_html($missing) . '. <a href="' . \esc_url(self::instructions_url()) . '">' . \esc_html__('See what is missing and how to enable it', 'helios-images') . '</a></p></div>';
+        echo '<div class="' . \esc_attr($classes) . '"><p><strong>' . \esc_html__('Kirke found server features that need attention.', 'helios-images') . '</strong> ' . \esc_html($missing) . '. <a href="' . \esc_url(self::instructions_url()) . '">' . \esc_html__('See what is missing and how to enable it', 'helios-images') . '</a></p></div>';
     }
 
     public function admin_notice(): void
@@ -157,7 +157,7 @@ class Server_Environment
             </div>
             <details class="helios-server-help">
                 <summary><?php \esc_html_e('Managing the server yourself?', 'helios-images'); ?></summary>
-                <p><?php \esc_html_e('Use the PHP version assigned to this website. The command line may use a different version. Helios cannot install server packages.', 'helios-images'); ?></p>
+                <p><?php \esc_html_e('Use the PHP version assigned to this website. The command line may use a different version. Kirke cannot install server packages.', 'helios-images'); ?></p>
                 <details><summary>cPanel / WHM</summary>
                     <ol>
                         <li><?php \esc_html_e('Check the domain PHP version in MultiPHP Manager.', 'helios-images'); ?></li>

@@ -104,7 +104,7 @@ class Page_Cache
         // Persist in cron arguments: WP-Cron owns the durable queue, not a transient.
         $scheduled=\wp_schedule_single_event(\time()+2,self::HOOK,[$job],true);
         if (\is_wp_error($scheduled) || false===$scheduled) {
-            $job['state']='failed'; $job['error']='Could not schedule cache invalidation; retry from Helios.';
+            $job['state']='failed'; $job['error']='Could not schedule cache invalidation; retry from Kirke.';
         }
         \update_option(self::STATUS,$job,false);
     }
@@ -170,7 +170,7 @@ class Page_Cache
         ?>
         <details class="helios-note helios-help helios-delivery-diagnostics">
             <summary><?php \esc_html_e('Refresh affected caches', 'helios-images'); ?></summary>
-            <p><?php \esc_html_e('Helios requests a refresh for changed image URLs and known affected pages. It does not clear the whole site.', 'helios-images'); ?></p>
+            <p><?php \esc_html_e('Kirke requests a refresh for changed image URLs and known affected pages. It does not clear the whole site.', 'helios-images'); ?></p>
             <ol class="helios-steps">
                 <li><?php \esc_html_e('Check the pages where the changed images appear.', 'helios-images'); ?></li>
                 <li><?php \esc_html_e('If old images remain, review the cache status and retry the listed URLs.', 'helios-images'); ?></li>

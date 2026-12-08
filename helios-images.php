@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: Helios Image Optimizer
- * Plugin URI: https://github.com/wpheroesgr/helios-image-optimizer-public
+ * Plugin Name: Kirke Image Optimizer
+ * Plugin URI: https://github.com/wpheroesgr/kirke-image-optimizer-public
  * Description: Advanced WordPress image optimization plugin. Converts images to modern formats (WebP/AVIF), compresses and optimizes media automatically on upload.
- * Version: 1.18.3
+ * Version: 1.18.4
  * Requires at least: 6.8
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -17,7 +17,7 @@ namespace WPHeroes\Helios;
 \defined('ABSPATH') || exit;
 
 if (! \defined('HELIOS_IMAGES_VERSION')) {
-    \define('HELIOS_IMAGES_VERSION', '1.18.3');
+    \define('HELIOS_IMAGES_VERSION', '1.18.4');
     \define('HELIOS_IMAGES_FILE', __FILE__);
     \define('HELIOS_IMAGES_PATH', plugin_dir_path(__FILE__));
     \define('HELIOS_IMAGES_URL', plugin_dir_url(__FILE__));
@@ -155,7 +155,7 @@ function register_stoa_module(Settings $settings): void
 
     \WPHeroes\Stoa\Admin\Registry::boot(HELIOS_IMAGES_URL . 'assets/css/stoa-admin.css');
     \WPHeroes\Stoa\Admin\Registry::register([
-        'api_version' => 1, 'id' => 'helios', 'label' => 'Helios Image Optimizer', 'menu_title' => 'Helios',
+        'api_version' => 1, 'id' => 'helios', 'label' => 'Kirke Image Optimizer', 'menu_title' => 'Kirke',
         'description' => __('Local image conversion, delivery modes, and optimization controls.', 'helios-images'),
         'capability' => 'manage_options', 'page_slug' => Settings::PAGE_SLUG,
         'settings_url' => \admin_url('admin.php?page=' . Settings::PAGE_SLUG),

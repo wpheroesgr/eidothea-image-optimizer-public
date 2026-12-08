@@ -299,7 +299,7 @@ final class First_Run
         }, ARRAY_FILTER_USE_KEY);
         ?>
         <details id="helios-first-run" tabindex="-1" class="helios-card helios-help"<?php echo $state ? ' open' : ''; ?>>
-            <summary><?php \esc_html_e('Try Helios on one image', 'helios-images'); ?></summary>
+            <summary><?php \esc_html_e('Try Kirke on one image', 'helios-images'); ?></summary>
             <ol>
                 <li>
                     <strong><?php \esc_html_e('Check your server and settings.', 'helios-images'); ?></strong>
@@ -316,8 +316,8 @@ final class First_Run
                 <li>
                     <strong><?php \esc_html_e('Optimize one sample.', 'helios-images'); ?></strong>
                     <p><?php echo \esc_html($backups
-                        ? __('Helios uses your saved settings and backs up each original before compressing it.', 'helios-images')
-                        : __('Helios creates separate WebP or AVIF copies. The original and its thumbnails stay unchanged.', 'helios-images')); ?></p>
+                        ? __('Kirke uses your saved settings and backs up each original before compressing it.', 'helios-images')
+                        : __('Kirke creates separate WebP or AVIF copies. The original and its thumbnails stay unchanged.', 'helios-images')); ?></p>
                     <?php /* translators: %s: processing time limit in seconds. */ ?>
                     <p><?php echo \esc_html(\sprintf(__('The time limit is %s seconds, including thumbnails.', 'helios-images'), \number_format_i18n(Converter::time_limit()))); ?></p>
                     <?php if ($id && self::eligible($id)) : ?>

@@ -1,10 +1,10 @@
-=== Helios Image Optimizer ===
+=== Kirke Image Optimizer ===
 Contributors: johnpapast
 Tags: image optimization, webp, avif, compress images, performance
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.18.3
+Stable tag: 1.18.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,9 @@ Compress images and serve WebP and AVIF from your own server. No account needed.
 
 == Description ==
 
-Helios makes the images on your site smaller without sending them anywhere. Everything runs on your own server, so there is no account, no API key, no monthly quota and no size limit set by a subscription.
+Kirke Image Optimizer was previously called Helios Image Optimizer. Existing settings, backups, and image URLs carry over when you update.
+
+Kirke makes the images on your site smaller without sending them anywhere. Everything runs on your own server, so there is no account, no API key, no monthly quota and no size limit set by a subscription.
 
 = What it does =
 
@@ -36,45 +38,45 @@ Helios makes the images on your site smaller without sending them anywhere. Ever
 
 = What it does not do =
 
-Helios has no CDN and no cloud service. Supported GIF animations can get a smaller WebP copy. Helios can compress animated WebP with an original backup. It verifies every frame and keeps unsupported animations, CMYK images and EXIF-rotated JPEG originals unchanged. Network filesystems and plugins that move media to remote storage are not supported.
+Kirke has no CDN and no cloud service. Supported GIF animations can get a smaller WebP copy. Kirke can compress animated WebP with an original backup. It verifies every frame and keeps unsupported animations, CMYK images and EXIF-rotated JPEG originals unchanged. Network filesystems and plugins that move media to remote storage are not supported.
 
 Heavy images can be replaced while keeping the attachment ID and existing source/thumbnail URLs. Choose a replacement in the same format, or replace a PNG with WebP. Replacement uploads must fit within 10 MB and 10 megapixels. With PNG-to-WebP replacement, WordPress uses new WebP URLs and the existing PNG URLs continue to serve PNG. Every size is staged first; previous files remain private and interrupted commits can be recovered. External CDN/browser image caches may need invalidation.
 
 == Installation ==
 
 1. Install and activate the plugin.
-2. Open Stoa, then Helios Image Optimizer. The recommended settings are already selected.
+2. Open Stoa, then Kirke Image Optimizer. The recommended settings are already selected.
 3. Try one image and review the results. Start bulk optimization when your settings are ready.
 
 Make an independent backup of your site before optimizing a large library.
 
 == Credits ==
 
-Londrina Solid by the Londrina Solid Authors is bundled under the SIL Open Font License 1.1. The original font and its license are included in `assets/fonts/`.
+Londrina Solid by the Londrina Solid Authors is bundled under the SIL Open Font License 1.1. The original font and its license are included in `assets/fonts/`. Kirke artwork provenance is documented in `ASSET-LICENSES.txt`.
 
 == Frequently Asked Questions ==
 
 = Are my images sent to another server? =
 
-Image processing runs on your server. Helios requests two small test files to verify backup privacy. When you run delivery or image-size checks, it requests pages or public image URLs from your site, including URLs served by your configured CDN. Browser-based checks load your selected pages and their usual resources. Helios does not send files to an image optimization service.
+Image processing runs on your server. Kirke requests two small test files to verify backup privacy. When you run delivery or image-size checks, it requests pages or public image URLs from your site, including URLs served by your configured CDN. Browser-based checks load your selected pages and their usual resources. Kirke does not send files to an image optimization service.
 
 = Can I undo everything? =
 
-You can restore an optimized Media Library image while its verified backup is still available. Use the Media Library to restore selected images or WP-CLI to restore in bulk. For images outside the Media Library, open the approved folder in Helios and restore the selected files there.
+You can restore an optimized Media Library image while its verified backup is still available. Use the Media Library to restore selected images or WP-CLI to restore in bulk. For images outside the Media Library, open the approved folder in Kirke and restore the selected files there.
 
 = How much disk space do backups use? =
 
-Media Library originals use disk space when Keep original backup is enabled. The Original backups screen shows their total. Approved local folders use private database backups before replacing any image. Deleting a backup removes the option to restore that original with Helios.
+Media Library originals use disk space when Keep original backup is enabled. The Original backups screen shows their total. Approved local folders use private database backups before replacing any image. Deleting a backup removes the option to restore that original with Kirke.
 
 = Can visitors open the original files? =
 
-On Apache and LiteSpeed, Helios writes a rule and checks whether the site blocks access. On nginx, ask your host to install the rule shown in Helios. Check the result under Helios → Original backups. Site Health also reports whether access protection needs attention.
+On Apache and LiteSpeed, Kirke writes a rule and checks whether the site blocks access. On nginx, ask your host to install the rule shown in Kirke. Check the result under Kirke → Original backups. Site Health also reports whether access protection needs attention.
 
 = What happens when I remove the plugin? =
 
-Restore any originals you want to use before removing Helios. For Media Library images, use the Restore action. For approved local folders, open the folder in Helios and restore the affected files, then confirm the result.
+Restore any originals you want to use before removing Kirke. For Media Library images, use the Restore action. For approved local folders, open the folder in Kirke and restore the affected files, then confirm the result.
 
-Uninstall removes settings and scheduled work. Optimized files remain at their existing URLs. Media Library backups and WebP/AVIF copies stay on disk, along with the rule protecting the backups. Approved local folders keep their private database backups and recovery records so you can recover files after reinstalling Helios.
+Uninstall removes settings and scheduled work. Optimized files remain at their existing URLs. Media Library backups and WebP/AVIF copies stay on disk, along with the rule protecting the backups. Approved local folders keep their private database backups and recovery records so you can recover files after reinstalling Kirke.
 
 = Why was an image left unchanged? =
 
@@ -87,8 +89,8 @@ Picture tags need no special CDN support. With server rules, the CDN must respec
 = What does my host need to enable? =
 
 1. Enable GD or Imagick. WebP and AVIF require the corresponding encoder. Wide-gamut photos and animated GIF/WebP processing require Imagick with the appropriate format support.
-2. Provide a PHP CLI that matches the site's PHP version and has the image extensions enabled. Helios needs PHP process functions including `proc_open` and `proc_terminate`, plus the `timeout` utility or CLI `pcntl_alarm` and `pcntl_signal` to stop slow work safely.
-3. Open Helios → Server checks to see what the site detected and what to ask your host to enable.
+2. Provide a PHP CLI that matches the site's PHP version and has the image extensions enabled. Kirke needs PHP process functions including `proc_open` and `proc_terminate`, plus the `timeout` utility or CLI `pcntl_alarm` and `pcntl_signal` to stop slow work safely.
+3. Open Kirke → Server checks to see what the site detected and what to ask your host to enable.
 
 = Which diagnostics can WordPress tools read? =
 
@@ -97,7 +99,7 @@ helios/queue-status, helios/image-format-support and helios/delivery-sample-stat
 through the WordPress Abilities API. Use WordPress REST authentication and the
 manage_options capability for the selected site. The abilities read existing
 records. They do not start an optimization, run a delivery check or change settings.
-The existing Helios REST API and WP-CLI commands still work on WordPress 6.8.
+The existing Kirke REST API and WP-CLI commands still work on WordPress 6.8.
 
 == Screenshots ==
 
@@ -106,6 +108,11 @@ The existing Helios REST API and WP-CLI commands still work on WordPress 6.8.
 3. Server checks with detected image formats, hosting requirements, and diagnostics.
 
 == Changelog ==
+
+= 1.18.4 =
+* Rename Helios Image Optimizer to Kirke Image Optimizer in English and Greek.
+* Introduce the original Kirke character and update the dashboard, plugin artwork, and WordPress Directory graphics.
+* Keep the existing installation path, settings, backups, and generated image URLs compatible with earlier releases.
 
 = 1.18.3 =
 * Bundle the upstream Londrina Solid font and its official SIL Open Font License 1.1.

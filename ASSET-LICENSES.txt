@@ -1,0 +1,18 @@
+# Code and asset licensing audit
+
+Kirke code (formerly Helios): GPL-2.0-or-later, explicitly approved by the owner on 2026-11-16. LICENSE contains the canonical GPLv2 text; the owner authorizes version 2 or any later version at the recipient’s option.
+
+Londrina Solid: the unmodified Regular font and its SIL Open Font License 1.1 were copied from Google Fonts revision 4662aa00aa3cbe69de11428b65ead922c2ab9683, under ofl/londrinasolid. The shipped font and notice match the upstream files byte for byte.
+
+Kirke character and branded icon/banner compositions: created for the Kirke rebrand in December 2026. Image generation used the historical Helios mascot as a visual-style reference for the new character. The new isolated character master is `design/kirke/character-master.png`. The project makes the Kirke character and new compositions available under GPL-2.0-or-later to the extent rights subsist.
+
+The INTERNAL build retains the shared Stoa cast and composition, with Kirke replacing Helios. The public source and WPORG package use the separate Kirke-only composition in `design/wporg/stoa-hangout.png`. The earlier shared Stoa design is not included in that public composition.
+
+| Asset | SHA-256 |
+| --- | --- |
+| `assets/branding/stoa-hangout.png` | `70501b0bc8d4465260a862b950bcfb7d5df921930c53823bb9ec6d2a89d8693b` |
+| `assets/plugin-details/banner-1544x500.png` | `7d17cabd54f30e9d6d3f1aab857af0e16da7ec8769e5a2709ba704b5441630d6` |
+| `assets/plugin-details/banner-772x250.png` | `240704bd76c0e0c3903eca6c4a1097271145d6aac7407fdf89e425f7d2435a40` |
+| `assets/plugin-details/icon-128x128.png` | `f8f7f37c7a1b1351719d4a0991cca2c1664d2ef26aeda6cbc6a9460e564800e0` |
+| `assets/plugin-details/icon-256x256.png` | `f9a3960eebdc5b573ca773fc42fae13555887f728f4479fc08a388e6faa6260f` |
+| `design/wporg/stoa-hangout.png` | `632c1003d744ddc3cf4f6d81f3145e117bc907a705f32da80444ffd9fec49b96` |

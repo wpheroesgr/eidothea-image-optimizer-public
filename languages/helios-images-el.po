@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Helios Image Optimizer 1.18.3\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/helios-image-"
-"optimizer\n"
+"Project-Id-Version: Kirke Image Optimizer 1.18.4\n"
+"Report-Msgid-Bugs-To: https://github.com/wpheroesgr/kirke-image-"
+"optimizer-public\n"
 "POT-Creation-Date: 2026-12-08T12:56:08+00:00\n"
 "PO-Revision-Date: 2026-12-08 15:40+0200\n"
 "Last-Translator: WPHeroes\n"
@@ -44,8 +44,8 @@ msgstr "Μεγέθη αρχείων πριν και μετά"
 #. Plugin Name of the plugin
 #: helios-images.php includes/class-settings.php:241
 #: includes/class-settings.php:242 includes/class-settings.php:487
-msgid "Helios Image Optimizer"
-msgstr "Helios Image Optimizer"
+msgid "Kirke Image Optimizer"
+msgstr "Kirke Image Optimizer"
 
 #. Description of the plugin
 #: helios-images.php
@@ -67,8 +67,8 @@ msgid "Local image conversion, delivery modes, and optimization controls."
 msgstr "Τοπική βελτιστοποίηση εικόνων και έλεγχος εμφάνισης WebP/AVIF."
 
 #: includes/class-converter.php:828 includes/class-settings.php:803
-msgid "Helios"
-msgstr "Helios"
+msgid "Kirke"
+msgstr "Kirke"
 
 #: includes/class-converter.php:2067
 msgid ""
@@ -165,10 +165,10 @@ msgstr ""
 
 #: includes/class-converter.php:2085
 msgid ""
-"The file changed outside Helios. Optimize this image individually to accept "
+"The file changed outside Kirke. Optimize this image individually to accept "
 "the new file."
 msgstr ""
-"Το αρχείο άλλαξε εκτός Helios. Βελτιστοποιήστε τη συγκεκριμένη εικόνα για να "
+"Το αρχείο άλλαξε εκτός Kirke. Βελτιστοποιήστε τη συγκεκριμένη εικόνα για να "
 "αποδεχτείτε το νέο αρχείο."
 
 #: includes/class-converter.php:2086
@@ -177,10 +177,10 @@ msgstr "Δεν ήταν δυνατή η δημιουργία ή η επιβεβ�
 
 #: includes/class-converter.php:2087
 msgid ""
-"An older backup has no Helios record, so Helios cannot tell which file is "
+"An older backup has no Kirke record, so Kirke cannot tell which file is "
 "the original. That file was left as it is."
 msgstr ""
-"Υπάρχει παλιό αντίγραφο χωρίς καταγραφή του Helios, οπότε δεν είναι βέβαιο "
+"Υπάρχει παλιό αντίγραφο χωρίς καταγραφή του Kirke, οπότε δεν είναι βέβαιο "
 "ποιο αρχείο είναι το πρωτότυπο. Το αρχείο έμεινε ως έχει."
 
 #: includes/class-converter.php:2088
@@ -341,8 +341,8 @@ msgid "Full-size image"
 msgstr "Εικόνα πλήρους μεγέθους"
 
 #: includes/class-dashboard.php:26
-msgid "Helios · Image optimization"
-msgstr "Helios · Βελτιστοποίηση εικόνων"
+msgid "Kirke · Image optimization"
+msgstr "Kirke · Βελτιστοποίηση εικόνων"
 
 #: includes/class-dashboard.php:53
 msgid "Add images to see optimization and savings here."
@@ -371,8 +371,8 @@ msgid "Original images and thumbnails only. WebP/AVIF copies and backups are sep
 msgstr "Μόνο αρχικές εικόνες και μικρογραφίες. Τα αντίγραφα WebP/AVIF και τα αντίγραφα ασφαλείας είναι ξεχωριστά αρχεία."
 
 #: includes/class-dashboard.php:72
-msgid "No compression results yet. Open Helios to optimize your library."
-msgstr "Δεν υπάρχουν ακόμη αποτελέσματα συμπίεσης. Ανοίξτε το Helios για να βελτιστοποιήσετε τη βιβλιοθήκη σας."
+msgid "No compression results yet. Open Kirke to optimize your library."
+msgstr "Δεν υπάρχουν ακόμη αποτελέσματα συμπίεσης. Ανοίξτε το Kirke για να βελτιστοποιήσετε τη βιβλιοθήκη σας."
 
 #. translators: 1: current images, 2: library image count, 3: percentage.
 #: includes/class-dashboard.php:76
@@ -393,12 +393,12 @@ msgid "Need attention"
 msgstr "Χρειάζονται προσοχή"
 
 #: includes/class-dashboard.php:86
-msgid "Some images need attention. Open Helios to review them."
-msgstr "Κάποιες εικόνες χρειάζονται προσοχή. Ανοίξτε το Helios για έλεγχο."
+msgid "Some images need attention. Open Kirke to review them."
+msgstr "Κάποιες εικόνες χρειάζονται προσοχή. Ανοίξτε το Kirke για έλεγχο."
 
 #: includes/class-dashboard.php:89
-msgid "Open Helios"
-msgstr "Άνοιγμα Helios"
+msgid "Open Kirke"
+msgstr "Άνοιγμα Kirke"
 
 #: includes/class-dashboard.php:89 includes/class-existing-resize-admin.php:141
 #: includes/class-first-run.php:203
@@ -426,8 +426,8 @@ msgid "Before optimization"
 msgstr "Πριν τη βελτιστοποίηση"
 
 #: includes/class-dashboard.php:119
-msgid "With Helios (estimated)"
-msgstr "Με το Helios (εκτίμηση)"
+msgid "With Kirke (estimated)"
+msgstr "Με το Kirke (εκτίμηση)"
 
 #: includes/class-dashboard.php:130
 msgid "How these savings are estimated"
@@ -436,12 +436,12 @@ msgstr "Πώς υπολογίζεται η εκτίμηση"
 #. translators: %s: recorded attachment count.
 #: includes/class-dashboard.php:132
 #, php-format
-msgid "Helios counts each file once across %s recorded images and their thumbnails, using the formats selected in your delivery settings. Actual downloads vary by page, browser and cache."
-msgstr "Το Helios υπολογίζει το μέγεθος κάθε αρχείου μία φορά, για %s καταγεγραμμένες εικόνες και τις μικρογραφίες τους, με βάση τις ρυθμίσεις προβολής. Οι πραγματικές λήψεις διαφέρουν ανά σελίδα, πρόγραμμα περιήγησης και προσωρινή μνήμη."
+msgid "Kirke counts each file once across %s recorded images and their thumbnails, using the formats selected in your delivery settings. Actual downloads vary by page, browser and cache."
+msgstr "Το Kirke υπολογίζει το μέγεθος κάθε αρχείου μία φορά, για %s καταγεγραμμένες εικόνες και τις μικρογραφίες τους, με βάση τις ρυθμίσεις προβολής. Οι πραγματικές λήψεις διαφέρουν ανά σελίδα, πρόγραμμα περιήγησης και προσωρινή μνήμη."
 
 #: includes/class-delivery-audit.php:28
-msgid "Helios delivery sample"
-msgstr "Δείγμα παράδοσης Helios"
+msgid "Kirke delivery sample"
+msgstr "Δείγμα παράδοσης Kirke"
 
 #: includes/class-delivery-audit.php:28
 msgid "Checking selected pages…"
@@ -967,16 +967,16 @@ msgid "Exact byte matches on separate files"
 msgstr "Πανομοιότυπα αρχεία σε διαφορετικές διαδρομές"
 
 #: includes/class-library-review.php:52
-msgid "Images with Helios-created sizes"
-msgstr "Εικόνες με μεγέθη που δημιούργησε το Helios"
+msgid "Images with Kirke-created sizes"
+msgstr "Εικόνες με μεγέθη που δημιούργησε το Kirke"
 
 #: includes/class-library-review.php:70 includes/class-settings.php:587
 msgid "Image library review"
 msgstr "Έλεγχος βιβλιοθήκης εικόνων"
 
 #: includes/class-library-review.php:71
-msgid "Back to Helios overview"
-msgstr "Επιστροφή στην επισκόπηση του Helios"
+msgid "Back to Kirke overview"
+msgstr "Επιστροφή στην επισκόπηση του Kirke"
 
 #: includes/class-library-review.php:72
 msgid "Library review sections"
@@ -1198,12 +1198,12 @@ msgstr "Έλεγχος χώρου που μπορεί να ελευθερωθε�
 
 #: includes/class-library-review.php:229
 msgid ""
-"Use Preview size cleanup on an image with Helios-created sizes. It lists the "
+"Use Preview size cleanup on an image with Kirke-created sizes. It lists the "
 "exact verified files and bytes before deletion. Backups and copies without "
 "ownership evidence stay protected."
 msgstr ""
 "Ανοίξτε την «Προεπισκόπηση εκκαθάρισης μεγέθους» σε εικόνα με μεγέθη που "
-"δημιούργησε το Helios. Εμφανίζει τα ακριβή επαληθευμένα αρχεία και τα μεγέθη "
+"δημιούργησε το Kirke. Εμφανίζει τα ακριβή επαληθευμένα αρχεία και τα μεγέθη "
 "τους πριν από τη διαγραφή. Προστατεύει τα αντίγραφα ασφαλείας και τα αρχεία "
 "χωρίς επιβεβαιωμένη ιδιοκτησία."
 
@@ -1377,10 +1377,10 @@ msgstr "Ανανέωση σχετικών cache"
 
 #: includes/class-page-cache.php:173
 msgid ""
-"Helios requests a refresh for changed image URLs and known affected pages. "
+"Kirke requests a refresh for changed image URLs and known affected pages. "
 "It does not clear the whole site."
 msgstr ""
-"Το Helios ζητά ανανέωση για εικόνες που άλλαξαν και γνωστές σελίδες που τις "
+"Το Kirke ζητά ανανέωση για εικόνες που άλλαξαν και γνωστές σελίδες που τις "
 "χρησιμοποιούν. Δεν καθαρίζει ολόκληρο τον ιστότοπο."
 
 #: includes/class-page-cache.php:175
@@ -1451,8 +1451,8 @@ msgid "Retry these URLs"
 msgstr "Επανάληψη για αυτές τις διευθύνσεις"
 
 #: includes/class-plugin-details.php:76
-msgid "View Helios Image Optimizer details"
-msgstr "Προβολή λεπτομερειών του Helios Image Optimizer"
+msgid "View Kirke Image Optimizer details"
+msgstr "Προβολή λεπτομερειών του Kirke Image Optimizer"
 
 #: includes/class-plugin-details.php:77
 msgid "View details"
@@ -1484,9 +1484,9 @@ msgid "Keep original backups to restore images later."
 msgstr "Κρατήστε αντίγραφα πρωτοτύπων για επαναφορά αργότερα."
 
 #: includes/class-plugin-details.php:135
-msgid "Check savings and image delivery from Helios and the Media Library."
+msgid "Check savings and image delivery from Kirke and the Media Library."
 msgstr ""
-"Δείτε την εξοικονόμηση και την παράδοση εικόνων στο Helios και στη "
+"Δείτε την εξοικονόμηση και την παράδοση εικόνων στο Kirke και στη "
 "Βιβλιοθήκη Πολυμέσων."
 
 #: includes/class-plugin-details.php:136
@@ -1506,8 +1506,8 @@ msgid "Documentation and changelog"
 msgstr "Τεκμηρίωση και αλλαγές"
 
 #: includes/class-plugin-details.php:138
-msgid "Open Stoa → Helios and review Server checks."
-msgstr "Ανοίξτε Stoa → Helios και δείτε τους «Ελέγχους διακομιστή»."
+msgid "Open Stoa → Kirke and review Server checks."
+msgstr "Ανοίξτε Stoa → Kirke και δείτε τους «Ελέγχους διακομιστή»."
 
 #: includes/class-plugin-details.php:139
 msgid "Choose compression and formats in Settings, then save."
@@ -1765,10 +1765,10 @@ msgstr ""
 
 #: includes/class-replacement.php:259
 msgid ""
-"A modern copy changed outside Helios. Resolve that copy before replacing the "
+"A modern copy changed outside Kirke. Resolve that copy before replacing the "
 "image."
 msgstr ""
-"Ένα σύγχρονο αντίγραφο άλλαξε εκτός Helios. Επιλύστε το ζήτημα αυτού του "
+"Ένα σύγχρονο αντίγραφο άλλαξε εκτός Kirke. Επιλύστε το ζήτημα αυτού του "
 "αντιγράφου πριν αντικαταστήσετε την εικόνα."
 
 #: includes/class-replacement.php:272
@@ -1954,10 +1954,10 @@ msgstr ""
 
 #: includes/class-replacement.php:748
 msgid ""
-"Helios stopped a heavy or interrupted image. Replace it with a smaller file "
+"Kirke stopped a heavy or interrupted image. Replace it with a smaller file "
 "while keeping its site links."
 msgstr ""
-"Το Helios σταμάτησε την επεξεργασία μιας βαριάς εικόνας ή μιας εικόνας που "
+"Το Kirke σταμάτησε την επεξεργασία μιας βαριάς εικόνας ή μιας εικόνας που "
 "διακόπηκε. Αντικαταστήστε την με μικρότερο αρχείο, διατηρώντας τους "
 "συνδέσμους του ιστοτόπου."
 
@@ -2083,20 +2083,20 @@ msgid "Isolated image worker"
 msgstr "Απομονωμένη διεργασία εικόνων"
 
 #: includes/class-server-environment.php:26
-msgid "Helios requires an isolated worker to stop slow encoders safely."
+msgid "Kirke requires an isolated worker to stop slow encoders safely."
 msgstr ""
-"Το Helios απαιτεί απομονωμένη διεργασία για την ασφαλή διακοπή αργών "
+"Το Kirke απαιτεί απομονωμένη διεργασία για την ασφαλή διακοπή αργών "
 "κωδικοποιήσεων."
 
 #: includes/class-server-environment.php:26
 msgid ""
 "Ask the host to provide a matching PHP CLI with the website image "
 "extensions, allow proc_open/proc_terminate, and provide the timeout utility "
-"or CLI pcntl_alarm. Helios will not fall back to unbounded image processing."
+"or CLI pcntl_alarm. Kirke will not fall back to unbounded image processing."
 msgstr ""
 "Ζητήστε από τον πάροχο συμβατό PHP CLI με τις επεκτάσεις εικόνων του "
 "ιστοτόπου, ενεργές proc_open/proc_terminate και το εργαλείο timeout ή τη "
-"λειτουργία CLI pcntl_alarm. Το Helios δεν χρησιμοποιεί επεξεργασία εικόνων "
+"λειτουργία CLI pcntl_alarm. Το Kirke δεν χρησιμοποιεί επεξεργασία εικόνων "
 "χωρίς χρονικό όριο ως εναλλακτική."
 
 #: includes/class-server-environment.php:45
@@ -2150,9 +2150,9 @@ msgstr ""
 #. translators: %s: image format or PHP extension name.
 #: includes/class-server-environment.php:50
 #, php-format
-msgid "Helios cannot create %s copies on this server."
+msgid "Kirke cannot create %s copies on this server."
 msgstr ""
-"Το Helios δεν μπορεί να δημιουργήσει αντίγραφα %s σε αυτόν τον διακομιστή."
+"Το Kirke δεν μπορεί να δημιουργήσει αντίγραφα %s σε αυτόν τον διακομιστή."
 
 #. translators: %s: image format or PHP extension name.
 #: includes/class-server-environment.php:50
@@ -2197,10 +2197,10 @@ msgstr ""
 
 #: includes/class-server-environment.php:57
 msgid ""
-"WordPress may not read camera metadata. Helios still reads JPEG orientation "
+"WordPress may not read camera metadata. Kirke still reads JPEG orientation "
 "directly."
 msgstr ""
-"Το WordPress ενδέχεται να μην διαβάζει μεταδεδομένα κάμερας. Το Helios "
+"Το WordPress ενδέχεται να μην διαβάζει μεταδεδομένα κάμερας. Το Kirke "
 "διαβάζει απευθείας τον προσανατολισμό JPEG."
 
 #: includes/class-server-environment.php:58
@@ -2233,8 +2233,8 @@ msgid "Technical details for your host"
 msgstr "Τεχνικές λεπτομέρειες για τη φιλοξενία"
 
 #: includes/class-server-environment.php:97
-msgid "Helios found server features that need attention."
-msgstr "Το Helios εντόπισε δυνατότητες του διακομιστή που χρειάζονται προσοχή."
+msgid "Kirke found server features that need attention."
+msgstr "Το Kirke εντόπισε δυνατότητες του διακομιστή που χρειάζονται προσοχή."
 
 #: includes/class-server-environment.php:97
 msgid "See what is missing and how to enable it"
@@ -2324,10 +2324,10 @@ msgstr "Διαχειρίζεστε εσείς τον διακομιστή;"
 #: includes/class-server-environment.php:160
 msgid ""
 "Use the PHP version assigned to this website. The command line may use a "
-"different version. Helios cannot install server packages."
+"different version. Kirke cannot install server packages."
 msgstr ""
 "Επιλέξτε την έκδοση PHP του ιστοτόπου. Η γραμμή εντολών μπορεί να "
-"χρησιμοποιεί διαφορετική έκδοση. Το Helios δεν εγκαθιστά πακέτα στον "
+"χρησιμοποιεί διαφορετική έκδοση. Το Kirke δεν εγκαθιστά πακέτα στον "
 "διακομιστή."
 
 #: includes/class-server-environment.php:163
@@ -2416,8 +2416,8 @@ msgstr ""
 
 #: includes/class-settings.php:302 includes/class-settings.php:778
 #: includes/class-settings.php:993
-msgid "Optimize with Helios"
-msgstr "Βελτιστοποίηση με Helios"
+msgid "Optimize with Kirke"
+msgstr "Βελτιστοποίηση με Kirke"
 
 #: includes/class-settings.php:303
 msgid "Optimizing..."
@@ -2473,8 +2473,8 @@ msgid "Start bulk optimization"
 msgstr "Έναρξη μαζικής βελτιστοποίησης"
 
 #: includes/class-settings.php:317
-msgid "Unexpected response from Helios."
-msgstr "Μη αναμενόμενη απάντηση από το Helios."
+msgid "Unexpected response from Kirke."
+msgstr "Μη αναμενόμενη απάντηση από το Kirke."
 
 #: includes/class-settings.php:318
 msgid "Kept"
@@ -2568,17 +2568,17 @@ msgstr "Το αίτημα δεν ολοκληρώθηκε. Δοκιμάστε ξ
 #: includes/class-settings.php:383
 #, php-format
 msgid ""
-"Large uploads cannot be resized below %d pixels. Helios used that value."
+"Large uploads cannot be resized below %d pixels. Kirke used that value."
 msgstr ""
-"Οι μεγάλες εικόνες δεν μικραίνουν κάτω από %d pixel. Το Helios χρησιμοποίησε "
+"Οι μεγάλες εικόνες δεν μικραίνουν κάτω από %d pixel. Το Kirke χρησιμοποίησε "
 "αυτή την τιμή."
 
 #: includes/class-settings.php:423
-msgid "AVIF is not available on this server. Helios kept AVIF disabled."
+msgid "AVIF is not available on this server. Kirke kept AVIF disabled."
 msgstr "Το AVIF δεν υποστηρίζεται σε αυτόν τον διακομιστή και έμεινε ανενεργό."
 
 #: includes/class-settings.php:435
-msgid "WebP is not available on this server. Helios kept WebP disabled."
+msgid "WebP is not available on this server. Kirke kept WebP disabled."
 msgstr "Το WebP δεν υποστηρίζεται σε αυτόν τον διακομιστή και έμεινε ανενεργό."
 
 #: includes/class-settings.php:488
@@ -2701,11 +2701,11 @@ msgstr "Εξισορρόπηση μεγέθους και χρόνου κωδικ
 
 #: includes/class-settings.php:642
 msgid ""
-"Keep WebP as a fallback. Helios may skip AVIF when WebP is already small or "
+"Keep WebP as a fallback. Kirke may skip AVIF when WebP is already small or "
 "the extra savings do not justify the work. Choose this to reduce encoding "
 "work on busy servers."
 msgstr ""
-"Το WebP παραμένει εφεδρική μορφή. Το Helios μπορεί να παραλείψει το AVIF "
+"Το WebP παραμένει εφεδρική μορφή. Το Kirke μπορεί να παραλείψει το AVIF "
 "όταν το WebP είναι ήδη μικρό ή η επιπλέον εξοικονόμηση είναι μικρή. Χρήσιμο "
 "σε διακομιστές με υψηλό φόρτο."
 
@@ -2723,10 +2723,10 @@ msgstr ""
 
 #: includes/class-settings.php:645
 msgid ""
-"With these settings Helios has nothing to do. Turn on WebP, AVIF or original "
+"With these settings Kirke has nothing to do. Turn on WebP, AVIF or original "
 "backups."
 msgstr ""
-"Με αυτές τις ρυθμίσεις το Helios δεν έχει τι να κάνει. Ενεργοποιήστε WebP, "
+"Με αυτές τις ρυθμίσεις το Kirke δεν έχει τι να κάνει. Ενεργοποιήστε WebP, "
 "AVIF ή τη διατήρηση πρωτοτύπου."
 
 #: includes/class-settings.php:649
@@ -2771,11 +2771,11 @@ msgstr "Χρόνος επεξεργασίας ανά εικόνα (δευτερ�
 
 #: includes/class-settings.php:656
 msgid ""
-"5–60 seconds for an image and its thumbnails. If time runs out, Helios stops "
+"5–60 seconds for an image and its thumbnails. If time runs out, Kirke stops "
 "and asks for a smaller replacement."
 msgstr ""
 "5–60 δευτερόλεπτα για την εικόνα και τις μικρογραφίες της. Στο όριο, το "
-"Helios σταματά και ζητά μικρότερο αρχείο αντικατάστασης."
+"Kirke σταματά και ζητά μικρότερο αρχείο αντικατάστασης."
 
 #: includes/class-settings.php:660
 msgid "Resize large uploads"
@@ -3033,8 +3033,8 @@ msgstr "Διατήρηση τρεχόντων πρωτοτύπων (και πα�
 #. translators: 1: finished count, 2: queued count, 3: failed count.
 #: includes/class-settings.php:1055
 #, php-format
-msgid "Helios: %1$d done, %2$d queued, %3$d failed."
-msgstr "Helios: %1$d ολοκληρώθηκαν, %2$d σε ουρά, %3$d απέτυχαν."
+msgid "Kirke: %1$d done, %2$d queued, %3$d failed."
+msgstr "Kirke: %1$d ολοκληρώθηκαν, %2$d σε ουρά, %3$d απέτυχαν."
 
 #: includes/class-settings.php:1103
 msgid "Another queue request is active. Retry after it finishes."
@@ -3051,8 +3051,8 @@ msgid "Missing attachment id."
 msgstr "Λείπει το αναγνωριστικό συνημμένου."
 
 #: includes/class-settings.php:1475 includes/class-settings.php:1577
-msgid "Helios could not optimize this attachment."
-msgstr "Το Helios δεν μπόρεσε να βελτιστοποιήσει το συνημμένο."
+msgid "Kirke could not optimize this attachment."
+msgstr "Το Kirke δεν μπόρεσε να βελτιστοποιήσει το συνημμένο."
 
 #: includes/class-settings.php:1499 includes/class-settings.php:1514
 #: includes/class-settings.php:1537
@@ -3123,8 +3123,8 @@ msgid "Which image is the correct one?"
 msgstr "Ποια εικόνα είναι η σωστή;"
 
 #: includes/class-settings.php:1603
-msgid "Choose one and Helios optimizes it right away."
-msgstr "Διαλέξτε μία και το Helios τη βελτιστοποιεί αμέσως."
+msgid "Choose one and Kirke optimizes it right away."
+msgstr "Διαλέξτε μία και το Kirke τη βελτιστοποιεί αμέσως."
 
 #: includes/class-settings.php:1608
 msgid "Current image"
@@ -3170,8 +3170,8 @@ msgstr ""
 "επαναφορά."
 
 #: includes/class-settings.php:1689
-msgid "Helios could not restore the original image."
-msgstr "Το Helios δεν μπόρεσε να επαναφέρει το πρωτότυπο."
+msgid "Kirke could not restore the original image."
+msgstr "Το Kirke δεν μπόρεσε να επαναφέρει το πρωτότυπο."
 
 #. translators: %s: number of images.
 #: includes/class-settings.php:1796
@@ -3186,8 +3186,8 @@ msgid "Try again"
 msgstr "Δοκιμή ξανά"
 
 #: includes/class-settings.php:1800
-msgid "Helios could not optimize these images."
-msgstr "Το Helios δεν μπόρεσε να βελτιστοποιήσει αυτές τις εικόνες."
+msgid "Kirke could not optimize these images."
+msgstr "Το Kirke δεν μπόρεσε να βελτιστοποιήσει αυτές τις εικόνες."
 
 #: includes/class-settings.php:1802
 msgid ""
@@ -3204,8 +3204,8 @@ msgid "And %s more."
 msgstr "Και ακόμη %s."
 
 #: includes/class-settings.php:1895
-msgid "You do not have permission to manage Helios."
-msgstr "Δεν έχετε δικαίωμα διαχείρισης του Helios."
+msgid "You do not have permission to manage Kirke."
+msgstr "Δεν έχετε δικαίωμα διαχείρισης του Kirke."
 
 #: includes/class-settings.php:2070
 msgid "Optimizing your images"
@@ -3250,8 +3250,8 @@ msgid "The queue is paused and can continue from the current position."
 msgstr "Η ουρά είναι σε παύση και μπορεί να συνεχίσει από εκεί που έμεινε."
 
 #: includes/class-settings.php:2125
-msgid "You can close this page. Helios continues in the background."
-msgstr "Μπορείτε να κλείσετε τη σελίδα. Το Helios συνεχίζει στο παρασκήνιο."
+msgid "You can close this page. Kirke continues in the background."
+msgstr "Μπορείτε να κλείσετε τη σελίδα. Το Kirke συνεχίζει στο παρασκήνιο."
 
 #: includes/class-settings.php:2129
 msgid "Your library has no JPEG, PNG or WebP images yet."
@@ -3449,9 +3449,9 @@ msgstr "Κρατούνται αντίγραφα για επαναφορά των
 #. translators: %s: comma separated list of missing server features.
 #: includes/class-settings.php:2327
 #, php-format
-msgid "Helios works here. For the best results, ask your host to enable: %s."
+msgid "Kirke works here. For the best results, ask your host to enable: %s."
 msgstr ""
-"Το Helios λειτουργεί εδώ. Για καλύτερα αποτελέσματα, ζητήστε από τον πάροχο "
+"Το Kirke λειτουργεί εδώ. Για καλύτερα αποτελέσματα, ζητήστε από τον πάροχο "
 "να ενεργοποιήσει: %s."
 
 #: includes/class-settings.php:2338
@@ -3467,12 +3467,12 @@ msgid "Optimize again"
 msgstr "Βελτιστοποίηση ξανά"
 
 #: includes/class-site-health.php:22
-msgid "Helios image support"
-msgstr "Υποστήριξη εικόνων Helios"
+msgid "Kirke image support"
+msgstr "Υποστήριξη εικόνων Kirke"
 
 #: includes/class-site-health.php:27
-msgid "Helios original backups"
-msgstr "Αντίγραφα πρωτοτύπων Helios"
+msgid "Kirke original backups"
+msgstr "Αντίγραφα πρωτοτύπων Kirke"
 
 #: includes/class-site-health.php:39
 msgid "Visitors cannot open original image backups"
@@ -3497,28 +3497,28 @@ msgstr "Ασφάλεια"
 #: includes/class-site-health.php:48
 msgid ""
 "Originals can contain private details such as where a photo was taken. "
-"Helios blocks them on Apache and LiteSpeed. Other servers need a rule, shown "
-"on the Helios settings page."
+"Kirke blocks them on Apache and LiteSpeed. Other servers need a rule, shown "
+"on the Kirke settings page."
 msgstr ""
 "Τα πρωτότυπα μπορεί να περιέχουν προσωπικά στοιχεία, όπως το πού τραβήχτηκε "
-"μια φωτογραφία. Το Helios τα μπλοκάρει σε Apache και LiteSpeed. Άλλοι "
-"διακομιστές χρειάζονται κανόνα, που φαίνεται στις ρυθμίσεις του Helios."
+"μια φωτογραφία. Το Kirke τα μπλοκάρει σε Apache και LiteSpeed. Άλλοι "
+"διακομιστές χρειάζονται κανόνα, που φαίνεται στις ρυθμίσεις του Kirke."
 
 #: includes/class-site-health.php:58
 msgid "View activation instructions and recheck server"
 msgstr "Προβολή οδηγιών ενεργοποίησης και επανέλεγχος διακομιστή"
 
 #: includes/class-site-health.php:61
-msgid "Helios server checks passed"
-msgstr "Οι έλεγχοι διακομιστή του Helios πέρασαν"
+msgid "Kirke server checks passed"
+msgstr "Οι έλεγχοι διακομιστή του Kirke πέρασαν"
 
 #: includes/class-site-health.php:62
-msgid "Helios is missing required server support"
-msgstr "Λείπει απαραίτητη υποστήριξη διακομιστή για το Helios"
+msgid "Kirke is missing required server support"
+msgstr "Λείπει απαραίτητη υποστήριξη διακομιστή για το Kirke"
 
 #: includes/class-site-health.php:62
-msgid "Helios found recommended server improvements"
-msgstr "Το Helios εντόπισε συνιστώμενες βελτιώσεις διακομιστή"
+msgid "Kirke found recommended server improvements"
+msgstr "Το Kirke εντόπισε συνιστώμενες βελτιώσεις διακομιστή"
 
 #: includes/class-site-health.php:64
 msgid "Performance"
@@ -3881,8 +3881,8 @@ msgid "Resume the first image check"
 msgstr "Συνέχεια της δοκιμής εικόνας"
 
 #: includes/class-first-run.php:302
-msgid "Try Helios on one image"
-msgstr "Δοκιμάστε το Helios σε μία εικόνα"
+msgid "Try Kirke on one image"
+msgstr "Δοκιμάστε το Kirke σε μία εικόνα"
 
 #: includes/class-first-run.php:305
 msgid "Check your server and settings."
@@ -3921,20 +3921,20 @@ msgid "Skip the sample for now"
 msgstr "Παράλειψη της δοκιμής προς το παρόν"
 
 #: includes/class-converter.php:2075
-msgid "The server needs an Imagick build with animated WebP support. Helios kept the animation as uploaded."
-msgstr "Ο διακομιστής χρειάζεται Imagick με υποστήριξη κινούμενου WebP. Το Helios κράτησε το αρχικό αρχείο."
+msgid "The server needs an Imagick build with animated WebP support. Kirke kept the animation as uploaded."
+msgstr "Ο διακομιστής χρειάζεται Imagick με υποστήριξη κινούμενου WebP. Το Kirke κράτησε το αρχικό αρχείο."
 
 #: includes/class-converter.php:2076
-msgid "This animation exceeds the safe limits or uses an unsupported frame layout. Helios kept the original."
-msgstr "Η κίνηση ξεπερνά τα όρια ασφαλείας ή έχει διάταξη καρέ που δεν υποστηρίζεται. Το Helios κράτησε το πρωτότυπο."
+msgid "This animation exceeds the safe limits or uses an unsupported frame layout. Kirke kept the original."
+msgstr "Η κίνηση ξεπερνά τα όρια ασφαλείας ή έχει διάταξη καρέ που δεν υποστηρίζεται. Το Kirke κράτησε το πρωτότυπο."
 
 #: includes/class-converter.php:2077
-msgid "Helios kept the original because it could not verify an equivalent WebP animation."
-msgstr "Το Helios κράτησε το πρωτότυπο επειδή δεν μπόρεσε να επαληθεύσει ισοδύναμη κίνηση WebP."
+msgid "Kirke kept the original because it could not verify an equivalent WebP animation."
+msgstr "Το Kirke κράτησε το πρωτότυπο επειδή δεν μπόρεσε να επαληθεύσει ισοδύναμη κίνηση WebP."
 
 #: includes/class-converter.php:2078
-msgid "Helios kept the animation as uploaded because the verified WebP would not save space."
-msgstr "Το Helios κράτησε την αρχική κίνηση επειδή το επαληθευμένο WebP δεν θα εξοικονομούσε χώρο."
+msgid "Kirke kept the animation as uploaded because the verified WebP would not save space."
+msgstr "Το Kirke κράτησε την αρχική κίνηση επειδή το επαληθευμένο WebP δεν θα εξοικονομούσε χώρο."
 
 #: includes/class-external-admin.php:53
 msgid "Allowed folders saved."
@@ -3973,8 +3973,8 @@ msgid "There is no optimized file to restore."
 msgstr "Δεν υπάρχει βελτιστοποιημένο αρχείο για επαναφορά."
 
 #: includes/class-external-admin.php:62
-msgid "The file changed outside Helios. Its existing bytes and backup were kept."
-msgstr "Το αρχείο άλλαξε εκτός Helios. Διατηρήθηκαν το υπάρχον αρχείο και το αντίγραφο ασφαλείας."
+msgid "The file changed outside Kirke. Its existing bytes and backup were kept."
+msgstr "Το αρχείο άλλαξε εκτός Kirke. Διατηρήθηκαν το υπάρχον αρχείο και το αντίγραφο ασφαλείας."
 
 #: includes/class-external-admin.php:63
 msgid "Refresh the inventory and review this file before optimizing."
@@ -3989,8 +3989,8 @@ msgid "File kept because compression saved less than 2%."
 msgstr "Το αρχείο διατηρήθηκε επειδή η συμπίεση εξοικονόμησε λιγότερο από 2%."
 
 #: includes/class-external-admin.php:66
-msgid "Helios could not confirm the operation. Review the pending recovery entry."
-msgstr "Το Helios δεν μπόρεσε να επιβεβαιώσει την ενέργεια. Ελέγξτε την καταχώριση ανάκτησης."
+msgid "Kirke could not confirm the operation. Review the pending recovery entry."
+msgstr "Το Kirke δεν μπόρεσε να επιβεβαιώσει την ενέργεια. Ελέγξτε την καταχώριση ανάκτησης."
 
 #: includes/class-external-admin.php:97 includes/class-settings.php:591
 msgid "Image folders outside Media Library"
@@ -4069,8 +4069,8 @@ msgid "Settings profile applied."
 msgstr "Το προφίλ ρυθμίσεων εφαρμόστηκε."
 
 #: includes/class-settings-profile.php:178
-msgid "Choose a valid Helios settings profile (JSON, up to 16 KB)."
-msgstr "Επιλέξτε έγκυρο προφίλ ρυθμίσεων Helios (JSON, έως 16 KB)."
+msgid "Choose a valid Kirke settings profile (JSON, up to 16 KB)."
+msgstr "Επιλέξτε έγκυρο προφίλ ρυθμίσεων Kirke (JSON, έως 16 KB)."
 
 #: includes/class-settings-profile.php:179
 msgid "The preview expired or the settings changed. Preview the file again before applying it."
@@ -4093,8 +4093,8 @@ msgid "Download settings profile"
 msgstr "Λήψη προφίλ ρυθμίσεων"
 
 #: includes/class-settings-profile.php:211
-msgid "Choose a Helios profile (.json)"
-msgstr "Επιλέξτε προφίλ Helios (.json)"
+msgid "Choose a Kirke profile (.json)"
+msgstr "Επιλέξτε προφίλ Kirke (.json)"
 
 #: includes/class-settings-profile.php:213
 msgid "Preview settings changes"
@@ -4155,8 +4155,8 @@ msgid "Sample checked."
 msgstr "Το δείγμα ελέγχθηκε."
 
 #: includes/class-migration-admin.php:118
-msgid "The reviewed images are now excluded from Helios optimization."
-msgstr "Οι εικόνες που ελέγξατε εξαιρέθηκαν από τη βελτιστοποίηση του Helios."
+msgid "The reviewed images are now excluded from Kirke optimization."
+msgstr "Οι εικόνες που ελέγξατε εξαιρέθηκαν από τη βελτιστοποίηση του Kirke."
 
 #: includes/class-migration-admin.php:119
 msgid "The reviewed exclusions were removed. You can optimize these images later."
@@ -4259,8 +4259,8 @@ msgid "Previous optimization unknown."
 msgstr "Άγνωστη προηγούμενη βελτιστοποίηση."
 
 #: includes/class-migration-admin.php:192
-msgid "3. Choose what Helios should skip"
-msgstr "3. Επιλέξτε τι θα εξαιρέσει το Helios"
+msgid "3. Choose what Kirke should skip"
+msgstr "3. Επιλέξτε τι θα εξαιρέσει το Kirke"
 
 #: includes/class-migration-admin.php:193
 msgid "Only the images marked in this sample will be excluded. To undo, find the images in a sample and remove those exclusions."
@@ -4304,8 +4304,8 @@ msgid "1. Choose a maximum long edge"
 msgstr "1. Επιλέξτε όριο για τη μεγάλη πλευρά"
 
 #: includes/class-existing-resize-admin.php:145
-msgid "Select up to five images in the Media Library. Helios checks how each image is used and keeps its existing URLs."
-msgstr "Επιλέξτε έως πέντε εικόνες στη Βιβλιοθήκη πολυμέσων. Το Helios ελέγχει πώς χρησιμοποιείται κάθε εικόνα και διατηρεί τα υπάρχοντα URL."
+msgid "Select up to five images in the Media Library. Kirke checks how each image is used and keeps its existing URLs."
+msgstr "Επιλέξτε έως πέντε εικόνες στη Βιβλιοθήκη πολυμέσων. Το Kirke ελέγχει πώς χρησιμοποιείται κάθε εικόνα και διατηρεί τα υπάρχοντα URL."
 
 #: includes/class-existing-resize-admin.php:148
 msgid "Maximum long edge (pixels)"
@@ -4385,8 +4385,8 @@ msgid "Use a local JPEG, PNG or WebP of up to 10 MB and 10 megapixels."
 msgstr "Χρησιμοποιήστε τοπικό JPEG, PNG ή WebP έως 10 MB και 10 megapixel."
 
 #: includes/class-existing-resize.php:36
-msgid "A verified, private Helios original is required before resizing this image."
-msgstr "Χρειάζεται επαληθευμένο, ιδιωτικό αντίγραφο του πρωτοτύπου από το Helios πριν αλλάξετε τις διαστάσεις."
+msgid "A verified, private Kirke original is required before resizing this image."
+msgstr "Χρειάζεται επαληθευμένο, ιδιωτικό αντίγραφο του πρωτοτύπου από το Kirke πριν αλλάξετε τις διαστάσεις."
 
 #: includes/class-existing-resize.php:37
 msgid "Kept at full size for a WooCommerce product or gallery."
@@ -4397,8 +4397,8 @@ msgid "Kept at full size because a zoom, gallery, lightbox or original link was 
 msgstr "Διατηρήθηκε σε πλήρες μέγεθος επειδή βρέθηκε χρήση σε μεγέθυνση, συλλογή εικόνων, lightbox ή σύνδεσμο προς το πρωτότυπο."
 
 #: includes/class-existing-resize.php:39
-msgid "Helios could not verify how this image is used. It was kept at full size."
-msgstr "Το Helios δεν μπόρεσε να επαληθεύσει τη χρήση της εικόνας και τη διατήρησε σε πλήρες μέγεθος."
+msgid "Kirke could not verify how this image is used. It was kept at full size."
+msgstr "Το Kirke δεν μπόρεσε να επαληθεύσει τη χρήση της εικόνας και τη διατήρησε σε πλήρες μέγεθος."
 
 #: includes/class-existing-resize.php:40
 msgid "The current image already fits this limit."
@@ -4417,20 +4417,20 @@ msgid "The smaller file could not be prepared within the safe processing limits.
 msgstr "Η δημιουργία μικρότερου αρχείου δεν ολοκληρώθηκε εντός των ασφαλών ορίων επεξεργασίας."
 
 #: includes/class-existing-resize.php:44
-msgid "The proposed file was not smaller. Helios kept the current image."
-msgstr "Το νέο αρχείο δεν ήταν μικρότερο. Το Helios διατήρησε την τρέχουσα εικόνα."
+msgid "The proposed file was not smaller. Kirke kept the current image."
+msgstr "Το νέο αρχείο δεν ήταν μικρότερο. Το Kirke διατήρησε την τρέχουσα εικόνα."
 
 #: includes/class-existing-resize.php:45
 msgid "An existing WebP or AVIF URL could not be preserved safely."
 msgstr "Ένα υπάρχον URL WebP ή AVIF δεν μπορούσε να διατηρηθεί με ασφάλεια."
 
 #: includes/class-existing-resize.php:46
-msgid "Helios could not verify the resize restore point and the current files. No further changes were made."
-msgstr "Το Helios δεν μπόρεσε να επαληθεύσει το σημείο επαναφοράς διαστάσεων και τα τρέχοντα αρχεία. Δεν έγιναν άλλες αλλαγές."
+msgid "Kirke could not verify the resize restore point and the current files. No further changes were made."
+msgstr "Το Kirke δεν μπόρεσε να επαληθεύσει το σημείο επαναφοράς διαστάσεων και τα τρέχοντα αρχεία. Δεν έγιναν άλλες αλλαγές."
 
 #: includes/class-existing-resize.php:230
-msgid "The new dimensions could not be saved. Helios stopped the resize."
-msgstr "Δεν ήταν δυνατή η αποθήκευση των νέων διαστάσεων. Το Helios διέκοψε την αλλαγή."
+msgid "The new dimensions could not be saved. Kirke stopped the resize."
+msgstr "Δεν ήταν δυνατή η αποθήκευση των νέων διαστάσεων. Το Kirke διέκοψε την αλλαγή."
 
 #: includes/class-replacement.php:121
 msgid "Restore the image dimensions before replacing this file."
@@ -4477,8 +4477,8 @@ msgid "Sample scope and retention"
 msgstr "Τι καλύπτει το δείγμα και πόσο διατηρείται"
 
 #: includes/class-delivery-audit.php:462
-msgid "Helios keeps one dated baseline on this site for up to 30 days. It samples up to six images per viewport on each of three pages. Use the same browser and device for a comparable recheck."
-msgstr "Το Helios κρατά μία χρονολογημένη βάση σε αυτόν τον ιστότοπο για έως 30 ημέρες. Ελέγχει έως έξι εικόνες ανά προβολή σε καθεμία από τις τρεις σελίδες. Για συγκρίσιμο επανέλεγχο, χρησιμοποιήστε τον ίδιο browser και την ίδια συσκευή."
+msgid "Kirke keeps one dated baseline on this site for up to 30 days. It samples up to six images per viewport on each of three pages. Use the same browser and device for a comparable recheck."
+msgstr "Το Kirke κρατά μία χρονολογημένη βάση σε αυτόν τον ιστότοπο για έως 30 ημέρες. Ελέγχει έως έξι εικόνες ανά προβολή σε καθεμία από τις τρεις σελίδες. Για συγκρίσιμο επανέλεγχο, χρησιμοποιήστε τον ίδιο browser και την ίδια συσκευή."
 
 #: includes/class-delivery-audit.php:463
 msgid "Browser observations are separate from anonymous HTTP probes. These manual checks do not measure visitor traffic, change images or clear caches."
@@ -4625,8 +4625,8 @@ msgid "Response differs from disk. It may be cached or served in another format.
 msgstr "Η απόκριση διαφέρει από το αρχείο στον διακομιστή. Ίσως προέρχεται από cache ή χρησιμοποιεί άλλη μορφή."
 
 #: includes/class-abilities.php:26
-msgid "Helios diagnostics"
-msgstr "Διαγνωστικά Helios"
+msgid "Kirke diagnostics"
+msgstr "Διαγνωστικά Kirke"
 
 #: includes/class-abilities.php:27
 msgid "Read saved image optimization and delivery diagnostics for this site."
@@ -4641,24 +4641,24 @@ msgid "Result of the recorded encoder check. Null means no evidence was recorded
 msgstr "Αποτέλεσμα του καταγεγραμμένου ελέγχου κωδικοποίησης. Η τιμή null δηλώνει ότι δεν υπάρχει καταγραφή."
 
 #: includes/class-abilities.php:43
-msgid "Helios queue status"
-msgstr "Κατάσταση ουράς Helios"
+msgid "Kirke queue status"
+msgstr "Κατάσταση ουράς Kirke"
 
 #: includes/class-abilities.php:44
 msgid "Read the last saved optimization queue status and counts."
 msgstr "Διαβάστε την τελευταία αποθηκευμένη κατάσταση και τους μετρητές της ουράς βελτιστοποίησης."
 
 #: includes/class-abilities.php:49
-msgid "Helios image format support"
-msgstr "Υποστήριξη μορφών εικόνας Helios"
+msgid "Kirke image format support"
+msgstr "Υποστήριξη μορφών εικόνας Kirke"
 
 #: includes/class-abilities.php:50
 msgid "Read the last recorded results for WebP and AVIF encoders, with their freshness and runtime status."
 msgstr "Διαβάστε τα τελευταία αποτελέσματα για τους κωδικοποιητές WebP και AVIF, πόσο πρόσφατα είναι και αν αφορούν το τρέχον περιβάλλον PHP."
 
 #: includes/class-abilities.php:56
-msgid "Helios delivery sample status"
-msgstr "Κατάσταση δείγματος παράδοσης Helios"
+msgid "Kirke delivery sample status"
+msgstr "Κατάσταση δείγματος παράδοσης Kirke"
 
 #: includes/class-abilities.php:57
 msgid "Read the latest recorded homepage check or your own selected-page audit. Returns only a status summary."
@@ -4666,8 +4666,8 @@ msgstr "Δείτε μόνο τη σύνοψη του πιο πρόσφατου �
 
 #. Plugin URI of the plugin
 #: helios-images.php
-msgid "https://github.com/wpheroesgr/helios-image-optimizer-public"
-msgstr "https://github.com/wpheroesgr/helios-image-optimizer-public"
+msgid "https://github.com/wpheroesgr/kirke-image-optimizer-public"
+msgstr "https://github.com/wpheroesgr/kirke-image-optimizer-public"
 
 #: includes/class-delivery-audit.php:423
 msgid "A preload downloaded a different version of this image at this viewport. Check the theme’s image preload."
@@ -4680,8 +4680,8 @@ msgstr "Ο browser κατέβασε την εικόνα πάνω από μία �
 #. translators: %s: next attempt in site-local time.
 #: includes/class-settings.php:1991
 #, php-format
-msgid "Server memory is low. Helios will try again at %s (site time)."
-msgstr "Η διαθέσιμη μνήμη του διακομιστή είναι χαμηλή. Το Helios θα ξαναδοκιμάσει στις %s (ώρα ιστοτόπου)."
+msgid "Server memory is low. Kirke will try again at %s (site time)."
+msgstr "Η διαθέσιμη μνήμη του διακομιστή είναι χαμηλή. Το Kirke θα ξαναδοκιμάσει στις %s (ώρα ιστοτόπου)."
 
 #: includes/class-settings.php:1996
 msgid "WordPress background processing is late. Keep this page open to continue the queue."
@@ -4733,15 +4733,15 @@ msgstr "Η δοκιμή μπορεί να γίνει. Ο διακομιστής 
 
 #: includes/class-first-run.php:319
 msgid ""
-"Helios uses your saved settings and backs up each original before "
+"Kirke uses your saved settings and backs up each original before "
 "compressing it."
-msgstr "Το Helios χρησιμοποιεί τις αποθηκευμένες ρυθμίσεις και κρατά αντίγραφο ασφαλείας κάθε πρωτοτύπου πριν το συμπιέσει."
+msgstr "Το Kirke χρησιμοποιεί τις αποθηκευμένες ρυθμίσεις και κρατά αντίγραφο ασφαλείας κάθε πρωτοτύπου πριν το συμπιέσει."
 
 #: includes/class-first-run.php:320
 msgid ""
-"Helios creates separate WebP or AVIF copies. The original and its thumbnails "
+"Kirke creates separate WebP or AVIF copies. The original and its thumbnails "
 "stay unchanged."
-msgstr "Το Helios δημιουργεί ξεχωριστά αντίγραφα WebP ή AVIF. Η αρχική εικόνα και οι μικρογραφίες της μένουν ανέπαφες."
+msgstr "Το Kirke δημιουργεί ξεχωριστά αντίγραφα WebP ή AVIF. Η αρχική εικόνα και οι μικρογραφίες της μένουν ανέπαφες."
 
 #. translators: %s: processing time limit in seconds.
 #: includes/class-first-run.php:322
@@ -4823,10 +4823,10 @@ msgstr "Το WordPress χρησιμοποιεί τα νέα αρχεία WebP. �
 
 #: includes/class-replacement.php:694
 msgid ""
-"Restoring brings back the original PNG and thumbnails. Helios removes the "
+"Restoring brings back the original PNG and thumbnails. Kirke removes the "
 "WebP files created by this replacement and requests a cache refresh for "
 "affected URLs."
-msgstr "Η επαναφορά επαναφέρει το αρχικό PNG και τις μικρογραφίες. Το Helios αφαιρεί τα WebP αυτής της αντικατάστασης και ζητά ανανέωση της προσωρινής μνήμης για τα σχετικά URL."
+msgstr "Η επαναφορά επαναφέρει το αρχικό PNG και τις μικρογραφίες. Το Kirke αφαιρεί τα WebP αυτής της αντικατάστασης και ζητά ανανέωση της προσωρινής μνήμης για τα σχετικά URL."
 
 #: includes/class-replacement.php:699
 msgid "Restore previous PNG"
@@ -4847,15 +4847,15 @@ msgstr "Επιλέξτε WebP για αλλαγή μορφής ή PNG για ν�
 #: includes/class-replacement.php:712
 msgid ""
 "The attachment ID stays the same. WordPress gets new WebP URLs and the "
-"previous URLs keep working with their original file formats. Helios retains "
+"previous URLs keep working with their original file formats. Kirke retains "
 "the original files privately for a restore."
-msgstr "Το ID της εικόνας παραμένει ίδιο. Το WordPress χρησιμοποιεί νέα URL WebP και τα προηγούμενα URL συνεχίζουν να λειτουργούν με τις αρχικές μορφές τους. Το Helios φυλάσσει ιδιωτικά τα αρχικά αρχεία για επαναφορά."
+msgstr "Το ID της εικόνας παραμένει ίδιο. Το WordPress χρησιμοποιεί νέα URL WebP και τα προηγούμενα URL συνεχίζουν να λειτουργούν με τις αρχικές μορφές τους. Το Kirke φυλάσσει ιδιωτικά τα αρχικά αρχεία για επαναφορά."
 
 #: includes/class-replacement.php:713
 msgid ""
-"Helios requests a refresh for known pages and changed image URLs. An "
+"Kirke requests a refresh for known pages and changed image URLs. An "
 "external CDN or browser may still need a refresh."
-msgstr "Το Helios ζητά ανανέωση για τις γνωστές σελίδες και τα URL εικόνων που άλλαξαν. Μπορεί να χρειαστεί ανανέωση και στο εξωτερικό CDN ή στον browser."
+msgstr "Το Kirke ζητά ανανέωση για τις γνωστές σελίδες και τα URL εικόνων που άλλαξαν. Μπορεί να χρειαστεί ανανέωση και στο εξωτερικό CDN ή στον browser."
 
 #: includes/class-replacement.php:722
 msgid "Choose a replacement up to 10 MB and 10 megapixels."

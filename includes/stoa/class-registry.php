@@ -202,7 +202,7 @@ final class Registry {
 			'helios'   => array(
 				'id'       => 'helios',
 				'basename' => 'helios-images/helios-images.php',
-				'label'    => 'Helios Image Optimizer',
+				'label'    => 'Kirke Image Optimizer',
 				'order'    => 50,
 			),
 		);
@@ -354,6 +354,9 @@ final class Registry {
 		echo '<div class="wrap wph-stoa"><h1 class="screen-reader-text">Stoa</h1><header class="wph-stoa__header"><div class="wph-stoa__brand">';
 		// The suite artwork is bundled locally; no external image request.
 		$art_url = str_replace( '/css/stoa-admin.css', '/branding/stoa-hangout.png', self::$asset_url );
+		if ( defined( 'HELIOS_IMAGES_VERSION' ) ) {
+			$art_url = add_query_arg( 'ver', HELIOS_IMAGES_VERSION, $art_url );
+		}
 		echo '<div class="wph-stoa__brand-copy"><p class="wph-stoa__eyebrow">' . esc_html( self::text( 'suite' ) ) . '</p><span class="wph-stoa__title" aria-hidden="true">Stoa</span><p class="wph-stoa__lede">' . esc_html( self::text( 'tagline' ) ) . '</p></div></div>';
 		echo '<div class="wph-stoa__principle"><span>' . esc_html( self::text( 'coherent_home' ) ) . '</span><p>' . esc_html( self::text( 'independence' ) ) . '</p></div><img class="wph-stoa__art" src="' . esc_url( $art_url ) . '" alt="" width="1536" height="1024"></header>';
 		$active_count   = count(

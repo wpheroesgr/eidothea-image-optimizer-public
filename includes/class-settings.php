@@ -238,8 +238,8 @@ class Settings
     {
         \add_submenu_page(
             'upload.php',
-            __('Helios Image Optimizer', 'helios-images'),
-            __('Helios Image Optimizer', 'helios-images'),
+            __('Kirke Image Optimizer', 'helios-images'),
+            __('Kirke Image Optimizer', 'helios-images'),
             'manage_options',
             self::PAGE_SLUG,
             [$this, 'render_page']
@@ -299,7 +299,7 @@ class Settings
                 'nonce'     => \wp_create_nonce('helios-admin'),
                 'screen'    => $hook,
                 'strings'   => [
-                    'optimize'       => __('Optimize with Helios', 'helios-images'),
+                    'optimize'       => __('Optimize with Kirke', 'helios-images'),
                     'optimizing'     => __('Optimizing...', 'helios-images'),
                     'optimized'      => __('Optimized', 'helios-images'),
                     'restore'        => __('Revert to original', 'helios-images'),
@@ -314,7 +314,7 @@ class Settings
                     'resume'         => __('Resume queue', 'helios-images'),
                     'pause'          => __('Pause queue', 'helios-images'),
                     'start'          => __('Start bulk optimization', 'helios-images'),
-                    'unexpected'     => __('Unexpected response from Helios.', 'helios-images'),
+                    'unexpected'     => __('Unexpected response from Kirke.', 'helios-images'),
                     'kept'           => __('Kept', 'helios-images'),
                     'notTouched'     => __('Never touched', 'helios-images'),
                     'none'           => __('None', 'helios-images'),
@@ -380,7 +380,7 @@ class Settings
                     self::OPTION_NAME,
                     'helios-max-dimension',
                     /* translators: %d: smallest allowed size in pixels. */
-                    sprintf(__('Large uploads cannot be resized below %d pixels. Helios used that value.', 'helios-images'), self::MIN_DIMENSION),
+                    sprintf(__('Large uploads cannot be resized below %d pixels. Kirke used that value.', 'helios-images'), self::MIN_DIMENSION),
                     'warning'
                 );
             }
@@ -420,7 +420,7 @@ class Settings
                 \add_settings_error(
                     self::OPTION_NAME,
                     'helios-avif-support',
-                    __('AVIF is not available on this server. Helios kept AVIF disabled.', 'helios-images'),
+                    __('AVIF is not available on this server. Kirke kept AVIF disabled.', 'helios-images'),
                     'warning'
                 );
             }
@@ -432,7 +432,7 @@ class Settings
                 \add_settings_error(
                     self::OPTION_NAME,
                     'helios-webp-support',
-                    __('WebP is not available on this server. Helios kept WebP disabled.', 'helios-images'),
+                    __('WebP is not available on this server. Kirke kept WebP disabled.', 'helios-images'),
                     'warning'
                 );
             }
@@ -482,9 +482,9 @@ class Settings
         ?>
         <div class="wrap helios-admin">
             <div class="helios-hero">
-                <img class="helios-character" src="<?php echo \esc_url(HELIOS_IMAGES_URL . 'assets/plugin-details/icon-256x256.png'); ?>" width="88" height="88" alt="" aria-hidden="true" />
+                <img class="helios-character" src="<?php echo \esc_url(HELIOS_IMAGES_URL . 'assets/plugin-details/icon-256x256.png?ver=' . HELIOS_IMAGES_VERSION); ?>" width="88" height="88" alt="" aria-hidden="true" />
                 <div class="helios-hero-copy">
-                    <h1><?php echo \esc_html__('Helios Image Optimizer', 'helios-images'); ?></h1>
+                    <h1><?php echo \esc_html__('Kirke Image Optimizer', 'helios-images'); ?></h1>
                     <p class="helios-subtitle"><?php echo \esc_html__('Smaller images. Safe originals. The same image URLs.', 'helios-images'); ?></p>
                 </div>
                 <ul class="helios-pills" aria-label="<?php \esc_attr_e('Server support', 'helios-images'); ?>">
@@ -644,10 +644,10 @@ class Settings
                         $this->render_toggle_field('enable_webp', 'WebP', __('Create smaller WebP copies of images and thumbnails.', 'helios-images'), (int) $options['enable_webp'], ! empty($capabilities['webp']));
                         $this->render_toggle_field('enable_avif', 'AVIF', __('Usually smaller than WebP. Takes longer to create; other formats remain as fallback.', 'helios-images'), (int) $options['enable_avif'], ! empty($capabilities['avif']));
                         echo '<input type="hidden" name="' . \esc_attr(self::OPTION_NAME) . '[efficient_formats]" value="0" />';
-                        $this->render_toggle_field('efficient_formats', __('Balance file size and encoding time', 'helios-images'), __('Keep WebP as a fallback. Helios may skip AVIF when WebP is already small or the extra savings do not justify the work. Choose this to reduce encoding work on busy servers.', 'helios-images'), (int) $options['efficient_formats']);
+                        $this->render_toggle_field('efficient_formats', __('Balance file size and encoding time', 'helios-images'), __('Keep WebP as a fallback. Kirke may skip AVIF when WebP is already small or the extra savings do not justify the work. Choose this to reduce encoding work on busy servers.', 'helios-images'), (int) $options['efficient_formats']);
                         $this->render_toggle_field('keep_original', __('Keep original backup', 'helios-images'), __('Keep a backup before compressing originals. Turn off to create modern copies only, without changing originals.', 'helios-images'), (int) $options['keep_original']);
                         ?>
-                        <div class="notice notice-warning inline" data-helios-nothing-to-do role="status" hidden><p><?php \esc_html_e('With these settings Helios has nothing to do. Turn on WebP, AVIF or original backups.', 'helios-images'); ?></p></div>
+                        <div class="notice notice-warning inline" data-helios-nothing-to-do role="status" hidden><p><?php \esc_html_e('With these settings Kirke has nothing to do. Turn on WebP, AVIF or original backups.', 'helios-images'); ?></p></div>
                     </div>
 
                     <div class="helios-card">
@@ -658,7 +658,7 @@ class Settings
                             'immediate'  => [__('During upload', 'helios-images'), __('Ready at once, but each upload takes longer.', 'helios-images')],
                             'manual'     => [__('Manually', 'helios-images'), __('Only when you start it.', 'helios-images')],
                         ], 'helios-choices--row');
-                        $this->open_field('optimization_seconds', __('Processing time per image (seconds)', 'helios-images'), __('5–60 seconds for an image and its thumbnails. If time runs out, Helios stops and asks for a smaller replacement.', 'helios-images'));
+                        $this->open_field('optimization_seconds', __('Processing time per image (seconds)', 'helios-images'), __('5–60 seconds for an image and its thumbnails. If time runs out, Kirke stops and asks for a smaller replacement.', 'helios-images'));
                         ?>
                         <input id="helios-optimization_seconds" type="number" min="5" max="60" step="1" aria-describedby="helios-optimization_seconds-help" name="<?php echo \esc_attr(self::OPTION_NAME); ?>[optimization_seconds]" value="<?php echo \esc_attr((string) $options['optimization_seconds']); ?>" />
                         <?php $this->close_field(); Queue_Policy::render_fields($options);
@@ -780,7 +780,7 @@ class Settings
         $actions['helios_optimize'] = sprintf(
             '<a href="#" class="helios-row-action" data-helios-optimize-row data-attachment-id="%1$d">%2$s</a>',
             (int) $post->ID,
-            \esc_html__('Optimize with Helios', 'helios-images')
+            \esc_html__('Optimize with Kirke', 'helios-images')
         );
 
         if ($this->converter->has_backup((int) $post->ID)) {
@@ -805,7 +805,7 @@ class Settings
         }
 
         $fields['helios_optimization'] = [
-            'label' => __('Helios', 'helios-images'),
+            'label' => __('Kirke', 'helios-images'),
             'input' => 'html',
             'html'  => $this->render_attachment_panel((int) $post->ID),
         ];
@@ -995,7 +995,7 @@ class Settings
     public function add_bulk_actions(array $actions): array
     {
         if (\current_user_can('manage_options')) {
-            $actions['helios_optimize'] = __('Optimize with Helios', 'helios-images');
+            $actions['helios_optimize'] = __('Optimize with Kirke', 'helios-images');
             $actions['helios_resize_existing'] = __('Resize existing images', 'helios-images');
             $actions['helios_resolve_legacy'] = __('Keep current originals (preserve legacy backups)', 'helios-images');
             $actions['helios_restore'] = __('Revert to original', 'helios-images');
@@ -1057,7 +1057,7 @@ class Settings
             $failed > 0 ? 'warning' : 'success',
             \esc_html(\sprintf(
                 /* translators: 1: finished count, 2: queued count, 3: failed count. */
-                __('Helios: %1$d done, %2$d queued, %3$d failed.', 'helios-images'),
+                __('Kirke: %1$d done, %2$d queued, %3$d failed.', 'helios-images'),
                 \absint($_GET['helios_done']),
                 isset($_GET['helios_queued']) ? \absint($_GET['helios_queued']) : 0,
                 $failed
@@ -1477,7 +1477,7 @@ class Settings
             // Thumbnails may have succeeded, so the page must not keep showing the old state.
             \wp_send_json_error(
                 [
-                    'message'    => '' !== $reason ? $reason : __('Helios could not optimize this attachment.', 'helios-images'),
+                    'message'    => '' !== $reason ? $reason : __('Kirke could not optimize this attachment.', 'helios-images'),
                     'metricHtml' => $this->converter->get_media_metric_markup($attachmentId),
                     'panelHtml'  => $this->render_attachment_panel($attachmentId),
                 ],
@@ -1579,7 +1579,7 @@ class Settings
         // The choice itself is what was asked for; the panel tells how optimizing went.
         $done
             ? \wp_send_json_success($data)
-            : \wp_send_json_error($data + ['message' => '' !== $reason ? $reason : __('Helios could not optimize this attachment.', 'helios-images')], 409);
+            : \wp_send_json_error($data + ['message' => '' !== $reason ? $reason : __('Kirke could not optimize this attachment.', 'helios-images')], 409);
     }
 
     private function render_choice(int $attachmentId): string
@@ -1605,7 +1605,7 @@ class Settings
             return sprintf('<figure><img src="%1$s" alt="" loading="lazy" /><figcaption><strong>%2$s</strong><span>%3$s</span></figcaption>%4$s</figure>', \esc_url($url), \esc_html($title), \esc_html($facts($side)), $action);
         };
         $title = __('Which image is the correct one?', 'helios-images');
-        $hint = __('Choose one and Helios optimizes it right away.', 'helios-images');
+        $hint = __('Choose one and Kirke optimizes it right away.', 'helios-images');
         $html = '';
         if (isset($choice['older'])) {
             $url = \add_query_arg('helios', \substr((string) $choice['current']['hash'], 0, 8), (string) \wp_get_attachment_url($attachmentId));
@@ -1691,7 +1691,7 @@ class Settings
         $success = $this->converter->restore_attachment($attachmentId);
 
         if (! $success) {
-            \wp_send_json_error(['message' => __('Helios could not restore the original image.', 'helios-images')], 500);
+            \wp_send_json_error(['message' => __('Kirke could not restore the original image.', 'helios-images')], 500);
         }
 
         \wp_send_json_success(
@@ -1802,7 +1802,7 @@ class Settings
                 <button type="button" class="button button-secondary" data-helios-bulk-retry><?php \esc_html_e('Try again', 'helios-images'); ?></button>
             </div>
             <?php foreach ($groups as $reason => $ids) : ?>
-                <p><?php echo \esc_html(Converter::reason_label($reason) ?: __('Helios could not optimize these images.', 'helios-images')); ?></p>
+                <p><?php echo \esc_html(Converter::reason_label($reason) ?: __('Kirke could not optimize these images.', 'helios-images')); ?></p>
                 <?php if ('backup_unknown' === $reason) : ?>
                     <p><?php \esc_html_e('Open an image, compare the files, then choose which to keep. Neither file is deleted.', 'helios-images'); ?></p>
                 <?php endif; ?>
@@ -1897,7 +1897,7 @@ class Settings
     private function authorize_ajax(): void
     {
         if (! \current_user_can('manage_options')) {
-            \wp_send_json_error(['message' => __('You do not have permission to manage Helios.', 'helios-images')], 403);
+            \wp_send_json_error(['message' => __('You do not have permission to manage Kirke.', 'helios-images')], 403);
         }
 
         \check_ajax_referer('helios-admin', 'nonce');
@@ -1993,7 +1993,7 @@ class Settings
             if ($next > $now && $next === (int) ($state['memory_until'] ?? 0)) {
                 $phase = 'memory_wait';
                 /* translators: %s: next attempt in site-local time. */
-                $summary = \sprintf(__('Server memory is low. Helios will try again at %s (site time).', 'helios-images'), \wp_date('Y-m-d H:i:s', $next));
+                $summary = \sprintf(__('Server memory is low. Kirke will try again at %s (site time).', 'helios-images'), \wp_date('Y-m-d H:i:s', $next));
             } elseif (!$gate['allowed']) {
                 $phase = 'scheduled_wait';
             } elseif ((!$scheduled && $now - (int) ($state['started_at'] ?? 0) > 120) || ($scheduled && $scheduled < $now - 120)) {
@@ -2128,7 +2128,7 @@ class Settings
             return __('The queue is paused and can continue from the current position.', 'helios-images');
         }
         if ('running' === $status) {
-            return __('You can close this page. Helios continues in the background.', 'helios-images');
+            return __('You can close this page. Kirke continues in the background.', 'helios-images');
         }
         $pending = (int) $counts['pending'];
         if (0 === (int) $counts['total']) {
@@ -2330,7 +2330,7 @@ class Settings
             : __('Backups are kept for restoring originals.', 'helios-images')];
         if ($firstRun && [] !== $missing) {
             /* translators: %s: comma separated list of missing server features. */
-            $notes[] = sprintf(__('Helios works here. For the best results, ask your host to enable: %s.', 'helios-images'), \implode(', ', $missing));
+            $notes[] = sprintf(__('Kirke works here. For the best results, ask your host to enable: %s.', 'helios-images'), \implode(', ', $missing));
         }
         echo '<p class="helios-queue__note">' . \esc_html(\implode(' ', $notes)) . '</p>';
     }

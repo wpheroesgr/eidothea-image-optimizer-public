@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Helios Image Optimizer 1.18.3\n"
+"Project-Id-Version: Kirke Image Optimizer 1.18.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/helios-image-optimizer\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -47,7 +47,7 @@ msgstr ""
 #: includes/class-settings.php:241
 #: includes/class-settings.php:242
 #: includes/class-settings.php:487
-msgid "Helios Image Optimizer"
+msgid "Kirke Image Optimizer"
 msgstr ""
 
 #. Description of the plugin
@@ -67,7 +67,7 @@ msgstr ""
 
 #: includes/class-converter.php:828
 #: includes/class-settings.php:803
-msgid "Helios"
+msgid "Kirke"
 msgstr ""
 
 #: includes/class-converter.php:2067
@@ -127,7 +127,7 @@ msgid "This format cannot preserve the image colour profile with the installed I
 msgstr ""
 
 #: includes/class-converter.php:2085
-msgid "The file changed outside Helios. Optimize this image individually to accept the new file."
+msgid "The file changed outside Kirke. Optimize this image individually to accept the new file."
 msgstr ""
 
 #: includes/class-converter.php:2086
@@ -135,7 +135,7 @@ msgid "A verified backup could not be created or confirmed."
 msgstr ""
 
 #: includes/class-converter.php:2087
-msgid "An older backup has no Helios record, so Helios cannot tell which file is the original. That file was left as it is."
+msgid "An older backup has no Kirke record, so Kirke cannot tell which file is the original. That file was left as it is."
 msgstr ""
 
 #: includes/class-converter.php:2088
@@ -283,7 +283,7 @@ msgid "Full-size image"
 msgstr ""
 
 #: includes/class-dashboard.php:26
-msgid "Helios · Image optimization"
+msgid "Kirke · Image optimization"
 msgstr ""
 
 #: includes/class-dashboard.php:53
@@ -313,7 +313,7 @@ msgid "Original images and thumbnails only. WebP/AVIF copies and backups are sep
 msgstr ""
 
 #: includes/class-dashboard.php:72
-msgid "No compression results yet. Open Helios to optimize your library."
+msgid "No compression results yet. Open Kirke to optimize your library."
 msgstr ""
 
 #. translators: 1: current images, 2: library image count, 3: percentage.
@@ -335,11 +335,11 @@ msgid "Need attention"
 msgstr ""
 
 #: includes/class-dashboard.php:86
-msgid "Some images need attention. Open Helios to review them."
+msgid "Some images need attention. Open Kirke to review them."
 msgstr ""
 
 #: includes/class-dashboard.php:89
-msgid "Open Helios"
+msgid "Open Kirke"
 msgstr ""
 
 #: includes/class-dashboard.php:89
@@ -369,7 +369,7 @@ msgid "Before optimization"
 msgstr ""
 
 #: includes/class-dashboard.php:119
-msgid "With Helios (estimated)"
+msgid "With Kirke (estimated)"
 msgstr ""
 
 #: includes/class-dashboard.php:130
@@ -379,11 +379,11 @@ msgstr ""
 #. translators: %s: recorded attachment count.
 #: includes/class-dashboard.php:132
 #, php-format
-msgid "Helios counts each file once across %s recorded images and their thumbnails, using the formats selected in your delivery settings. Actual downloads vary by page, browser and cache."
+msgid "Kirke counts each file once across %s recorded images and their thumbnails, using the formats selected in your delivery settings. Actual downloads vary by page, browser and cache."
 msgstr ""
 
 #: includes/class-delivery-audit.php:28
-msgid "Helios delivery sample"
+msgid "Kirke delivery sample"
 msgstr ""
 
 #: includes/class-delivery-audit.php:28
@@ -803,7 +803,7 @@ msgid "Exact byte matches on separate files"
 msgstr ""
 
 #: includes/class-library-review.php:52
-msgid "Images with Helios-created sizes"
+msgid "Images with Kirke-created sizes"
 msgstr ""
 
 #: includes/class-library-review.php:70
@@ -812,7 +812,7 @@ msgid "Image library review"
 msgstr ""
 
 #: includes/class-library-review.php:71
-msgid "Back to Helios overview"
+msgid "Back to Kirke overview"
 msgstr ""
 
 #: includes/class-library-review.php:72
@@ -1012,7 +1012,7 @@ msgid "Review space you could reclaim"
 msgstr ""
 
 #: includes/class-library-review.php:229
-msgid "Use Preview size cleanup on an image with Helios-created sizes. It lists the exact verified files and bytes before deletion. Backups and copies without ownership evidence stay protected."
+msgid "Use Preview size cleanup on an image with Kirke-created sizes. It lists the exact verified files and bytes before deletion. Backups and copies without ownership evidence stay protected."
 msgstr ""
 
 #: includes/class-library-review.php:230
@@ -1167,7 +1167,7 @@ msgid "Refresh affected caches"
 msgstr ""
 
 #: includes/class-page-cache.php:173
-msgid "Helios requests a refresh for changed image URLs and known affected pages. It does not clear the whole site."
+msgid "Kirke requests a refresh for changed image URLs and known affected pages. It does not clear the whole site."
 msgstr ""
 
 #: includes/class-page-cache.php:175
@@ -1225,7 +1225,7 @@ msgid "Retry these URLs"
 msgstr ""
 
 #: includes/class-plugin-details.php:76
-msgid "View Helios Image Optimizer details"
+msgid "View Kirke Image Optimizer details"
 msgstr ""
 
 #: includes/class-plugin-details.php:77
@@ -1249,7 +1249,7 @@ msgid "Keep original backups to restore images later."
 msgstr ""
 
 #: includes/class-plugin-details.php:135
-msgid "Check savings and image delivery from Helios and the Media Library."
+msgid "Check savings and image delivery from Kirke and the Media Library."
 msgstr ""
 
 #: includes/class-plugin-details.php:136
@@ -1265,7 +1265,7 @@ msgid "Documentation and changelog"
 msgstr ""
 
 #: includes/class-plugin-details.php:138
-msgid "Open Stoa → Helios and review Server checks."
+msgid "Open Stoa → Kirke and review Server checks."
 msgstr ""
 
 #: includes/class-plugin-details.php:139
@@ -1487,7 +1487,7 @@ msgid "Choose the correct original backup before replacing this image."
 msgstr ""
 
 #: includes/class-replacement.php:259
-msgid "A modern copy changed outside Helios. Resolve that copy before replacing the image."
+msgid "A modern copy changed outside Kirke. Resolve that copy before replacing the image."
 msgstr ""
 
 #: includes/class-replacement.php:272
@@ -1632,7 +1632,7 @@ msgid "An image replacement was interrupted. Recover the previous image before c
 msgstr ""
 
 #: includes/class-replacement.php:748
-msgid "Helios stopped a heavy or interrupted image. Replace it with a smaller file while keeping its site links."
+msgid "Kirke stopped a heavy or interrupted image. Replace it with a smaller file while keeping its site links."
 msgstr ""
 
 #: includes/class-existing-resize-admin.php:180
@@ -1729,11 +1729,11 @@ msgid "Isolated image worker"
 msgstr ""
 
 #: includes/class-server-environment.php:26
-msgid "Helios requires an isolated worker to stop slow encoders safely."
+msgid "Kirke requires an isolated worker to stop slow encoders safely."
 msgstr ""
 
 #: includes/class-server-environment.php:26
-msgid "Ask the host to provide a matching PHP CLI with the website image extensions, allow proc_open/proc_terminate, and provide the timeout utility or CLI pcntl_alarm. Helios will not fall back to unbounded image processing."
+msgid "Ask the host to provide a matching PHP CLI with the website image extensions, allow proc_open/proc_terminate, and provide the timeout utility or CLI pcntl_alarm. Kirke will not fall back to unbounded image processing."
 msgstr ""
 
 #: includes/class-server-environment.php:45
@@ -1767,7 +1767,7 @@ msgstr ""
 #. translators: %s: image format or PHP extension name.
 #: includes/class-server-environment.php:50
 #, php-format
-msgid "Helios cannot create %s copies on this server."
+msgid "Kirke cannot create %s copies on this server."
 msgstr ""
 
 #. translators: %s: image format or PHP extension name.
@@ -1795,7 +1795,7 @@ msgid "Ask the host to add %s encoding support to ImageMagick and its delegates,
 msgstr ""
 
 #: includes/class-server-environment.php:57
-msgid "WordPress may not read camera metadata. Helios still reads JPEG orientation directly."
+msgid "WordPress may not read camera metadata. Kirke still reads JPEG orientation directly."
 msgstr ""
 
 #: includes/class-server-environment.php:58
@@ -1821,7 +1821,7 @@ msgid "Technical details for your host"
 msgstr ""
 
 #: includes/class-server-environment.php:97
-msgid "Helios found server features that need attention."
+msgid "Kirke found server features that need attention."
 msgstr ""
 
 #: includes/class-server-environment.php:97
@@ -1906,7 +1906,7 @@ msgid "Managing the server yourself?"
 msgstr ""
 
 #: includes/class-server-environment.php:160
-msgid "Use the PHP version assigned to this website. The command line may use a different version. Helios cannot install server packages."
+msgid "Use the PHP version assigned to this website. The command line may use a different version. Kirke cannot install server packages."
 msgstr ""
 
 #: includes/class-server-environment.php:163
@@ -1962,7 +1962,7 @@ msgstr ""
 #: includes/class-settings.php:302
 #: includes/class-settings.php:778
 #: includes/class-settings.php:993
-msgid "Optimize with Helios"
+msgid "Optimize with Kirke"
 msgstr ""
 
 #: includes/class-settings.php:303
@@ -2024,7 +2024,7 @@ msgid "Start bulk optimization"
 msgstr ""
 
 #: includes/class-settings.php:317
-msgid "Unexpected response from Helios."
+msgid "Unexpected response from Kirke."
 msgstr ""
 
 #: includes/class-settings.php:318
@@ -2107,15 +2107,15 @@ msgstr ""
 #. translators: %d: smallest allowed size in pixels.
 #: includes/class-settings.php:383
 #, php-format
-msgid "Large uploads cannot be resized below %d pixels. Helios used that value."
+msgid "Large uploads cannot be resized below %d pixels. Kirke used that value."
 msgstr ""
 
 #: includes/class-settings.php:423
-msgid "AVIF is not available on this server. Helios kept AVIF disabled."
+msgid "AVIF is not available on this server. Kirke kept AVIF disabled."
 msgstr ""
 
 #: includes/class-settings.php:435
-msgid "WebP is not available on this server. Helios kept WebP disabled."
+msgid "WebP is not available on this server. Kirke kept WebP disabled."
 msgstr ""
 
 #: includes/class-settings.php:488
@@ -2240,7 +2240,7 @@ msgid "Balance file size and encoding time"
 msgstr ""
 
 #: includes/class-settings.php:642
-msgid "Keep WebP as a fallback. Helios may skip AVIF when WebP is already small or the extra savings do not justify the work. Choose this to reduce encoding work on busy servers."
+msgid "Keep WebP as a fallback. Kirke may skip AVIF when WebP is already small or the extra savings do not justify the work. Choose this to reduce encoding work on busy servers."
 msgstr ""
 
 #: includes/class-settings.php:643
@@ -2252,7 +2252,7 @@ msgid "Keep a backup before compressing originals. Turn off to create modern cop
 msgstr ""
 
 #: includes/class-settings.php:645
-msgid "With these settings Helios has nothing to do. Turn on WebP, AVIF or original backups."
+msgid "With these settings Kirke has nothing to do. Turn on WebP, AVIF or original backups."
 msgstr ""
 
 #: includes/class-settings.php:649
@@ -2297,7 +2297,7 @@ msgid "Processing time per image (seconds)"
 msgstr ""
 
 #: includes/class-settings.php:656
-msgid "5–60 seconds for an image and its thumbnails. If time runs out, Helios stops and asks for a smaller replacement."
+msgid "5–60 seconds for an image and its thumbnails. If time runs out, Kirke stops and asks for a smaller replacement."
 msgstr ""
 
 #: includes/class-settings.php:660
@@ -2500,7 +2500,7 @@ msgstr ""
 #. translators: 1: finished count, 2: queued count, 3: failed count.
 #: includes/class-settings.php:1055
 #, php-format
-msgid "Helios: %1$d done, %2$d queued, %3$d failed."
+msgid "Kirke: %1$d done, %2$d queued, %3$d failed."
 msgstr ""
 
 #: includes/class-settings.php:1103
@@ -2520,7 +2520,7 @@ msgstr ""
 
 #: includes/class-settings.php:1475
 #: includes/class-settings.php:1577
-msgid "Helios could not optimize this attachment."
+msgid "Kirke could not optimize this attachment."
 msgstr ""
 
 #: includes/class-settings.php:1499
@@ -2570,7 +2570,7 @@ msgid "Which image is the correct one?"
 msgstr ""
 
 #: includes/class-settings.php:1603
-msgid "Choose one and Helios optimizes it right away."
+msgid "Choose one and Kirke optimizes it right away."
 msgstr ""
 
 #: includes/class-settings.php:1608
@@ -2612,7 +2612,7 @@ msgid "Backups use about %s. They are what makes exact restore possible."
 msgstr ""
 
 #: includes/class-settings.php:1689
-msgid "Helios could not restore the original image."
+msgid "Kirke could not restore the original image."
 msgstr ""
 
 #. translators: %s: number of images.
@@ -2629,7 +2629,7 @@ msgid "Try again"
 msgstr ""
 
 #: includes/class-settings.php:1800
-msgid "Helios could not optimize these images."
+msgid "Kirke could not optimize these images."
 msgstr ""
 
 #: includes/class-settings.php:1802
@@ -2643,7 +2643,7 @@ msgid "And %s more."
 msgstr ""
 
 #: includes/class-settings.php:1895
-msgid "You do not have permission to manage Helios."
+msgid "You do not have permission to manage Kirke."
 msgstr ""
 
 #: includes/class-settings.php:2070
@@ -2685,7 +2685,7 @@ msgid "The queue is paused and can continue from the current position."
 msgstr ""
 
 #: includes/class-settings.php:2125
-msgid "You can close this page. Helios continues in the background."
+msgid "You can close this page. Kirke continues in the background."
 msgstr ""
 
 #: includes/class-settings.php:2129
@@ -2862,7 +2862,7 @@ msgstr ""
 #. translators: %s: comma separated list of missing server features.
 #: includes/class-settings.php:2327
 #, php-format
-msgid "Helios works here. For the best results, ask your host to enable: %s."
+msgid "Kirke works here. For the best results, ask your host to enable: %s."
 msgstr ""
 
 #: includes/class-settings.php:2338
@@ -2878,11 +2878,11 @@ msgid "Optimize again"
 msgstr ""
 
 #: includes/class-site-health.php:22
-msgid "Helios image support"
+msgid "Kirke image support"
 msgstr ""
 
 #: includes/class-site-health.php:27
-msgid "Helios original backups"
+msgid "Kirke original backups"
 msgstr ""
 
 #: includes/class-site-health.php:39
@@ -2906,7 +2906,7 @@ msgid "Security"
 msgstr ""
 
 #: includes/class-site-health.php:48
-msgid "Originals can contain private details such as where a photo was taken. Helios blocks them on Apache and LiteSpeed. Other servers need a rule, shown on the Helios settings page."
+msgid "Originals can contain private details such as where a photo was taken. Kirke blocks them on Apache and LiteSpeed. Other servers need a rule, shown on the Kirke settings page."
 msgstr ""
 
 #: includes/class-site-health.php:58
@@ -2914,15 +2914,15 @@ msgid "View activation instructions and recheck server"
 msgstr ""
 
 #: includes/class-site-health.php:61
-msgid "Helios server checks passed"
+msgid "Kirke server checks passed"
 msgstr ""
 
 #: includes/class-site-health.php:62
-msgid "Helios is missing required server support"
+msgid "Kirke is missing required server support"
 msgstr ""
 
 #: includes/class-site-health.php:62
-msgid "Helios found recommended server improvements"
+msgid "Kirke found recommended server improvements"
 msgstr ""
 
 #: includes/class-site-health.php:64
@@ -3263,7 +3263,7 @@ msgid "Resume the first image check"
 msgstr ""
 
 #: includes/class-first-run.php:302
-msgid "Try Helios on one image"
+msgid "Try Kirke on one image"
 msgstr ""
 
 #: includes/class-first-run.php:305
@@ -3303,19 +3303,19 @@ msgid "Skip the sample for now"
 msgstr ""
 
 #: includes/class-converter.php:2075
-msgid "The server needs an Imagick build with animated WebP support. Helios kept the animation as uploaded."
+msgid "The server needs an Imagick build with animated WebP support. Kirke kept the animation as uploaded."
 msgstr ""
 
 #: includes/class-converter.php:2076
-msgid "This animation exceeds the safe limits or uses an unsupported frame layout. Helios kept the original."
+msgid "This animation exceeds the safe limits or uses an unsupported frame layout. Kirke kept the original."
 msgstr ""
 
 #: includes/class-converter.php:2077
-msgid "Helios kept the original because it could not verify an equivalent WebP animation."
+msgid "Kirke kept the original because it could not verify an equivalent WebP animation."
 msgstr ""
 
 #: includes/class-converter.php:2078
-msgid "Helios kept the animation as uploaded because the verified WebP would not save space."
+msgid "Kirke kept the animation as uploaded because the verified WebP would not save space."
 msgstr ""
 
 #: includes/class-external-admin.php:53
@@ -3355,7 +3355,7 @@ msgid "There is no optimized file to restore."
 msgstr ""
 
 #: includes/class-external-admin.php:62
-msgid "The file changed outside Helios. Its existing bytes and backup were kept."
+msgid "The file changed outside Kirke. Its existing bytes and backup were kept."
 msgstr ""
 
 #: includes/class-external-admin.php:63
@@ -3371,7 +3371,7 @@ msgid "File kept because compression saved less than 2%."
 msgstr ""
 
 #: includes/class-external-admin.php:66
-msgid "Helios could not confirm the operation. Review the pending recovery entry."
+msgid "Kirke could not confirm the operation. Review the pending recovery entry."
 msgstr ""
 
 #: includes/class-external-admin.php:97
@@ -3452,7 +3452,7 @@ msgid "Settings profile applied."
 msgstr ""
 
 #: includes/class-settings-profile.php:178
-msgid "Choose a valid Helios settings profile (JSON, up to 16 KB)."
+msgid "Choose a valid Kirke settings profile (JSON, up to 16 KB)."
 msgstr ""
 
 #: includes/class-settings-profile.php:179
@@ -3476,7 +3476,7 @@ msgid "Download settings profile"
 msgstr ""
 
 #: includes/class-settings-profile.php:211
-msgid "Choose a Helios profile (.json)"
+msgid "Choose a Kirke profile (.json)"
 msgstr ""
 
 #: includes/class-settings-profile.php:213
@@ -3539,7 +3539,7 @@ msgid "Sample checked."
 msgstr ""
 
 #: includes/class-migration-admin.php:118
-msgid "The reviewed images are now excluded from Helios optimization."
+msgid "The reviewed images are now excluded from Kirke optimization."
 msgstr ""
 
 #: includes/class-migration-admin.php:119
@@ -3643,7 +3643,7 @@ msgid "Previous optimization unknown."
 msgstr ""
 
 #: includes/class-migration-admin.php:192
-msgid "3. Choose what Helios should skip"
+msgid "3. Choose what Kirke should skip"
 msgstr ""
 
 #: includes/class-migration-admin.php:193
@@ -3689,7 +3689,7 @@ msgid "1. Choose a maximum long edge"
 msgstr ""
 
 #: includes/class-existing-resize-admin.php:145
-msgid "Select up to five images in the Media Library. Helios checks how each image is used and keeps its existing URLs."
+msgid "Select up to five images in the Media Library. Kirke checks how each image is used and keeps its existing URLs."
 msgstr ""
 
 #: includes/class-existing-resize-admin.php:148
@@ -3770,7 +3770,7 @@ msgid "Use a local JPEG, PNG or WebP of up to 10 MB and 10 megapixels."
 msgstr ""
 
 #: includes/class-existing-resize.php:36
-msgid "A verified, private Helios original is required before resizing this image."
+msgid "A verified, private Kirke original is required before resizing this image."
 msgstr ""
 
 #: includes/class-existing-resize.php:37
@@ -3782,7 +3782,7 @@ msgid "Kept at full size because a zoom, gallery, lightbox or original link was 
 msgstr ""
 
 #: includes/class-existing-resize.php:39
-msgid "Helios could not verify how this image is used. It was kept at full size."
+msgid "Kirke could not verify how this image is used. It was kept at full size."
 msgstr ""
 
 #: includes/class-existing-resize.php:40
@@ -3802,7 +3802,7 @@ msgid "The smaller file could not be prepared within the safe processing limits.
 msgstr ""
 
 #: includes/class-existing-resize.php:44
-msgid "The proposed file was not smaller. Helios kept the current image."
+msgid "The proposed file was not smaller. Kirke kept the current image."
 msgstr ""
 
 #: includes/class-existing-resize.php:45
@@ -3810,11 +3810,11 @@ msgid "An existing WebP or AVIF URL could not be preserved safely."
 msgstr ""
 
 #: includes/class-existing-resize.php:46
-msgid "Helios could not verify the resize restore point and the current files. No further changes were made."
+msgid "Kirke could not verify the resize restore point and the current files. No further changes were made."
 msgstr ""
 
 #: includes/class-existing-resize.php:230
-msgid "The new dimensions could not be saved. Helios stopped the resize."
+msgid "The new dimensions could not be saved. Kirke stopped the resize."
 msgstr ""
 
 #: includes/class-replacement.php:121
@@ -3862,7 +3862,7 @@ msgid "Sample scope and retention"
 msgstr ""
 
 #: includes/class-delivery-audit.php:462
-msgid "Helios keeps one dated baseline on this site for up to 30 days. It samples up to six images per viewport on each of three pages. Use the same browser and device for a comparable recheck."
+msgid "Kirke keeps one dated baseline on this site for up to 30 days. It samples up to six images per viewport on each of three pages. Use the same browser and device for a comparable recheck."
 msgstr ""
 
 #: includes/class-delivery-audit.php:463
@@ -4010,7 +4010,7 @@ msgid "Response differs from disk. It may be cached or served in another format.
 msgstr ""
 
 #: includes/class-abilities.php:26
-msgid "Helios diagnostics"
+msgid "Kirke diagnostics"
 msgstr ""
 
 #: includes/class-abilities.php:27
@@ -4026,7 +4026,7 @@ msgid "Result of the recorded encoder check. Null means no evidence was recorded
 msgstr ""
 
 #: includes/class-abilities.php:43
-msgid "Helios queue status"
+msgid "Kirke queue status"
 msgstr ""
 
 #: includes/class-abilities.php:44
@@ -4034,7 +4034,7 @@ msgid "Read the last saved optimization queue status and counts."
 msgstr ""
 
 #: includes/class-abilities.php:49
-msgid "Helios image format support"
+msgid "Kirke image format support"
 msgstr ""
 
 #: includes/class-abilities.php:50
@@ -4042,7 +4042,7 @@ msgid "Read the last recorded results for WebP and AVIF encoders, with their fre
 msgstr ""
 
 #: includes/class-abilities.php:56
-msgid "Helios delivery sample status"
+msgid "Kirke delivery sample status"
 msgstr ""
 
 #: includes/class-abilities.php:57
@@ -4051,7 +4051,7 @@ msgstr ""
 
 #. Plugin URI of the plugin
 #: helios-images.php
-msgid "https://github.com/wpheroesgr/helios-image-optimizer-public"
+msgid "https://github.com/wpheroesgr/kirke-image-optimizer-public"
 msgstr ""
 
 #: includes/class-delivery-audit.php:423
@@ -4065,7 +4065,7 @@ msgstr ""
 #. translators: %s: next attempt in site-local time.
 #: includes/class-settings.php:1991
 #, php-format
-msgid "Server memory is low. Helios will try again at %s (site time)."
+msgid "Server memory is low. Kirke will try again at %s (site time)."
 msgstr ""
 
 #: includes/class-settings.php:1996
@@ -4115,11 +4115,11 @@ msgid "This test can run. The server will skip %s."
 msgstr ""
 
 #: includes/class-first-run.php:319
-msgid "Helios uses your saved settings and backs up each original before compressing it."
+msgid "Kirke uses your saved settings and backs up each original before compressing it."
 msgstr ""
 
 #: includes/class-first-run.php:320
-msgid "Helios creates separate WebP or AVIF copies. The original and its thumbnails stay unchanged."
+msgid "Kirke creates separate WebP or AVIF copies. The original and its thumbnails stay unchanged."
 msgstr ""
 
 #. translators: %s: processing time limit in seconds.
@@ -4179,7 +4179,7 @@ msgid "WordPress uses the new WebP files. The older URLs still work."
 msgstr ""
 
 #: includes/class-replacement.php:694
-msgid "Restoring brings back the original PNG and thumbnails. Helios removes the WebP files created by this replacement and requests a cache refresh for affected URLs."
+msgid "Restoring brings back the original PNG and thumbnails. Kirke removes the WebP files created by this replacement and requests a cache refresh for affected URLs."
 msgstr ""
 
 #: includes/class-replacement.php:699
@@ -4199,11 +4199,11 @@ msgid "Choose a WebP to change format or a PNG to keep the current format."
 msgstr ""
 
 #: includes/class-replacement.php:712
-msgid "The attachment ID stays the same. WordPress gets new WebP URLs and the previous URLs keep working with their original file formats. Helios retains the original files privately for a restore."
+msgid "The attachment ID stays the same. WordPress gets new WebP URLs and the previous URLs keep working with their original file formats. Kirke retains the original files privately for a restore."
 msgstr ""
 
 #: includes/class-replacement.php:713
-msgid "Helios requests a refresh for known pages and changed image URLs. An external CDN or browser may still need a refresh."
+msgid "Kirke requests a refresh for known pages and changed image URLs. An external CDN or browser may still need a refresh."
 msgstr ""
 
 #: includes/class-replacement.php:722

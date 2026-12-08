@@ -19,12 +19,12 @@ class Site_Health
     public function register_tests(array $tests): array
     {
         $tests['direct']['helios_capabilities'] = [
-            'label' => __('Helios image support', 'helios-images'),
+            'label' => __('Kirke image support', 'helios-images'),
             'test'  => [$this, 'capabilities_test'],
         ];
 
         $tests['direct']['helios_backup_access'] = [
-            'label' => __('Helios original backups', 'helios-images'),
+            'label' => __('Kirke original backups', 'helios-images'),
             'test'  => [$this, 'backup_access_test'],
         ];
 
@@ -45,7 +45,7 @@ class Site_Health
             'label'       => $labels[$status] ?? __('Access to original image backups could not be checked', 'helios-images'),
             'status'      => 'protected' === $status ? 'good' : ('unknown' === $status ? 'recommended' : 'critical'),
             'badge'       => ['label' => __('Security', 'helios-images'), 'color' => 'blue'],
-            'description' => '<p>' . \esc_html__('Originals can contain private details such as where a photo was taken. Helios blocks them on Apache and LiteSpeed. Other servers need a rule, shown on the Helios settings page.', 'helios-images') . '</p>',
+            'description' => '<p>' . \esc_html__('Originals can contain private details such as where a photo was taken. Kirke blocks them on Apache and LiteSpeed. Other servers need a rule, shown on the Kirke settings page.', 'helios-images') . '</p>',
             'test'        => 'helios_backup_access',
         ];
     }
@@ -58,8 +58,8 @@ class Site_Health
         $description .= '<p><a href="' . \esc_url(Server_Environment::instructions_url()) . '">' . \esc_html__('View activation instructions and recheck server', 'helios-images') . '</a></p>';
         return [
             'label'       => 'good' === $report['status']
-                ? __('Helios server checks passed', 'helios-images')
-                : ('critical' === $report['status'] ? __('Helios is missing required server support', 'helios-images') : __('Helios found recommended server improvements', 'helios-images')),
+                ? __('Kirke server checks passed', 'helios-images')
+                : ('critical' === $report['status'] ? __('Kirke is missing required server support', 'helios-images') : __('Kirke found recommended server improvements', 'helios-images')),
             'status'      => $report['status'],
             'badge'       => ['label' => __('Performance', 'helios-images'), 'color' => 'blue'],
             'description' => $description,
@@ -80,7 +80,7 @@ class Site_Health
             $fields[$key] = ['label' => $key, 'value' => \is_bool($value) ? ($value ? __('Yes', 'helios-images') : __('No', 'helios-images')) : (string) $value];
         }
         $fields['server_issues'] = ['label' => __('Missing or limited features', 'helios-images'), 'value' => \implode(', ', \array_keys(Server_Environment::report()['issues']))];
-        $info['helios-images'] = ['label' => 'Helios Image Optimizer', 'fields' => $fields];
+        $info['helios-images'] = ['label' => 'Kirke Image Optimizer', 'fields' => $fields];
 
         return $info;
     }

@@ -23,7 +23,7 @@ class Dashboard
     public function register_widget(): void
     {
         if (\current_user_can('manage_options')) {
-            \wp_add_dashboard_widget('helios_images_dashboard', __('Helios · Image optimization', 'helios-images'), [$this, 'render']);
+            \wp_add_dashboard_widget('helios_images_dashboard', __('Kirke · Image optimization', 'helios-images'), [$this, 'render']);
         }
     }
 
@@ -69,7 +69,7 @@ class Dashboard
                         </dl>
                         <p class="description"><?php \esc_html_e('Original images and thumbnails only. WebP/AVIF copies and backups are separate.', 'helios-images'); ?></p>
                     <?php else : ?>
-                        <p><?php \esc_html_e('No compression results yet. Open Helios to optimize your library.', 'helios-images'); ?></p>
+                        <p><?php \esc_html_e('No compression results yet. Open Kirke to optimize your library.', 'helios-images'); ?></p>
                     <?php endif; ?>
                 </section>
                 <?php /* translators: 1: current images, 2: library image count, 3: percentage. */ ?>
@@ -83,10 +83,10 @@ class Dashboard
                     <?php endif; ?>
                 </dl>
                 <?php if ((int) $counts['attention'] > 0) : ?>
-                    <p class="helios-dashboard__attention"><?php \esc_html_e('Some images need attention. Open Helios to review them.', 'helios-images'); ?></p>
+                    <p class="helios-dashboard__attention"><?php \esc_html_e('Some images need attention. Open Kirke to review them.', 'helios-images'); ?></p>
                 <?php endif; ?>
             <?php endif; ?>
-            <p class="helios-dashboard__actions"><a class="button button-primary" href="<?php echo \esc_url($url); ?>"><?php \esc_html_e('Open Helios', 'helios-images'); ?></a> <a href="<?php echo \esc_url(\admin_url('upload.php')); ?>"><?php \esc_html_e('Media Library', 'helios-images'); ?></a></p>
+            <p class="helios-dashboard__actions"><a class="button button-primary" href="<?php echo \esc_url($url); ?>"><?php \esc_html_e('Open Kirke', 'helios-images'); ?></a> <a href="<?php echo \esc_url(\admin_url('upload.php')); ?>"><?php \esc_html_e('Media Library', 'helios-images'); ?></a></p>
         </div>
         <?php
     }
@@ -96,7 +96,7 @@ class Dashboard
         return $bytes > 0 ? (string) \size_format($bytes, 1) : '0 B';
     }
 
-    /** Escaped shared component for the dashboard widget and Helios Overview. */
+    /** Escaped shared component for the dashboard widget and Kirke Overview. */
     public static function download_summary(): string
     {
         if (! \current_user_can('manage_options')) return '';
@@ -125,12 +125,12 @@ class Dashboard
                 <details class="helios-help"><summary><?php \esc_html_e('How these savings are estimated', 'helios-images'); ?></summary>
                     <dl class="helios-dashboard__comparison">
                         <div><dt><?php \esc_html_e('Before optimization', 'helios-images'); ?></dt><dd><?php echo \esc_html(self::bytes((int) $stats['source'])); ?></dd></div>
-                        <div><dt><?php \esc_html_e('With Helios (estimated)', 'helios-images'); ?></dt><dd><?php echo \esc_html(self::bytes((int) $stats['download'])); ?></dd></div>
+                        <div><dt><?php \esc_html_e('With Kirke (estimated)', 'helios-images'); ?></dt><dd><?php echo \esc_html(self::bytes((int) $stats['download'])); ?></dd></div>
                     </dl>
                     <?php /* translators: %s: total estimated download savings. */ ?>
                     <p><?php echo \esc_html(\sprintf(__('%s less to download in total.', 'helios-images'), self::bytes((int) $stats['saved']))); ?></p>
                     <?php /* translators: %s: recorded attachment count. */ ?>
-                    <p class="description"><?php echo \esc_html(\sprintf(__('Helios counts each file once across %s recorded images and their thumbnails, using the formats selected in your delivery settings. Actual downloads vary by page, browser and cache.', 'helios-images'), \number_format_i18n((int) $stats['records']))); ?></p>
+                    <p class="description"><?php echo \esc_html(\sprintf(__('Kirke counts each file once across %s recorded images and their thumbnails, using the formats selected in your delivery settings. Actual downloads vary by page, browser and cache.', 'helios-images'), \number_format_i18n((int) $stats['records']))); ?></p>
                 </details>
             <?php endif; ?>
         </section>

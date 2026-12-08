@@ -175,7 +175,7 @@ final class Settings_Profile
         $transfer = new self($settings);
         $messages = [
             'saved' => __('Settings profile applied.', 'helios-images'),
-            'invalid' => __('Choose a valid Helios settings profile (JSON, up to 16 KB).', 'helios-images'),
+            'invalid' => __('Choose a valid Kirke settings profile (JSON, up to 16 KB).', 'helios-images'),
             'expired' => __('The preview expired or the settings changed. Preview the file again before applying it.', 'helios-images'),
             'unchanged' => __('The profile could not be saved. Preview the file again and check the current settings.', 'helios-images'),
         ];
@@ -208,7 +208,7 @@ final class Settings_Profile
                 <form method="post" enctype="multipart/form-data" action="<?php echo \esc_url(self::url()); ?>">
                     <input type="hidden" name="<?php echo \esc_attr(self::PREVIEW); ?>" value="1" />
                     <?php \wp_nonce_field(self::PREVIEW, self::PREVIEW_NONCE); ?>
-                    <p><label for="helios-profile-file"><?php \esc_html_e('Choose a Helios profile (.json)', 'helios-images'); ?></label><br />
+                    <p><label for="helios-profile-file"><?php \esc_html_e('Choose a Kirke profile (.json)', 'helios-images'); ?></label><br />
                     <input type="file" id="helios-profile-file" name="helios_profile" accept=".json,application/json" required /></p>
                     <p><button class="button button-secondary" type="submit"><?php \esc_html_e('Preview settings changes', 'helios-images'); ?></button></p>
                 </form>

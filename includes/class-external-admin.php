@@ -59,11 +59,11 @@ final class External_Admin
             'restored' => __('Original restored at the same URL.', 'helios-images'),
             'recovered' => __('Interrupted operation checked. Review the file status before continuing.', 'helios-images'),
             'nothing_to_restore' => __('There is no optimized file to restore.', 'helios-images'),
-            'changed' => __('The file changed outside Helios. Its existing bytes and backup were kept.', 'helios-images'),
+            'changed' => __('The file changed outside Kirke. Its existing bytes and backup were kept.', 'helios-images'),
             'preview_required' => __('Refresh the inventory and review this file before optimizing.', 'helios-images'),
             'deferred' => __('Processing is outside the configured schedule or another image was just processed. Try again when the queue allows work.', 'helios-images'),
             'no_gain' => __('File kept because compression saved less than 2%.', 'helios-images'),
-            'journal' => __('Helios could not confirm the operation. Review the pending recovery entry.', 'helios-images'),
+            'journal' => __('Kirke could not confirm the operation. Review the pending recovery entry.', 'helios-images'),
         ];
         return $labels[$result] ?? Converter::reason_label($result);
     }

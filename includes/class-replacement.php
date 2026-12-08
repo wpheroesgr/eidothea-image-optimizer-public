@@ -256,7 +256,7 @@ class Replacement
                     $variant = $path . '.helios.' . $format;
                     if (!\file_exists($variant) && !\is_link($variant)) continue;
                     if (!self::safe($variant) || !\in_array(\hash_file('sha256', $variant), [$oldState['variants'][$format] ?? '', $oldState['variant_pending'][$format] ?? ''], true)) {
-                        self::fail(__('A modern copy changed outside Helios. Resolve that copy before replacing the image.', 'helios-images'));
+                        self::fail(__('A modern copy changed outside Kirke. Resolve that copy before replacing the image.', 'helios-images'));
                     }
                     if ($cross) {
                         $variantStage = self::stage_image($source, $mime, $variant, 'image/' . $format, $width, $height, $started, $temps);
@@ -711,7 +711,7 @@ class Replacement
             <?php if(\is_array($budget)&&($budget['status']??'')==='time_limit'):?><p role="alert"><?php echo \esc_html(\sprintf(__('Processing stopped at the %d-second image limit. Choose a smaller file.', 'helios-images'),(int)($budget['limit']??20)));?></p><?php endif;?>
             <?php if ($converted && !$pending) : ?>
                 <p><?php \esc_html_e('WordPress uses the new WebP files. The older URLs still work.', 'helios-images'); ?></p>
-                <p><?php \esc_html_e('Restoring brings back the original PNG and thumbnails. Helios removes the WebP files created by this replacement and requests a cache refresh for affected URLs.', 'helios-images'); ?></p>
+                <p><?php \esc_html_e('Restoring brings back the original PNG and thumbnails. Kirke removes the WebP files created by this replacement and requests a cache refresh for affected URLs.', 'helios-images'); ?></p>
                 <form method="post" action="<?php echo \esc_url(\admin_url('admin-post.php')); ?>">
                     <input type="hidden" name="action" value="helios_restore_format">
                     <input type="hidden" name="attachment_id" value="<?php echo (int) $id; ?>">
@@ -729,8 +729,8 @@ class Replacement
                 <?php endif; ?>
                 <details class="helios-help"><summary><?php \esc_html_e('What stays the same and how recovery works', 'helios-images'); ?></summary>
                     <?php if ($png) : ?>
-                        <p><?php \esc_html_e('The attachment ID stays the same. WordPress gets new WebP URLs and the previous URLs keep working with their original file formats. Helios retains the original files privately for a restore.', 'helios-images'); ?></p>
-                        <p><?php \esc_html_e('Helios requests a refresh for known pages and changed image URLs. An external CDN or browser may still need a refresh.', 'helios-images'); ?></p>
+                        <p><?php \esc_html_e('The attachment ID stays the same. WordPress gets new WebP URLs and the previous URLs keep working with their original file formats. Kirke retains the original files privately for a restore.', 'helios-images'); ?></p>
+                        <p><?php \esc_html_e('Kirke requests a refresh for known pages and changed image URLs. An external CDN or browser may still need a refresh.', 'helios-images'); ?></p>
                     <?php else : ?>
                         <p><?php \esc_html_e('Keep this attachment ID and its existing image and thumbnail URLs. Existing posts, featured images and galleries continue to use this attachment. Previous files are retained privately for recovery.', 'helios-images'); ?></p>
                     <?php endif; ?>
@@ -765,7 +765,7 @@ class Replacement
             $ids=\get_posts(['post_type'=>'attachment','post_status'=>'inherit','fields'=>'ids','posts_per_page'=>1,'no_found_rows'=>true,'orderby'=>'ID','order'=>'ASC','update_post_meta_cache'=>false,'update_post_term_cache'=>false,'meta_key'=>Converter::ERROR_META_KEY,'meta_value'=>['time_limit','too_large','memory','crashed'],'meta_compare'=>'IN']);
             $id=(int) ($ids[0] ?? 0);
         }
-        if($id)echo '<div class="notice notice-warning"><p>'.\esc_html($pending?__('An image replacement was interrupted. Recover the previous image before continuing.', 'helios-images'):__('Helios stopped a heavy or interrupted image. Replace it with a smaller file while keeping its site links.', 'helios-images')).' <a href="'.\esc_url(self::url($id)).'">'.\esc_html($pending?__('Recover image', 'helios-images'):__('Replace image', 'helios-images')).'</a></p></div>';
+        if($id)echo '<div class="notice notice-warning"><p>'.\esc_html($pending?__('An image replacement was interrupted. Recover the previous image before continuing.', 'helios-images'):__('Kirke stopped a heavy or interrupted image. Replace it with a smaller file while keeping its site links.', 'helios-images')).' <a href="'.\esc_url(self::url($id)).'">'.\esc_html($pending?__('Recover image', 'helios-images'):__('Replace image', 'helios-images')).'</a></p></div>';
     }
 
     public function notice(): void

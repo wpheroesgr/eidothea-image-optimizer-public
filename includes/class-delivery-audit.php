@@ -25,7 +25,7 @@ class Delivery_Audit
         \wp_enqueue_script('helios-audit',HELIOS_IMAGES_URL.'assets/js/delivery-audit.js',[],HELIOS_IMAGES_VERSION,true);
         \wp_localize_script('helios-audit', 'HeliosAudit', [
             'url'=>\admin_url('admin-ajax.php'), 'nonce'=>\wp_create_nonce('helios_audit'),
-            'frameTitle'=>__('Helios delivery sample','helios-images'), 'working'=>__('Checking selected pages…','helios-images'),
+            'frameTitle'=>__('Kirke delivery sample','helios-images'), 'working'=>__('Checking selected pages…','helios-images'),
             'failed'=>__('Check stopped. Review the error and try again.','helios-images'),
             'unavailable'=>__('Saved page is no longer available for sampling:', 'helios-images'),
             'saved'=>__('Delivery baseline saved.', 'helios-images'),
@@ -459,7 +459,7 @@ class Delivery_Audit
                 <p><?php \esc_html_e('Save the current sample, then recheck the same pages after a change to your theme, CDN or cache.', 'helios-images'); ?></p>
                 <p><?php \esc_html_e('Saving again replaces the previous baseline.', 'helios-images'); ?></p>
                 <details class="helios-help"><summary><?php \esc_html_e('Sample scope and retention', 'helios-images'); ?></summary>
-                    <p><?php \esc_html_e('Helios keeps one dated baseline on this site for up to 30 days. It samples up to six images per viewport on each of three pages. Use the same browser and device for a comparable recheck.', 'helios-images'); ?></p>
+                    <p><?php \esc_html_e('Kirke keeps one dated baseline on this site for up to 30 days. It samples up to six images per viewport on each of three pages. Use the same browser and device for a comparable recheck.', 'helios-images'); ?></p>
                     <p><?php \esc_html_e('Browser observations are separate from anonymous HTTP probes. These manual checks do not measure visitor traffic, change images or clear caches.', 'helios-images'); ?></p>
                 </details>
                 <div id="helios-baseline-summary">

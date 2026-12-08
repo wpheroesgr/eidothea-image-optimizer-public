@@ -234,7 +234,7 @@ class Converter
         return $this->optimize($attachmentId, null, false);
     }
 
-    /** Explicit single-image action: also accepts a main file replaced outside Helios as the new original. */
+    /** Explicit single-image action: also accepts a main file replaced outside Kirke as the new original. */
     public function reoptimize_attachment(int $attachmentId): bool
     {
         $done = $this->optimize($attachmentId, null, true);
@@ -777,7 +777,7 @@ class Converter
         }, \array_values(\array_unique($names)));
     }
 
-    /** Remove everything Helios created, so deleting media never leaves private originals online. */
+    /** Remove everything Kirke created, so deleting media never leaves private originals online. */
     public function handle_delete_attachment(int $attachmentId): void
     {
         $file = (string) \get_attached_file($attachmentId);
@@ -825,7 +825,7 @@ class Converter
      */
     public function register_media_column(array $columns): array
     {
-        $columns['helios_optimization'] = __('Helios', 'helios-images');
+        $columns['helios_optimization'] = __('Kirke', 'helios-images');
 
         return $columns;
     }
@@ -1011,7 +1011,7 @@ class Converter
         return $done && null !== $this->ensure_original_backup($file);
     }
 
-    /** The hash in the name makes the copy repeatable and proves that Helios made it. */
+    /** The hash in the name makes the copy repeatable and proves that Kirke made it. */
     private function aside_path(string $file, string $hash): string
     {
         $info = \pathinfo($file);
@@ -2072,19 +2072,19 @@ class Converter
             'memory'          => __('The server does not have enough PHP memory for this image.', 'helios-images'),
             'cmyk'            => __('CMYK images are left untouched to protect their colours.', 'helios-images'),
             'animated'        => __('Animated images are left untouched.', 'helios-images'),
-            'animation_codec' => __('The server needs an Imagick build with animated WebP support. Helios kept the animation as uploaded.', 'helios-images'),
-            'animation_limits' => __('This animation exceeds the safe limits or uses an unsupported frame layout. Helios kept the original.', 'helios-images'),
-            'animation_unsupported' => __('Helios kept the original because it could not verify an equivalent WebP animation.', 'helios-images'),
-            'animation_no_gain' => __('Helios kept the animation as uploaded because the verified WebP would not save space.', 'helios-images'),
+            'animation_codec' => __('The server needs an Imagick build with animated WebP support. Kirke kept the animation as uploaded.', 'helios-images'),
+            'animation_limits' => __('This animation exceeds the safe limits or uses an unsupported frame layout. Kirke kept the original.', 'helios-images'),
+            'animation_unsupported' => __('Kirke kept the original because it could not verify an equivalent WebP animation.', 'helios-images'),
+            'animation_no_gain' => __('Kirke kept the animation as uploaded because the verified WebP would not save space.', 'helios-images'),
             'profile'         => __('The image has a wide-gamut colour profile. Imagick is required to keep its colours.', 'helios-images'),
             'variant_budget' => __('AVIF skipped because WebP is already small and little processing time remains.', 'helios-images'),
             'variant_webp_smaller' => __('AVIF skipped because WebP is as small or smaller.', 'helios-images'),
             'variant_small_gain' => __('AVIF skipped because the extra encoding time saved less than 5% over WebP.', 'helios-images'),
             'original_unavailable' => __('The verified original is unavailable. The existing files were kept.', 'helios-images'),
             'profile_variant' => __('This format cannot preserve the image colour profile with the installed Imagick codecs. The original and supported formats are kept.', 'helios-images'),
-            'changed'         => __('The file changed outside Helios. Optimize this image individually to accept the new file.', 'helios-images'),
+            'changed'         => __('The file changed outside Kirke. Optimize this image individually to accept the new file.', 'helios-images'),
             'backup'          => __('A verified backup could not be created or confirmed.', 'helios-images'),
-            'backup_unknown'  => __('An older backup has no Helios record, so Helios cannot tell which file is the original. That file was left as it is.', 'helios-images'),
+            'backup_unknown'  => __('An older backup has no Kirke record, so Kirke cannot tell which file is the original. That file was left as it is.', 'helios-images'),
             'choice_changed'  => __('The files changed since they were shown. Reload the page and compare them again.', 'helios-images'),
             'choice_shape'    => __('The older file has other dimensions or another type, so it cannot replace the image.', 'helios-images'),
             'restore_pending' => __('A restore was interrupted. Retry the restore first.', 'helios-images'),
@@ -2256,7 +2256,7 @@ class Converter
         return '<table class="helios-formats"><caption>' . \esc_html__('Full-size image', 'helios-images') . '</caption><tbody>' . $html . '</tbody></table>';
     }
 
-    /** Bounded snapshot of the attachment's registered local paths and adjacent Helios copies. */
+    /** Bounded snapshot of the attachment's registered local paths and adjacent Kirke copies. */
     public function library_inventory(int $id): array
     {
         $main = (string) \get_attached_file($id);

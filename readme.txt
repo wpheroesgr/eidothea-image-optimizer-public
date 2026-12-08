@@ -4,7 +4,7 @@ Tags: image optimization, webp, avif, compress images, performance
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.18.4
+Stable tag: 1.18.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -108,6 +108,9 @@ The existing Kirke REST API and WP-CLI commands still work on WordPress 6.8.
 3. Server checks with detected image formats, hosting requirements, and diagnostics.
 
 == Changelog ==
+
+= 1.18.5 =
+* Use the Kirke name for settings and support downloads, backup help, and the bundled license notice.
 
 = 1.18.4 =
 * Rename Helios Image Optimizer to Kirke Image Optimizer in English and Greek.

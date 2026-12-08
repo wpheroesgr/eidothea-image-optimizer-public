@@ -163,7 +163,7 @@ final class Support_Bundle
 
         \nocache_headers();
         \header('Content-Type: application/json; charset=UTF-8');
-        \header('Content-Disposition: attachment; filename="helios-support.json"');
+        \header('Content-Disposition: attachment; filename="kirke-support.json"');
         \header('X-Content-Type-Options: nosniff');
         echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON attachment with allowlisted values and no HTML context.
         exit;

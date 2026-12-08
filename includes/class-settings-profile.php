@@ -113,7 +113,7 @@ final class Settings_Profile
         \check_admin_referer(self::EXPORT, self::EXPORT_NONCE);
         \nocache_headers();
         \header('Content-Type: application/json; charset=utf-8');
-        \header('Content-Disposition: attachment; filename="helios-settings-profile.json"');
+        \header('Content-Disposition: attachment; filename="kirke-settings-profile.json"');
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Versioned JSON download of validated enum and integer fields.
         echo self::encode(self::current(), JSON_PRETTY_PRINT);
         exit;

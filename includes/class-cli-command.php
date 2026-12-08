@@ -132,7 +132,7 @@ class Cli_Command
      * : Attachment IDs.
      *
      * [--all]
-     * : Every image with a Helios backup.
+     * : Every image with a Kirke backup.
      *
      * [--yes]
      * : Skip the confirmation for --all.

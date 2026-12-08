@@ -249,7 +249,8 @@ class Settings
     public function enqueue_assets(string $hook): void
     {
         $screen = \function_exists('get_current_screen') ? \get_current_screen() : null;
-        $isSettingsPage = \in_array($hook, ['media_page_' . self::PAGE_SLUG, 'stoa_page_' . self::PAGE_SLUG], true);
+        $isMediaSettingsPage = 'media_page_' . self::PAGE_SLUG === $hook;
+        $isSettingsPage = $isMediaSettingsPage || 'stoa_page_' . self::PAGE_SLUG === $hook;
         $isMediaLibrary = 'upload.php' === $hook;
         $isAttachmentEdit = 'post.php' === $hook && $screen instanceof \WP_Screen && 'attachment' === $screen->post_type;
 
@@ -260,6 +261,14 @@ class Settings
             \wp_enqueue_style('helios-dashboard', PLUGIN_URL . 'assets/css/dashboard.css', [], PLUGIN_VERSION);
         }
         $this->load_assets($hook);
+        $screenId = $screen instanceof \WP_Screen ? $screen->id : $hook;
+        if ($isSettingsPage && '' === \WPHeroes\Stoa\Admin\Workspace::module_for_screen($screenId)) {
+            // WordPress can resolve the shared settings slug to the Media screen.
+            \wp_enqueue_style('wph-stoa-workspace', PLUGIN_URL . 'assets/css/stoa-workspace.css', [], PLUGIN_VERSION);
+            \add_filter('admin_body_class', static function (string $classes): string {
+                return $classes . ' stoa-workspace stoa-workspace--helios';
+            });
+        }
     }
 
     /** The image panel appears wherever the media window opens: editors, widgets, page builders. */

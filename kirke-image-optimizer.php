@@ -3,7 +3,7 @@
  * Plugin Name: Kirke Image Optimizer
  * Plugin URI: https://github.com/wpheroesgr/kirke-image-optimizer-public
  * Description: Advanced WordPress image optimization plugin. Converts images to modern formats (WebP/AVIF), compresses and optimizes media automatically on upload.
- * Version: 1.18.6
+ * Version: 1.18.7
  * Requires at least: 6.8
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -19,7 +19,7 @@ namespace WPHeroes\Kirke;
 
 const LEGACY_PLUGIN = 'helios-images/helios-images.php';
 
-const PLUGIN_VERSION = '1.18.6';
+const PLUGIN_VERSION = '1.18.7';
 const PLUGIN_FILE = __FILE__;
 const PLUGIN_PATH = __DIR__ . '/';
 \define(__NAMESPACE__ . '\\PLUGIN_URL', \plugin_dir_url(__FILE__));

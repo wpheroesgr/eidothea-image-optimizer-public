@@ -4,7 +4,7 @@ Tags: image optimization, webp, avif, compress images, performance
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.18.6
+Stable tag: 1.18.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -116,6 +116,9 @@ The existing Kirke REST API and WP-CLI commands still work on WordPress 6.8.
 3. Server checks with detected image formats, hosting requirements, and diagnostics.
 
 == Changelog ==
+
+= 1.18.7 =
+* Restore the Kirke header, typography and tabs when WordPress opens Kirke through Media or Stoa.
 
 = 1.18.6 =
 * Align the plugin folder, main file and translation domain with kirke-image-optimizer.

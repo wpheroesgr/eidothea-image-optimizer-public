@@ -339,6 +339,11 @@ class Converter
         if (\get_post_meta($attachmentId, '_helios_replace_journal', true)) {
             $this->reason='replace_pending';return false;
         }
+        if (\class_exists(Replacement::class) && Replacement::format_changed($attachmentId)) {
+            $this->outcome = 'skipped';
+            \update_post_meta($attachmentId, self::PROFILE_META_KEY, Settings::profile_marker($attachmentId));
+            return true;
+        }
         if (\class_exists(Existing_Resize::class) && Existing_Resize::marked($attachmentId)) {
             $this->outcome = 'skipped';
             $this->reason = 'excluded';
@@ -1125,6 +1130,10 @@ class Converter
 
     public function restore_attachment(int $attachmentId): bool
     {
+        if (\class_exists(Replacement::class) && Replacement::format_changed($attachmentId)) {
+            return false; // The replacement panel verifies both sets of public files before restoring.
+        }
+
         $file = (string) \get_attached_file($attachmentId);
         $track = \class_exists(Library_History::class) && $this->can_process($attachmentId);
         $started = \microtime(true);
@@ -1555,6 +1564,7 @@ class Converter
     /** Add one explicitly requested, uncropped WordPress size through the isolated worker. */
     public function create_responsive_size(int $id, int $width): bool
     {
+        if (\class_exists(Replacement::class) && Replacement::format_changed($id)) return false;
         if (\class_exists(Existing_Resize::class) && Existing_Resize::marked($id)) return false;
         $file = (string) \get_attached_file($id);
         if (!\current_user_can('edit_post', $id) || !Responsive_Cleanup::is_width($width) ||
@@ -1696,6 +1706,7 @@ class Converter
 
     public function manage_responsive_size(int $id, int $width, string $action, bool $confirmed, ?string $review = null): string
     {
+        if (\class_exists(Replacement::class) && Replacement::format_changed($id)) return 'blocked';
         if (\class_exists(Existing_Resize::class) && Existing_Resize::marked($id)) return 'blocked';
         if (!\current_user_can('manage_options') || !\current_user_can('edit_post', $id) || !Responsive_Cleanup::is_width($width)) return 'blocked';
         $source = (string) \get_attached_file($id);

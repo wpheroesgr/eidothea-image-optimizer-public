@@ -30,6 +30,7 @@ final class Existing_Resize extends Replacement
             'denied' => __('You cannot resize this image.', 'helios-images'),
             'edge' => __('Choose a maximum long edge between 320 and 4096 pixels.', 'helios-images'),
             'pending' => __('Finish the pending image recovery before resizing.', 'helios-images'),
+            'format_replaced' => __('Restore the previous PNG before resizing this image.', 'helios-images'),
             'resized' => __('This image already has a resize restore point. Restore it before making another change.', 'helios-images'),
             'type' => __('Use a local JPEG, PNG or WebP of up to 10 MB and 10 megapixels.', 'helios-images'),
             'backup' => __('A verified, private Helios original is required before resizing this image.', 'helios-images'),
@@ -54,6 +55,7 @@ final class Existing_Resize extends Replacement
         if ($edge < self::MIN_EDGE || $edge > self::MAX_EDGE) return self::error('edge');
         if (\get_post_meta($id,self::JOURNAL,true)) return self::error('pending');
         if (self::marked($id)) return self::error('resized');
+        if (self::format_changed($id)) return self::error('format_replaced');
 
         $file = (string) \get_attached_file($id, true);
         $mime = (string) \get_post_mime_type($id);

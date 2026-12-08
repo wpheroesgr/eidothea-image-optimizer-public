@@ -1,10 +1,10 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Helios Image Optimizer 1.17.1\n"
+"Project-Id-Version: Helios Image Optimizer 1.18.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/helios-image-"
 "optimizer\n"
-"POT-Creation-Date: 2026-12-08T12:36:48+00:00\n"
-"PO-Revision-Date: 2026-12-08 15:10+0200\n"
+"POT-Creation-Date: 2026-12-08T12:56:08+00:00\n"
+"PO-Revision-Date: 2026-12-08 15:40+0200\n"
 "Last-Translator: WPHeroes\n"
 "Language-Team: Greek\n"
 "Language: el\n"
@@ -38,11 +38,11 @@ msgstr "WPHeroes"
 msgid "Local image conversion, delivery modes, and optimization controls."
 msgstr "Τοπική βελτιστοποίηση εικόνων και έλεγχος εμφάνισης WebP/AVIF."
 
-#: includes/class-converter.php:823 includes/class-settings.php:803
+#: includes/class-converter.php:828 includes/class-settings.php:803
 msgid "Helios"
 msgstr "Helios"
 
-#: includes/class-converter.php:2056
+#: includes/class-converter.php:2067
 msgid ""
 "The processing checkpoint could not be saved. No encoder was started. Ask "
 "your administrator to check database writes."
@@ -51,7 +51,7 @@ msgstr ""
 "κωδικοποίηση. Ζητήστε από τον διαχειριστή να ελέγξει την εγγραφή στη βάση "
 "δεδομένων."
 
-#: includes/class-converter.php:2057
+#: includes/class-converter.php:2068
 msgid ""
 "The image exceeded its processing time limit. Replace it with a smaller file "
 "using Replace image; its attachment ID and URLs are kept."
@@ -60,7 +60,7 @@ msgstr ""
 "εικόνας και δώστε μικρότερο αρχείο. Το αναγνωριστικό και οι διευθύνσεις της "
 "διατηρούνται."
 
-#: includes/class-converter.php:2058
+#: includes/class-converter.php:2069
 msgid ""
 "Safe image processing is unavailable. Open Server checks and ask your host "
 "to enable the isolated PHP worker and its watchdog."
@@ -69,7 +69,7 @@ msgstr ""
 "διακομιστή και ζητήστε από τον πάροχο να ενεργοποιήσει τον απομονωμένο PHP "
 "worker και τον μηχανισμό επιτήρησής του."
 
-#: includes/class-converter.php:2059
+#: includes/class-converter.php:2070
 msgid ""
 "An image replacement was interrupted. Open Replace image to recover it "
 "before optimizing."
@@ -77,23 +77,23 @@ msgstr ""
 "Η αντικατάσταση εικόνας διακόπηκε. Ανοίξτε την Αντικατάσταση εικόνας για "
 "επαναφορά πριν από τη βελτιστοποίηση."
 
-#: includes/class-converter.php:2060
+#: includes/class-converter.php:2071
 msgid "The image is larger than 50 megapixels or 64 MB."
 msgstr "Η εικόνα ξεπερνά τα 50 megapixel ή τα 64 MB."
 
-#: includes/class-converter.php:2061
+#: includes/class-converter.php:2072
 msgid "The server does not have enough PHP memory for this image."
 msgstr "Ο διακομιστής δεν έχει αρκετή μνήμη PHP για αυτή την εικόνα."
 
-#: includes/class-converter.php:2062
+#: includes/class-converter.php:2073
 msgid "CMYK images are left untouched to protect their colours."
 msgstr "Οι εικόνες CMYK δεν αλλάζουν, για να προστατευτούν τα χρώματά τους."
 
-#: includes/class-converter.php:2063
+#: includes/class-converter.php:2074
 msgid "Animated images are left untouched."
 msgstr "Οι κινούμενες εικόνες δεν αλλάζουν."
 
-#: includes/class-converter.php:2068
+#: includes/class-converter.php:2079
 msgid ""
 "The image has a wide-gamut colour profile. Imagick is required to keep its "
 "colours."
@@ -101,7 +101,7 @@ msgstr ""
 "Η εικόνα έχει διευρυμένο χρωματικό προφίλ. Χρειάζεται το Imagick για να "
 "διατηρηθούν τα χρώματά της."
 
-#: includes/class-converter.php:2069
+#: includes/class-converter.php:2080
 msgid ""
 "AVIF skipped because WebP is already small and little processing time "
 "remains."
@@ -109,24 +109,24 @@ msgstr ""
 "Το AVIF παραλείφθηκε. Το WebP είναι ήδη μικρό και απομένει λίγος χρόνος "
 "επεξεργασίας."
 
-#: includes/class-converter.php:2070
+#: includes/class-converter.php:2081
 msgid "AVIF skipped because WebP is as small or smaller."
 msgstr "Το AVIF παραλείφθηκε επειδή το WebP έχει ίδιο ή μικρότερο μέγεθος."
 
-#: includes/class-converter.php:2071
+#: includes/class-converter.php:2082
 msgid ""
 "AVIF skipped because the extra encoding time saved less than 5% over WebP."
 msgstr ""
 "Το AVIF παραλείφθηκε επειδή ο επιπλέον χρόνος κωδικοποίησης έδωσε λιγότερο "
 "από 5% εξοικονόμηση σε σχέση με το WebP."
 
-#: includes/class-converter.php:2072
+#: includes/class-converter.php:2083
 msgid "The verified original is unavailable. The existing files were kept."
 msgstr ""
 "Το επαληθευμένο πρωτότυπο δεν είναι διαθέσιμο. Τα υπάρχοντα αρχεία "
 "διατηρήθηκαν."
 
-#: includes/class-converter.php:2073
+#: includes/class-converter.php:2084
 msgid ""
 "This format cannot preserve the image colour profile with the installed "
 "Imagick codecs. The original and supported formats are kept."
@@ -135,7 +135,7 @@ msgstr ""
 "εγκατεστημένους κωδικοποιητές Imagick. Το πρωτότυπο και οι υποστηριζόμενες "
 "μορφές διατηρούνται."
 
-#: includes/class-converter.php:2074
+#: includes/class-converter.php:2085
 msgid ""
 "The file changed outside Helios. Optimize this image individually to accept "
 "the new file."
@@ -143,11 +143,11 @@ msgstr ""
 "Το αρχείο άλλαξε εκτός Helios. Βελτιστοποιήστε τη συγκεκριμένη εικόνα για να "
 "αποδεχτείτε το νέο αρχείο."
 
-#: includes/class-converter.php:2075
+#: includes/class-converter.php:2086
 msgid "A verified backup could not be created or confirmed."
 msgstr "Δεν ήταν δυνατή η δημιουργία ή η επιβεβαίωση ασφαλούς αντιγράφου."
 
-#: includes/class-converter.php:2076
+#: includes/class-converter.php:2087
 msgid ""
 "An older backup has no Helios record, so Helios cannot tell which file is "
 "the original. That file was left as it is."
@@ -155,7 +155,7 @@ msgstr ""
 "Υπάρχει παλιό αντίγραφο χωρίς καταγραφή του Helios, οπότε δεν είναι βέβαιο "
 "ποιο αρχείο είναι το πρωτότυπο. Το αρχείο έμεινε ως έχει."
 
-#: includes/class-converter.php:2077
+#: includes/class-converter.php:2088
 msgid ""
 "The files changed since they were shown. Reload the page and compare them "
 "again."
@@ -163,7 +163,7 @@ msgstr ""
 "Τα αρχεία άλλαξαν από τότε που εμφανίστηκαν. Φορτώστε ξανά τη σελίδα και "
 "συγκρίνετέ τα."
 
-#: includes/class-converter.php:2078
+#: includes/class-converter.php:2089
 msgid ""
 "The older file has other dimensions or another type, so it cannot replace "
 "the image."
@@ -171,46 +171,46 @@ msgstr ""
 "Το παλιό αρχείο έχει άλλες διαστάσεις ή τύπο, οπότε δεν μπορεί να "
 "αντικαταστήσει την εικόνα."
 
-#: includes/class-converter.php:2079
+#: includes/class-converter.php:2090
 msgid "A restore was interrupted. Retry the restore first."
 msgstr "Μια επαναφορά διακόπηκε. Επαναλάβετε πρώτα την επαναφορά."
 
-#: includes/class-converter.php:2080
+#: includes/class-converter.php:2091
 msgid "Another process is working on this image."
 msgstr "Μια άλλη διεργασία επεξεργάζεται αυτή την εικόνα."
 
-#: includes/class-converter.php:2081
+#: includes/class-converter.php:2092
 msgid "The image file is missing, read-only or not supported."
 msgstr "Το αρχείο λείπει, είναι μόνο για ανάγνωση ή δεν υποστηρίζεται."
 
-#: includes/class-converter.php:2082
+#: includes/class-converter.php:2093
 msgid "A thumbnail file is missing. Regenerate thumbnails and try again."
 msgstr ""
 "Λείπει μια μικρογραφία. Δημιουργήστε ξανά τις μικρογραφίες και δοκιμάστε "
 "πάλι."
 
-#: includes/class-converter.php:2083
+#: includes/class-converter.php:2094
 msgid "The file is not a valid image of its declared type."
 msgstr "Το αρχείο δεν είναι έγκυρη εικόνα του τύπου που δηλώνει."
 
-#: includes/class-converter.php:2084
+#: includes/class-converter.php:2095
 msgid "A WebP or AVIF copy could not be created."
 msgstr "Δεν ήταν δυνατή η δημιουργία αντιγράφου WebP ή AVIF."
 
-#: includes/class-converter.php:2085
+#: includes/class-converter.php:2096
 msgid "The server image library could not encode this file."
 msgstr ""
 "Η βιβλιοθήκη εικόνων του διακομιστή δεν μπόρεσε να κωδικοποιήσει το αρχείο."
 
-#: includes/class-converter.php:2086
+#: includes/class-converter.php:2097
 msgid "The image is in an excluded folder."
 msgstr "Η εικόνα βρίσκεται σε φάκελο που έχει εξαιρεθεί."
 
-#: includes/class-converter.php:2087
+#: includes/class-converter.php:2098
 msgid "The disk is almost full. Free some space and try again."
 msgstr "Ο δίσκος είναι σχεδόν γεμάτος. Ελευθερώστε χώρο και δοκιμάστε ξανά."
 
-#: includes/class-converter.php:2088
+#: includes/class-converter.php:2099
 msgid ""
 "The server interrupted image processing. Automatic retries are stopped. Use "
 "Replace image to provide a smaller file without changing site links."
@@ -219,53 +219,53 @@ msgstr ""
 "σταμάτησαν. Χρησιμοποιήστε την Αντικατάσταση εικόνας για μικρότερο αρχείο, "
 "χωρίς αλλαγή των συνδέσμων του ιστοτόπου."
 
-#: includes/class-converter.php:2089
+#: includes/class-converter.php:2100
 msgid "You are not allowed to edit this image."
 msgstr "Δεν έχετε δικαίωμα επεξεργασίας αυτής της εικόνας."
 
-#: includes/class-converter.php:2101
+#: includes/class-converter.php:2112
 msgid "Restore interrupted. Retry restore to complete recovery."
 msgstr "Η επαναφορά διακόπηκε. Επαναλάβετέ την για να ολοκληρωθεί."
 
-#: includes/class-converter.php:2110 includes/class-settings.php:2340
+#: includes/class-converter.php:2121 includes/class-settings.php:2340
 msgid "Not optimized yet"
 msgstr "Δεν έχει βελτιστοποιηθεί"
 
-#: includes/class-converter.php:2110 includes/class-library-review.php:280
+#: includes/class-converter.php:2121 includes/class-library-review.php:280
 #: includes/class-queue-policy.php:110 includes/class-settings.php:2340
 msgid "Left unchanged"
 msgstr "Έμεινε ως έχει"
 
-#: includes/class-converter.php:2123
+#: includes/class-converter.php:2134
 msgid "to"
 msgstr "σε"
 
 #. translators: %d: number of image files.
-#: includes/class-converter.php:2127
+#: includes/class-converter.php:2138
 #, php-format
 msgid "%d file"
 msgid_plural "%d files"
 msgstr[0] "%d αρχείο"
 msgstr[1] "%d αρχεία"
 
-#: includes/class-converter.php:2149
+#: includes/class-converter.php:2160
 msgid "smaller for modern browsers"
 msgstr "μικρότερη για σύγχρονους browsers"
 
-#: includes/class-converter.php:2149
+#: includes/class-converter.php:2160
 msgid "smaller files"
 msgstr "μικρότερα αρχεία"
 
-#: includes/class-converter.php:2155
+#: includes/class-converter.php:2166
 msgid "Visitors download"
 msgstr "Οι επισκέπτες κατεβάζουν"
 
-#: includes/class-converter.php:2156
+#: includes/class-converter.php:2167
 msgid "JPEG, PNG or WebP files"
 msgstr "Αρχεία JPEG, PNG ή WebP"
 
 #. translators: %d: number of image files.
-#: includes/class-converter.php:2158
+#: includes/class-converter.php:2169
 #, php-format
 msgid "All sizes (%d file)"
 msgid_plural "All sizes (%d files)"
@@ -273,42 +273,42 @@ msgstr[0] "Όλα τα μεγέθη (%d αρχείο)"
 msgstr[1] "Όλα τα μεγέθη (%d αρχεία)"
 
 #. translators: %s: image format.
-#: includes/class-converter.php:2185
+#: includes/class-converter.php:2196
 #, php-format
 msgid "Original %s"
 msgstr "Αρχικό %s"
 
 #. translators: %s: image format.
-#: includes/class-converter.php:2188
+#: includes/class-converter.php:2199
 #, php-format
 msgid "%s now"
 msgstr "%s τώρα"
 
-#: includes/class-converter.php:2200
+#: includes/class-converter.php:2211
 msgid "Not used: turned off"
 msgstr "Δεν χρησιμοποιείται: είναι κλειστό"
 
-#: includes/class-converter.php:2202
+#: includes/class-converter.php:2213
 msgid "Not supported by this server"
 msgstr "Δεν υποστηρίζεται από τον διακομιστή"
 
-#: includes/class-converter.php:2204
+#: includes/class-converter.php:2215
 msgid "Turned off"
 msgstr "Είναι κλειστό"
 
-#: includes/class-converter.php:2208
+#: includes/class-converter.php:2219
 msgid "Not kept: it was not smaller"
 msgstr "Δεν κρατήθηκε: δεν ήταν μικρότερο"
 
-#: includes/class-converter.php:2210
+#: includes/class-converter.php:2221
 msgid "Created after you choose"
 msgstr "Θα δημιουργηθεί μετά την επιλογή"
 
-#: includes/class-converter.php:2210
+#: includes/class-converter.php:2221
 msgid "Not created yet"
 msgstr "Δεν έχει δημιουργηθεί ακόμη"
 
-#: includes/class-converter.php:2245
+#: includes/class-converter.php:2256
 msgid "Full-size image"
 msgstr "Εικόνα πλήρους μεγέθους"
 
@@ -1119,8 +1119,8 @@ msgstr "Προεπισκόπηση εκκαθάρισης μεγέθους"
 msgid "Open replacement recovery"
 msgstr "Άνοιγμα ανάκτησης αντικατάστασης"
 
-#: includes/class-library-review.php:192 includes/class-replacement.php:409
-#: includes/class-replacement.php:455 includes/class-settings.php:1811
+#: includes/class-library-review.php:192 includes/class-replacement.php:686
+#: includes/class-replacement.php:748 includes/class-settings.php:1811
 #: includes/class-settings.php:2349
 msgid "Replace image"
 msgstr "Αντικατάσταση εικόνας"
@@ -1654,74 +1654,67 @@ msgstr ""
 "WP-Cron χρειάζεται κίνηση στον ιστότοπο ή προγραμματισμένη εργασία στον "
 "διακομιστή."
 
-#: includes/class-replacement.php:45
+#: includes/class-replacement.php:52
 msgid "This image must be a readable local upload with WordPress metadata."
 msgstr ""
 "Η εικόνα πρέπει να είναι αναγνώσιμο τοπικό αρχείο μεταφόρτωσης με "
 "μεταδεδομένα WordPress."
 
-#: includes/class-replacement.php:48
+#: includes/class-replacement.php:55
 msgid "An image size has an unsafe filename."
 msgstr "Ένα μέγεθος εικόνας έχει μη ασφαλές όνομα αρχείου."
 
-#: includes/class-replacement.php:52
+#: includes/class-replacement.php:59
 msgid "An existing thumbnail has no valid dimensions."
 msgstr "Μια υπάρχουσα μικρογραφία δεν έχει έγκυρες διαστάσεις."
 
-#: includes/class-replacement.php:58
+#: includes/class-replacement.php:65
 msgid "The original image has an unsafe filename."
 msgstr "Το πρωτότυπο έχει μη ασφαλές όνομα αρχείου."
 
-#: includes/class-replacement.php:61
+#: includes/class-replacement.php:68
 msgid "An existing image size cannot be replaced safely."
 msgstr "Ένα υπάρχον μέγεθος εικόνας δεν μπορεί να αντικατασταθεί με ασφάλεια."
 
-#: includes/class-replacement.php:70
+#: includes/class-replacement.php:77
 msgid "The image path is not safe for replacement."
 msgstr "Η διαδρομή της εικόνας δεν είναι ασφαλής για αντικατάσταση."
 
-#: includes/class-replacement.php:73
+#: includes/class-replacement.php:80
 msgid "The image could not be locked."
 msgstr "Δεν ήταν δυνατό το κλείδωμα της εικόνας."
 
-#: includes/class-replacement.php:75
+#: includes/class-replacement.php:82
 msgid "Another process is using this image. Try again shortly."
 msgstr ""
 "Μια άλλη διεργασία χρησιμοποιεί αυτή την εικόνα. Δοκιμάστε ξανά σε λίγο."
 
-#: includes/class-replacement.php:84
+#: includes/class-replacement.php:91
 msgid "The destination is outside local uploads."
 msgstr "Ο προορισμός βρίσκεται εκτός των τοπικών μεταφορτώσεων."
 
-#: includes/class-replacement.php:86
+#: includes/class-replacement.php:93
 msgid "Not enough free disk space for a safe replacement."
 msgstr "Δεν υπάρχει αρκετός ελεύθερος χώρος για ασφαλή αντικατάσταση."
 
-#: includes/class-replacement.php:88
+#: includes/class-replacement.php:95 includes/class-replacement.php:212
+#: includes/class-replacement.php:248
 msgid "A replacement could not be staged."
 msgstr "Δεν ήταν δυνατή η προετοιμασία της αντικατάστασης."
 
-#: includes/class-replacement.php:113 includes/class-replacement.php:386
+#: includes/class-replacement.php:120 includes/class-replacement.php:659
 msgid "You cannot replace this image."
 msgstr "Δεν επιτρέπεται να αντικαταστήσετε αυτή την εικόνα."
 
-#: includes/class-replacement.php:115
+#: includes/class-replacement.php:122
 msgid "Recover the interrupted replacement first."
 msgstr "Ανακτήστε πρώτα την αντικατάσταση που διακόπηκε."
 
-#: includes/class-replacement.php:116
+#: includes/class-replacement.php:123
 msgid "Choose a regular image file no larger than 10 MB."
 msgstr "Επιλέξτε κανονικό αρχείο εικόνας έως 10 MB."
 
-#: includes/class-replacement.php:118
-msgid ""
-"Choose the same image format, no larger than 10 MB or 10 megapixels. The "
-"existing image has not changed."
-msgstr ""
-"Επιλέξτε την ίδια μορφή εικόνας, έως 10 MB και 10 megapixel. Η υπάρχουσα "
-"εικόνα δεν έχει αλλάξει."
-
-#: includes/class-replacement.php:134
+#: includes/class-replacement.php:189
 msgid ""
 "The replacement also exceeded the processing time limit. Choose a smaller "
 "file; the existing image is unchanged."
@@ -1729,7 +1722,7 @@ msgstr ""
 "Και το νέο αρχείο ξεπέρασε το όριο χρόνου επεξεργασίας. Επιλέξτε μικρότερο "
 "αρχείο. Η υπάρχουσα εικόνα δεν έχει αλλάξει."
 
-#: includes/class-replacement.php:134
+#: includes/class-replacement.php:190
 msgid ""
 "The replacement could not be prepared safely. Check Server checks or choose "
 "another image."
@@ -1737,24 +1730,24 @@ msgstr ""
 "Δεν ήταν δυνατή η ασφαλής προετοιμασία της αντικατάστασης. Δείτε τους "
 "Ελέγχους διακομιστή ή επιλέξτε άλλη εικόνα."
 
-#: includes/class-replacement.php:136
+#: includes/class-replacement.php:195 includes/class-replacement.php:216
 msgid "A replacement size failed validation."
 msgstr "Ένα μέγεθος της νέας εικόνας δεν πέρασε την επαλήθευση."
 
-#: includes/class-replacement.php:140
+#: includes/class-replacement.php:340
 msgid "An image ownership record is unsafe."
 msgstr "Μια καταγραφή κυριότητας εικόνας δεν είναι ασφαλής."
 
-#: includes/class-replacement.php:142
+#: includes/class-replacement.php:344
 msgid "Resolve the existing image recovery before replacing it."
 msgstr "Ολοκληρώστε την υπάρχουσα ανάκτηση πριν αντικαταστήσετε την εικόνα."
 
-#: includes/class-replacement.php:145
+#: includes/class-replacement.php:238
 msgid "Choose the correct original backup before replacing this image."
 msgstr ""
 "Επιλέξτε το σωστό αντίγραφο πρωτοτύπου πριν αντικαταστήσετε την εικόνα."
 
-#: includes/class-replacement.php:149
+#: includes/class-replacement.php:259
 msgid ""
 "A modern copy changed outside Helios. Resolve that copy before replacing the "
 "image."
@@ -1762,24 +1755,24 @@ msgstr ""
 "Ένα σύγχρονο αντίγραφο άλλαξε εκτός Helios. Επιλύστε το ζήτημα αυτού του "
 "αντιγράφου πριν αντικαταστήσετε την εικόνα."
 
-#: includes/class-replacement.php:156
+#: includes/class-replacement.php:272
 msgid "The new original backup could not be verified."
 msgstr "Δεν ήταν δυνατή η επαλήθευση του νέου αντιγράφου πρωτοτύπου."
 
-#: includes/class-replacement.php:160
+#: includes/class-replacement.php:276
 msgid "The new ownership record could not be staged."
 msgstr "Δεν ήταν δυνατή η προετοιμασία της νέας καταγραφής κυριότητας."
 
-#: includes/class-replacement.php:185
+#: includes/class-replacement.php:369
 msgid "A replacement path is unsafe."
 msgstr "Μια διαδρομή αντικατάστασης δεν είναι ασφαλής."
 
-#: includes/class-replacement.php:187
+#: includes/class-replacement.php:371
 msgid "Not enough disk space to retain the previous image safely."
 msgstr ""
 "Δεν υπάρχει αρκετός χώρος για ασφαλή διατήρηση της προηγούμενης εικόνας."
 
-#: includes/class-replacement.php:194 includes/class-replacement.php:207
+#: includes/class-replacement.php:382 includes/class-replacement.php:397
 msgid ""
 "Replacement preparation exceeded the time limit. The current image is "
 "unchanged."
@@ -1787,78 +1780,80 @@ msgstr ""
 "Η προετοιμασία της αντικατάστασης ξεπέρασε το χρονικό όριο. Η τρέχουσα "
 "εικόνα δεν έχει αλλάξει."
 
-#: includes/class-replacement.php:199
+#: includes/class-replacement.php:323 includes/class-replacement.php:389
 msgid "The replacement recovery journal could not be saved."
 msgstr "Δεν αποθηκεύτηκε το αρχείο καταγραφής ανάκτησης της αντικατάστασης."
 
-#: includes/class-replacement.php:204
+#: includes/class-replacement.php:394
 msgid "The previous image could not be retained privately."
 msgstr "Δεν ήταν δυνατή η ιδιωτική διατήρηση της προηγούμενης εικόνας."
 
-#: includes/class-replacement.php:208
+#: includes/class-replacement.php:145 includes/class-replacement.php:398
 msgid ""
 "Image metadata changed during preparation. Retry with the current image."
 msgstr ""
 "Τα μεταδεδομένα της εικόνας άλλαξαν κατά την προετοιμασία. Δοκιμάστε ξανά με "
 "την τρέχουσα εικόνα."
 
-#: includes/class-replacement.php:209
+#: includes/class-replacement.php:401
 msgid ""
 "An image file changed during preparation. The replacement was not committed."
 msgstr ""
 "Ένα αρχείο εικόνας άλλαξε κατά την προετοιμασία. Η αντικατάσταση δεν "
 "εφαρμόστηκε."
 
-#: includes/class-replacement.php:211
+#: includes/class-replacement.php:405
 msgid "The prepared recovery journal could not be confirmed."
 msgstr "Δεν επιβεβαιώθηκε το αρχείο καταγραφής της έτοιμης αντικατάστασης."
 
-#: includes/class-replacement.php:213
+#: includes/class-replacement.php:407
 msgid "Replacement status could not be saved."
 msgstr "Δεν αποθηκεύτηκε η κατάσταση αντικατάστασης."
 
-#: includes/class-replacement.php:215
+#: includes/class-replacement.php:409
 msgid "The replacement could not be locked for recovery."
 msgstr "Δεν ήταν δυνατό το κλείδωμα της αντικατάστασης για ανάκτηση."
 
-#: includes/class-replacement.php:219
+#: includes/class-replacement.php:413
 msgid "A stale image copy could not be retired."
 msgstr "Δεν ήταν δυνατή η αφαίρεση ενός παλιού αντιγράφου εικόνας."
 
-#: includes/class-replacement.php:223
+#: includes/class-replacement.php:418 includes/class-replacement.php:423
 msgid "A replacement file could not be committed. Recover the previous image."
 msgstr ""
 "Δεν ήταν δυνατή η οριστική αποθήκευση ενός νέου αρχείου. Ανακτήστε την "
 "προηγούμενη εικόνα."
 
-#: includes/class-replacement.php:167
+#: includes/class-replacement.php:302 includes/class-replacement.php:316
+#: includes/class-replacement.php:353
 msgid "WordPress could not save the replacement metadata."
 msgstr "Το WordPress δεν αποθήκευσε τα νέα μεταδεδομένα της εικόνας."
 
-#: includes/class-replacement.php:228
+#: includes/class-replacement.php:428
 msgid "The previous-version record could not be saved."
 msgstr "Δεν αποθηκεύτηκε η καταγραφή της προηγούμενης έκδοσης."
 
-#: includes/class-replacement.php:230
+#: includes/class-replacement.php:430
 msgid "The replacement still needs recovery confirmation."
 msgstr "Η αντικατάσταση χρειάζεται ακόμη επιβεβαίωση ανάκτησης."
 
-#: includes/class-replacement.php:235
+#: includes/class-replacement.php:435
 msgid ""
 "Replacement was interrupted. Use Recover previous image before continuing."
 msgstr ""
 "Η αντικατάσταση διακόπηκε. Χρησιμοποιήστε την Ανάκτηση προηγούμενης εικόνας "
 "πριν συνεχίσετε."
 
-#: includes/class-replacement.php:336 includes/class-replacement.php:396
+#: includes/class-replacement.php:542 includes/class-replacement.php:551
+#: includes/class-replacement.php:652 includes/class-replacement.php:669
 msgid "You cannot recover this image."
 msgstr "Δεν επιτρέπεται να ανακτήσετε αυτή την εικόνα."
 
-#: includes/class-replacement.php:337
+#: includes/class-replacement.php:543
 msgid "No interrupted replacement was found."
 msgstr "Δεν βρέθηκε αντικατάσταση που διακόπηκε."
 
-#: includes/class-replacement.php:339
+#: includes/class-replacement.php:545
 msgid ""
 "Recovery did not complete. Free disk space if needed, and ask an "
 "administrator to check changed files or missing verified backups."
@@ -1866,7 +1861,7 @@ msgstr ""
 "Η ανάκτηση δεν ολοκληρώθηκε. Ελευθερώστε χώρο αν χρειάζεται και ζητήστε από "
 "διαχειριστή να ελέγξει αλλαγμένα αρχεία ή επαληθευμένα αντίγραφα που λείπουν."
 
-#: includes/class-replacement.php:380
+#: includes/class-replacement.php:643
 msgid ""
 "Image replaced successfully. Its attachment ID, image URL and existing "
 "thumbnail URLs are unchanged. Purge any external CDN cache if the old image "
@@ -1876,13 +1871,13 @@ msgstr ""
 "οι υπάρχουσες διευθύνσεις μικρογραφιών διατηρούνται. Αν εξακολουθεί να "
 "εμφανίζεται η παλιά εικόνα, εκκαθαρίστε τη σχετική εξωτερική cache/CDN."
 
-#: includes/class-replacement.php:390
+#: includes/class-replacement.php:663
 msgid "Choose a valid uploaded image within your server upload limit."
 msgstr ""
 "Επιλέξτε έγκυρη μεταφορτωμένη εικόνα εντός του ορίου μεταφόρτωσης του "
 "διακομιστή."
 
-#: includes/class-replacement.php:398
+#: includes/class-replacement.php:671
 msgid ""
 "The previous image was recovered. You can now choose another replacement."
 msgstr ""
@@ -1890,37 +1885,18 @@ msgstr ""
 "αντικατάστασης."
 
 #. translators: %d: cumulative image processing limit in seconds.
-#: includes/class-replacement.php:414
+#: includes/class-replacement.php:691
 #, php-format
 msgid "Processing stopped at the %d-second image limit. Choose a smaller file."
 msgstr ""
 "Η επεξεργασία σταμάτησε στο όριο των %d δευτερολέπτων ανά εικόνα. Επιλέξτε "
 "μικρότερο αρχείο."
 
-#: includes/class-replacement.php:415
-msgid "Replace this image without changing its links across your site."
-msgstr ""
-"Αντικαταστήστε την εικόνα χωρίς να αλλάξετε τους συνδέσμους της στον "
-"ιστότοπο."
-
-#: includes/class-replacement.php:418
-msgid "Prepare a smaller file in the same format (JPEG, PNG or WebP)."
-msgstr "Ετοιμάστε μικρότερο αρχείο στην ίδια μορφή (JPEG, PNG ή WebP)."
-
-#: includes/class-replacement.php:419
-msgid "Choose the file below, then click Replace this image."
-msgstr ""
-"Επιλέξτε το αρχείο παρακάτω και πατήστε «Αντικατάσταση αυτής της εικόνας»."
-
-#: includes/class-replacement.php:420
-msgid "Check the updated image on a page where it appears."
-msgstr "Ελέγξτε τη νέα εικόνα σε μια σελίδα όπου εμφανίζεται."
-
-#: includes/class-replacement.php:423
+#: includes/class-replacement.php:710
 msgid "What stays the same and how recovery works"
 msgstr "Τι διατηρείται και πώς γίνεται η ανάκτηση"
 
-#: includes/class-replacement.php:424
+#: includes/class-replacement.php:715
 msgid ""
 "Keep this attachment ID and its existing image and thumbnail URLs. Existing "
 "posts, featured images and galleries continue to use this attachment. "
@@ -1931,7 +1907,7 @@ msgstr ""
 "συλλογές συνεχίζουν να χρησιμοποιούν το ίδιο συνημμένο. Τα προηγούμενα "
 "αρχεία διατηρούνται ιδιωτικά για ανάκτηση."
 
-#: includes/class-replacement.php:429
+#: includes/class-replacement.php:721
 msgid ""
 "A replacement was interrupted. Recover the previous image before another "
 "operation."
@@ -1939,28 +1915,20 @@ msgstr ""
 "Μια αντικατάσταση διακόπηκε. Ανακτήστε την προηγούμενη εικόνα πριν από άλλη "
 "ενέργεια."
 
-#: includes/class-replacement.php:430
-msgid ""
-"Choose a smaller replacement in the same image format (up to 10 MB and 10 "
-"megapixels)."
-msgstr ""
-"Επιλέξτε μικρότερο αρχείο στην ίδια μορφή εικόνας (έως 10 MB και 10 "
-"megapixel)."
-
-#: includes/class-replacement.php:431
+#: includes/class-replacement.php:723
 msgid "Recover previous image"
 msgstr "Ανάκτηση προηγούμενης εικόνας"
 
-#: includes/class-replacement.php:431
+#: includes/class-replacement.php:723
 msgid "Replace this image"
 msgstr "Αντικατάσταση αυτής της εικόνας"
 
 #: includes/class-external-admin.php:98 includes/class-migration-admin.php:126
-#: includes/class-replacement.php:433
+#: includes/class-replacement.php:726
 msgid "Back to overview"
 msgstr "Επιστροφή στην επισκόπηση"
 
-#: includes/class-replacement.php:455
+#: includes/class-replacement.php:748
 msgid ""
 "An image replacement was interrupted. Recover the previous image before "
 "continuing."
@@ -1968,7 +1936,7 @@ msgstr ""
 "Μια αντικατάσταση εικόνας διακόπηκε. Ανακτήστε την προηγούμενη εικόνα πριν "
 "συνεχίσετε."
 
-#: includes/class-replacement.php:455
+#: includes/class-replacement.php:748
 msgid ""
 "Helios stopped a heavy or interrupted image. Replace it with a smaller file "
 "while keeping its site links."
@@ -1978,7 +1946,7 @@ msgstr ""
 "συνδέσμους του ιστοτόπου."
 
 #: includes/class-existing-resize-admin.php:180
-#: includes/class-replacement.php:455
+#: includes/class-replacement.php:748
 msgid "Recover image"
 msgstr "Ανάκτηση εικόνας"
 
@@ -2276,8 +2244,8 @@ msgstr "Απαραίτητο"
 msgid "Optional fallback"
 msgstr "Προαιρετική εναλλακτική"
 
-#: includes/class-first-run.php:314 includes/class-server-environment.php:133
-#: includes/class-settings.php:503
+#: includes/class-first-run.php:314 includes/class-replacement.php:707
+#: includes/class-server-environment.php:133 includes/class-settings.php:503
 msgid "Server checks"
 msgstr "Έλεγχοι διακομιστή"
 
@@ -3952,19 +3920,19 @@ msgstr "Άνοιγμα μαζικής βελτιστοποίησης"
 msgid "Skip the sample for now"
 msgstr "Παράλειψη της δοκιμής προς το παρόν"
 
-#: includes/class-converter.php:2064
+#: includes/class-converter.php:2075
 msgid "The server needs an Imagick build with animated WebP support. Helios kept the animation as uploaded."
 msgstr "Ο διακομιστής χρειάζεται Imagick με υποστήριξη κινούμενου WebP. Το Helios κράτησε το αρχικό αρχείο."
 
-#: includes/class-converter.php:2065
+#: includes/class-converter.php:2076
 msgid "This animation exceeds the safe limits or uses an unsupported frame layout. Helios kept the original."
 msgstr "Η κίνηση ξεπερνά τα όρια ασφαλείας ή έχει διάταξη καρέ που δεν υποστηρίζεται. Το Helios κράτησε το πρωτότυπο."
 
-#: includes/class-converter.php:2066
+#: includes/class-converter.php:2077
 msgid "Helios kept the original because it could not verify an equivalent WebP animation."
 msgstr "Το Helios κράτησε το πρωτότυπο επειδή δεν μπόρεσε να επαληθεύσει ισοδύναμη κίνηση WebP."
 
-#: includes/class-converter.php:2067
+#: includes/class-converter.php:2078
 msgid "Helios kept the animation as uploaded because the verified WebP would not save space."
 msgstr "Το Helios κράτησε την αρχική κίνηση επειδή το επαληθευμένο WebP δεν θα εξοικονομούσε χώρο."
 
@@ -4408,63 +4376,63 @@ msgstr "Επιλέξτε όριο από 320 έως 4096 πίξελ για τη 
 msgid "Finish the pending image recovery before resizing."
 msgstr "Ολοκληρώστε την εκκρεμή ανάκτηση της εικόνας πριν αλλάξετε τις διαστάσεις."
 
-#: includes/class-existing-resize.php:33
+#: includes/class-existing-resize.php:34
 msgid "This image already has a resize restore point. Restore it before making another change."
 msgstr "Η εικόνα έχει ήδη σημείο επαναφοράς διαστάσεων. Επαναφέρετέ την πριν κάνετε νέα αλλαγή."
 
-#: includes/class-existing-resize.php:34
+#: includes/class-existing-resize.php:35
 msgid "Use a local JPEG, PNG or WebP of up to 10 MB and 10 megapixels."
 msgstr "Χρησιμοποιήστε τοπικό JPEG, PNG ή WebP έως 10 MB και 10 megapixel."
 
-#: includes/class-existing-resize.php:35
+#: includes/class-existing-resize.php:36
 msgid "A verified, private Helios original is required before resizing this image."
 msgstr "Χρειάζεται επαληθευμένο, ιδιωτικό αντίγραφο του πρωτοτύπου από το Helios πριν αλλάξετε τις διαστάσεις."
 
-#: includes/class-existing-resize.php:36
+#: includes/class-existing-resize.php:37
 msgid "Kept at full size for a WooCommerce product or gallery."
 msgstr "Διατηρήθηκε σε πλήρες μέγεθος για προϊόν ή συλλογή εικόνων WooCommerce."
 
-#: includes/class-existing-resize.php:37
+#: includes/class-existing-resize.php:38
 msgid "Kept at full size because a zoom, gallery, lightbox or original link was found."
 msgstr "Διατηρήθηκε σε πλήρες μέγεθος επειδή βρέθηκε χρήση σε μεγέθυνση, συλλογή εικόνων, lightbox ή σύνδεσμο προς το πρωτότυπο."
 
-#: includes/class-existing-resize.php:38
+#: includes/class-existing-resize.php:39
 msgid "Helios could not verify how this image is used. It was kept at full size."
 msgstr "Το Helios δεν μπόρεσε να επαληθεύσει τη χρήση της εικόνας και τη διατήρησε σε πλήρες μέγεθος."
 
-#: includes/class-existing-resize.php:39
+#: includes/class-existing-resize.php:40
 msgid "The current image already fits this limit."
 msgstr "Η τρέχουσα εικόνα ήδη χωρά στο όριο."
 
-#: includes/class-existing-resize.php:40
+#: includes/class-existing-resize.php:41
 msgid "An existing image size could not be preserved at this limit. Try a larger long edge."
 msgstr "Ένα υπάρχον μέγεθος δεν μπορεί να διατηρηθεί με αυτό το όριο. Δοκιμάστε μεγαλύτερη πλευρά."
 
-#: includes/class-existing-resize.php:41
+#: includes/class-existing-resize.php:42
 msgid "The files, settings or usage changed. Run a fresh preview before applying."
 msgstr "Τα αρχεία, οι ρυθμίσεις ή η χρήση άλλαξαν. Κάντε νέα προεπισκόπηση πριν εφαρμόσετε την αλλαγή."
 
-#: includes/class-existing-resize.php:42
+#: includes/class-existing-resize.php:43
 msgid "The smaller file could not be prepared within the safe processing limits."
 msgstr "Η δημιουργία μικρότερου αρχείου δεν ολοκληρώθηκε εντός των ασφαλών ορίων επεξεργασίας."
 
-#: includes/class-existing-resize.php:43
+#: includes/class-existing-resize.php:44
 msgid "The proposed file was not smaller. Helios kept the current image."
 msgstr "Το νέο αρχείο δεν ήταν μικρότερο. Το Helios διατήρησε την τρέχουσα εικόνα."
 
-#: includes/class-existing-resize.php:44
+#: includes/class-existing-resize.php:45
 msgid "An existing WebP or AVIF URL could not be preserved safely."
 msgstr "Ένα υπάρχον URL WebP ή AVIF δεν μπορούσε να διατηρηθεί με ασφάλεια."
 
-#: includes/class-existing-resize.php:45
+#: includes/class-existing-resize.php:46
 msgid "Helios could not verify the resize restore point and the current files. No further changes were made."
 msgstr "Το Helios δεν μπόρεσε να επαληθεύσει το σημείο επαναφοράς διαστάσεων και τα τρέχοντα αρχεία. Δεν έγιναν άλλες αλλαγές."
 
-#: includes/class-existing-resize.php:228
+#: includes/class-existing-resize.php:230
 msgid "The new dimensions could not be saved. Helios stopped the resize."
 msgstr "Δεν ήταν δυνατή η αποθήκευση των νέων διαστάσεων. Το Helios διέκοψε την αλλαγή."
 
-#: includes/class-replacement.php:114
+#: includes/class-replacement.php:121
 msgid "Restore the image dimensions before replacing this file."
 msgstr "Επαναφέρετε τις διαστάσεις της εικόνας πριν αντικαταστήσετε αυτό το αρχείο."
 
@@ -4793,3 +4761,102 @@ msgstr "Το χρονικό όριο είναι %s δευτερόλεπτα, μ�
 #~ msgstr ""
 #~ "Η δοκιμή χρησιμοποιεί τις αποθηκευμένες ρυθμίσεις και κρατά αντίγραφο "
 #~ "πρωτοτύπου. Έχετε όριο %s δευτερολέπτων μαζί με τις μικρογραφίες."
+
+#: includes/class-existing-resize.php:33
+msgid "Restore the previous PNG before resizing this image."
+msgstr "Επαναφέρετε το προηγούμενο PNG πριν αλλάξετε τις διαστάσεις της εικόνας."
+
+#: includes/class-replacement.php:129
+msgid ""
+"Choose the same format or a WebP for a PNG image. The limit is 10 MB and 10 "
+"megapixels."
+msgstr "Επιλέξτε αρχείο στην ίδια μορφή ή WebP για εικόνα PNG. Το όριο είναι 10 MB και 10 megapixel."
+
+#: includes/class-replacement.php:133
+msgid "Restore the previous PNG before replacing this image again."
+msgstr "Επαναφέρετε το προηγούμενο PNG πριν αντικαταστήσετε ξανά την εικόνα."
+
+#: includes/class-replacement.php:158 includes/class-replacement.php:706
+msgid ""
+"Verify that original backups are private in Server checks before converting "
+"PNG to WebP."
+msgstr "Πριν τη μετατροπή PNG σε WebP, επαληθεύστε στους Ελέγχους διακομιστή ότι τα αντίγραφα των πρωτοτύπων είναι ιδιωτικά."
+
+#: includes/class-replacement.php:165
+msgid ""
+"PNG to WebP requires a readable local PNG and its current WordPress metadata."
+msgstr "Η μετατροπή απαιτεί αναγνώσιμο τοπικό PNG και τα τρέχοντα μεταδεδομένα του από το WordPress."
+
+#: includes/class-replacement.php:174 includes/class-replacement.php:375
+msgid "A new WebP filename is not available. The image was kept unchanged."
+msgstr "Δεν βρέθηκε διαθέσιμο όνομα για το νέο WebP. Η εικόνα έμεινε ανέπαφη."
+
+#: includes/class-replacement.php:227
+msgid ""
+"A legacy image extension does not match its format. The image was kept "
+"unchanged."
+msgstr "Η κατάληξη ενός παλιού αρχείου δεν ταιριάζει με τη μορφή του. Η εικόνα έμεινε ανέπαφη."
+
+#: includes/class-replacement.php:553
+msgid ""
+"The PNG restore point or the current files could not be verified. No changes "
+"were made."
+msgstr "Δεν επαληθεύτηκε το σημείο επαναφοράς PNG ή τα τρέχοντα αρχεία. Δεν έγιναν αλλαγές."
+
+#: includes/class-replacement.php:575
+msgid "Recovery is pending. Use Recover previous image to finish safely."
+msgstr "Η ανάκτηση εκκρεμεί. Χρησιμοποιήστε την «Ανάκτηση προηγούμενης εικόνας» για ασφαλή ολοκλήρωση."
+
+#: includes/class-replacement.php:642
+msgid ""
+"WebP replacement published. Existing PNG URLs still work. Check affected "
+"pages after the cache refresh."
+msgstr "Η αντικατάσταση με WebP δημοσιεύτηκε. Τα υπάρχοντα URL PNG λειτουργούν ακόμη. Ελέγξτε τις σχετικές σελίδες μετά την ανανέωση της προσωρινής μνήμης."
+
+#: includes/class-replacement.php:654
+msgid "The previous PNG and its thumbnails were restored."
+msgstr "Το προηγούμενο PNG και οι μικρογραφίες του επαναφέρθηκαν."
+
+#: includes/class-replacement.php:693
+msgid "WordPress uses the new WebP files. The older URLs still work."
+msgstr "Το WordPress χρησιμοποιεί τα νέα αρχεία WebP. Τα παλιότερα URL λειτουργούν ακόμη."
+
+#: includes/class-replacement.php:694
+msgid ""
+"Restoring brings back the original PNG and thumbnails. Helios removes the "
+"WebP files created by this replacement and requests a cache refresh for "
+"affected URLs."
+msgstr "Η επαναφορά επαναφέρει το αρχικό PNG και τις μικρογραφίες. Το Helios αφαιρεί τα WebP αυτής της αντικατάστασης και ζητά ανανέωση της προσωρινής μνήμης για τα σχετικά URL."
+
+#: includes/class-replacement.php:699
+msgid "Restore previous PNG"
+msgstr "Επαναφορά προηγούμενου PNG"
+
+#: includes/class-replacement.php:702
+msgid "Replace this image without changing where it is used across your site."
+msgstr "Αντικαταστήστε την εικόνα στις υπάρχουσες θέσεις της στον ιστότοπο."
+
+#: includes/class-replacement.php:704
+msgid "PNG → WebP"
+msgstr "PNG → WebP"
+
+#: includes/class-replacement.php:704
+msgid "Choose a WebP to change format or a PNG to keep the current format."
+msgstr "Επιλέξτε WebP για αλλαγή μορφής ή PNG για να διατηρήσετε την τρέχουσα μορφή."
+
+#: includes/class-replacement.php:712
+msgid ""
+"The attachment ID stays the same. WordPress gets new WebP URLs and the "
+"previous URLs keep working with their original file formats. Helios retains "
+"the original files privately for a restore."
+msgstr "Το ID της εικόνας παραμένει ίδιο. Το WordPress χρησιμοποιεί νέα URL WebP και τα προηγούμενα URL συνεχίζουν να λειτουργούν με τις αρχικές μορφές τους. Το Helios φυλάσσει ιδιωτικά τα αρχικά αρχεία για επαναφορά."
+
+#: includes/class-replacement.php:713
+msgid ""
+"Helios requests a refresh for known pages and changed image URLs. An "
+"external CDN or browser may still need a refresh."
+msgstr "Το Helios ζητά ανανέωση για τις γνωστές σελίδες και τα URL εικόνων που άλλαξαν. Μπορεί να χρειαστεί ανανέωση και στο εξωτερικό CDN ή στον browser."
+
+#: includes/class-replacement.php:722
+msgid "Choose a replacement up to 10 MB and 10 megapixels."
+msgstr "Επιλέξτε αρχείο αντικατάστασης έως 10 MB και 10 megapixel."

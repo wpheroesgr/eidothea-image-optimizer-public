@@ -3,7 +3,7 @@
  * Plugin Name: Kirke Image Optimizer
  * Plugin URI: https://github.com/wpheroesgr/kirke-image-optimizer-public
  * Description: Advanced WordPress image optimization plugin. Converts images to modern formats (WebP/AVIF), compresses and optimizes media automatically on upload.
- * Version: 1.18.7
+ * Version: 1.18.8
  * Requires at least: 6.8
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -19,7 +19,7 @@ namespace WPHeroes\Kirke;
 
 const LEGACY_PLUGIN = 'helios-images/helios-images.php';
 
-const PLUGIN_VERSION = '1.18.7';
+const PLUGIN_VERSION = '1.18.8';
 const PLUGIN_FILE = __FILE__;
 const PLUGIN_PATH = __DIR__ . '/';
 \define(__NAMESPACE__ . '\\PLUGIN_URL', \plugin_dir_url(__FILE__));
@@ -168,14 +168,17 @@ function register_stoa_module(Settings $settings): void
     }
 
     \WPHeroes\Stoa\Admin\Registry::boot(PLUGIN_URL . 'assets/css/stoa-admin.css');
-    if (! \defined('WPHeroes\Stoa\Admin\Registry::SUPPORTS_MODULE_BASENAME')) {
+    $supportsBasename = \defined('WPHeroes\Stoa\Admin\Registry::SUPPORTS_MODULE_BASENAME');
+    if (!$supportsBasename) {
         // An older companion registered the suite first and only recognizes the legacy basename.
         \add_action('admin_menu', static function () use ($settings): void {
-            $title = __('Kirke Image Optimizer', 'kirke-image-optimizer');
-            \add_submenu_page('wph-stoa', $title, $title, 'manage_options', Settings::PAGE_SLUG, [$settings, 'render_page']);
+            global $submenu;
+            if (! \in_array(Settings::PAGE_SLUG, \array_column($submenu['wph-stoa'] ?? [], 2), true)) {
+                $title = __('Kirke Image Optimizer', 'kirke-image-optimizer');
+                \add_submenu_page('wph-stoa', $title, $title, 'manage_options', Settings::PAGE_SLUG, [$settings, 'render_page']);
+            }
             \remove_submenu_page('wph-stoa', 'wph-stoa-inactive-helios');
         }, 100);
-        return;
     }
     \WPHeroes\Stoa\Admin\Registry::register([
         'api_version' => 1, 'id' => 'helios', 'label' => 'Kirke Image Optimizer', 'menu_title' => 'Kirke',
@@ -184,7 +187,7 @@ function register_stoa_module(Settings $settings): void
         'capability' => 'manage_options', 'page_slug' => Settings::PAGE_SLUG,
         'settings_url' => \admin_url('admin.php?page=' . Settings::PAGE_SLUG),
         'render_callback' => [$settings, 'render_page'], 'order' => 50,
-        'legacy_parent' => 'upload.php', 'legacy_slug' => Settings::PAGE_SLUG,
+        'legacy_parent' => $supportsBasename ? 'upload.php' : '', 'legacy_slug' => Settings::PAGE_SLUG,
     ]);
 }
 

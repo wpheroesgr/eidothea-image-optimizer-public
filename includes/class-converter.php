@@ -1,6 +1,6 @@
 <?php
 
-namespace WPHeroes\Kirke;
+namespace WPHeroes\Eidothea;
 
 \defined('ABSPATH') || exit;
 require_once __DIR__ . '/class-queue-policy.php';
@@ -234,7 +234,7 @@ class Converter
         return $this->optimize($attachmentId, null, false);
     }
 
-    /** Explicit single-image action: also accepts a main file replaced outside Kirke as the new original. */
+    /** Explicit single-image action: also accepts a main file replaced outside Eidothea as the new original. */
     public function reoptimize_attachment(int $attachmentId): bool
     {
         $done = $this->optimize($attachmentId, null, true);
@@ -378,6 +378,8 @@ class Converter
         }
         \update_post_meta($attachmentId, self::ATTEMPTS_META_KEY, $attempts + 1);
         $this->remove_stale_temporaries(\dirname($file));
+        $work = \rtrim((string) \wp_get_upload_dir()['basedir'], '/') . '/helios-work';
+        if (\is_dir($work) && !\is_link($work)) $this->remove_stale_temporaries($work);
 
         $summary = ['done' => 0, 'skipped' => 0, 'failed' => 0, 'reason' => ''];
         $this->tally($summary, $this->process_file($file, $mime, $adopt));
@@ -710,7 +712,7 @@ class Converter
             return false;
         }
         $this->delete_owned_variants($file);
-        foreach ([$backup, $file . '.helios-state.json'] as $owned) {
+        foreach ([$backup, self::state_path($file)] as $owned) {
             if ($this->is_processable_file($owned)) {
                 // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Hash-verified Helios backup or state superseded by a newer image.
                 \unlink($owned);
@@ -777,7 +779,7 @@ class Converter
         }, \array_values(\array_unique($names)));
     }
 
-    /** Remove everything Kirke created, so deleting media never leaves private originals online. */
+    /** Remove everything Eidothea created, so deleting media never leaves private originals online. */
     public function handle_delete_attachment(int $attachmentId): void
     {
         $file = (string) \get_attached_file($attachmentId);
@@ -809,7 +811,7 @@ class Converter
             }
             $owned = \array_merge($owned, $this->aside_files($target));
             // State and lock names are exclusive to Helios. State goes last: it proves ownership.
-            $owned[] = $target . '.helios-state.json';
+            $owned[] = self::state_path($target);
             $owned[] = $target . '.helios-lock';
             foreach ($owned as $path) {
                 if ($this->is_processable_file($path)) {
@@ -825,7 +827,7 @@ class Converter
      */
     public function register_media_column(array $columns): array
     {
-        $columns['helios_optimization'] = __('Kirke', 'kirke-image-optimizer');
+        $columns['helios_optimization'] = __('Eidothea', 'eidothea-image-optimizer');
 
         return $columns;
     }
@@ -914,7 +916,7 @@ class Converter
         $backup = $this->build_backup_path($file);
 
         return $this->is_processable_file($file) && [] === $this->read_file_state($file) && $this->is_processable_file($backup)
-            && ! \file_exists($file . '.helios-state.json') && \hash_file('sha256', $backup) !== \hash_file('sha256', $file);
+            && ! \file_exists(self::state_path($file)) && \hash_file('sha256', $backup) !== \hash_file('sha256', $file);
     }
 
     /** The unrecorded backup, only while the owner still has to decide about it. */
@@ -993,7 +995,10 @@ class Converter
             $this->reason = 'disk';
             return false;
         }
-        $backup = $this->build_backup_path($file);
+        $backup = self::migrate_record($file, true);
+        if ('' === $backup) {
+            return false;
+        }
         // First secure the file that loses its place, then replace it in one step.
         if (! $this->set_aside('older' === $keep ? $file : $backup, $file)) {
             return false;
@@ -1011,12 +1016,14 @@ class Converter
         return $done && null !== $this->ensure_original_backup($file);
     }
 
-    /** The hash in the name makes the copy repeatable and proves that Kirke made it. */
+    /** The hash in the name makes the copy repeatable and proves that Eidothea made it. */
     private function aside_path(string $file, string $hash): string
     {
         $info = \pathinfo($file);
-
-        return \trailingslashit($info['dirname']) . $info['filename'] . '-' . \substr($hash, 0, 16) . '-previous-helios-original.' . $info['extension'];
+        $suffix = '-' . \substr($hash, 0, 16) . '-previous-helios-original.' . $info['extension'];
+        return self::existing_record(\array_map(static function (string $stem) use ($suffix): string {
+            return $stem . $suffix;
+        }, self::record_stems($file)));
     }
 
     private function set_aside(string $source, string $file): bool
@@ -1035,10 +1042,16 @@ class Converter
     {
         $info = \pathinfo($file);
         $found = [];
-        foreach (\scandir($info['dirname']) ?: [] as $name) {
-            if (1 === \preg_match('/^' . \preg_quote($info['filename'], '/') . '-([0-9a-f]{16})-previous-helios-original\.' . \preg_quote($info['extension'] ?? '', '/') . '$/', $name, $match)) {
-                $path = $info['dirname'] . '/' . $name;
-                if ($this->is_processable_file($path) && 0 === \strpos((string) \hash_file('sha256', $path), $match[1])) {
+        foreach (self::record_stems($file) as $pathStem) {
+            $directory = \dirname($pathStem);
+            if (!\is_dir($directory)) {
+                continue;
+            }
+            $pattern = '/^' . \preg_quote(\basename($pathStem), '/') . '-([0-9a-f]{16})-previous-helios-original\.' . \preg_quote($info['extension'] ?? '', '/') . '$/';
+            foreach (\scandir($directory) ?: [] as $name) {
+                $path = $directory . '/' . $name;
+                if (1 === \preg_match($pattern, $name, $match) && $this->is_processable_file($path)
+                    && 0 === \strpos((string) \hash_file('sha256', $path), $match[1])) {
                     $found[] = $path;
                 }
             }
@@ -1214,7 +1227,8 @@ class Converter
             $backup = $this->build_backup_path($target);
             $before = Encoder::image_info($target);
             $after = Encoder::image_info($backup);
-            if (! $before || ! $after || $before[0] !== $after[0] || $before[1] !== $after[1] || $before['mime'] !== $after['mime']) {
+            if (! $before || ! $after || $before[0] !== $after[0] || $before[1] !== $after[1] || $before['mime'] !== $after['mime']
+                || '' === self::migrate_record($target, true)) {
                 return false;
             }
         }
@@ -1232,7 +1246,7 @@ class Converter
         $rollback = [];
         try {
             foreach ($files as $target) {
-                $temporary = tempnam(dirname($target), '.helios-rollback-');
+                $temporary = self::temporary_for($target);
                 if (false === $temporary || ! copy($target, $temporary)) {
                     throw new \RuntimeException('Unable to stage restore rollback.');
                 }
@@ -1392,6 +1406,55 @@ class Converter
         return $this->write_file_state($file, $state);
     }
 
+    /** Return the private work directory on the same filesystem as a local destination. */
+    public static function work_directory(string $target): string
+    {
+        $uploads = \wp_get_upload_dir();
+        $base = \realpath((string) ($uploads['basedir'] ?? ''));
+        if (!$base) {
+            return '';
+        }
+        $work = $base . '/helios-work';
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- The work directory must be private and use the local filesystem.
+        if (\is_link($work) || (!\is_dir($work) && !@\mkdir($work, 0700) && !\is_dir($work))) {
+            return '';
+        }
+        $directory = @\lstat($work);
+        $destination = @\stat(\dirname($target));
+        if (!$directory || !$destination || ($directory['mode'] & 0170077) !== 0040000 || $directory['dev'] !== $destination['dev']) {
+            return '';
+        }
+
+        return $work;
+    }
+
+    /** @return string|false */
+    public static function temporary_for(string $target)
+    {
+        $work = self::work_directory($target);
+        if ('' === $work) return false;
+
+        try {
+            $temporary = $work . '/.helios-tmp-' . \bin2hex(\random_bytes(32));
+        } catch (\Exception $error) {
+            return false;
+        }
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- WP_Filesystem does not support exclusive creation of a local staging file.
+        $handle = @\fopen($temporary, 'xb');
+        if (false === $handle) {
+            return false;
+        }
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Close the exclusively created native stream.
+        \fclose($handle);
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- Enforce owner-only mode before any private data is written.
+        if (!\chmod($temporary, 0600)) {
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Remove only the empty file reserved by this call.
+            \unlink($temporary);
+            return false;
+        }
+        return $temporary;
+    }
+
     /** Write only validated complete output; failures leave the prior file untouched. */
     private function atomic_image_write(string $target, string $mime, callable $writer, ?string $source = null, ?callable $beforeCommit = null): bool
     {
@@ -1399,7 +1462,7 @@ class Converter
         if (! $this->is_processable_file($source) || dirname($source) !== dirname($target) || is_link($target) || (file_exists($target) && ! $this->is_processable_file($target))) {
             return false;
         }
-        $temporary = tempnam(dirname($target), '.helios-tmp-');
+        $temporary = self::temporary_for($target);
         if (false === $temporary) {
             return false;
         }
@@ -1415,7 +1478,7 @@ class Converter
             if ($beforeCommit && ! $beforeCommit($temporary)) {
                 return false;
             }
-            // Retain the web server's access mode; tempnam defaults to private 0600.
+            // Retain the web server's access mode; the staging file starts at 0600.
             // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- Local-filesystem-only safety operation; requires native atomic rename, exclusive creation or flock-compatible resource, not remote WP_Filesystem transports.
             if (! chmod($temporary, fileperms($source) & 0777)) {
                 return false;
@@ -1600,9 +1663,8 @@ class Converter
             $name = $parts['filename'] . '-' . $key . '.' . $parts['extension'];
             $target = \dirname($file) . '/' . $name;
             if (\file_exists($target) || \is_link($target)) return false;
-            $temporary = \tempnam(\dirname($file), '.helios-tmp-');
-            if (!$temporary || \dirname($temporary) !== \dirname($file)) {
-                if ($temporary) \wp_delete_file($temporary);
+            $temporary = self::temporary_for($file);
+            if (false === $temporary) {
                 return false;
             }
             try {
@@ -1672,7 +1734,7 @@ class Converter
     private function responsive_delete_paths(string $target): array
     {
         return ['' => $target, '.helios.webp' => $target . '.helios.webp', '.helios.avif' => $target . '.helios.avif',
-            'backup' => $this->build_backup_path($target), 'state' => $target . '.helios-state.json'];
+            'backup' => $this->build_backup_path($target), 'state' => self::state_path($target)];
     }
 
     private static function responsive_plan_action(int $id, int $width, array $plan): string
@@ -1832,7 +1894,7 @@ class Converter
 
     private function read_file_state(string $file): array
     {
-        $path = $file . '.helios-state.json';
+        $path = self::state_path($file);
         if (! $this->is_processable_file($path) || filesize($path) > 16384) {
             return [];
         }
@@ -1842,12 +1904,12 @@ class Converter
 
     private function write_file_state(string $file, array $state): bool
     {
-        $path = $file . '.helios-state.json';
-        if (! $this->is_processable_file($file) || is_link($path) || (file_exists($path) && [] === $this->read_file_state($file))) {
+        $path = $this->is_processable_file($file) ? self::migrate_record($file, false) : '';
+        if ('' === $path || is_link($path) || (file_exists($path) && [] === $this->read_file_state($file))) {
             return false;
         }
         $state['schema'] = 1;
-        $temporary = tempnam(dirname($file), '.helios-tmp-');
+        $temporary = self::temporary_for($path);
         if (false === $temporary) {
             return false;
         }
@@ -1894,13 +1956,14 @@ class Converter
         }
 
         $backup = $this->build_backup_path($file);
-
         if (\file_exists($backup) && ! $this->verified_backup($file)) {
             // Interrupted before ownership was recorded: an identical copy is provably the original.
             if ([] !== $this->read_file_state($file) || ! $this->is_processable_file($backup) || \hash_file('sha256', $backup) !== \hash_file('sha256', $file)) {
                 return null; // Unowned or different: requires explicit recovery, never automatic adoption.
             }
-        } elseif (! \file_exists($backup) && ! $this->copy_backup($file, $backup)) {
+        }
+        $backup = self::migrate_record($file, true);
+        if ('' === $backup || (!\file_exists($backup) && !$this->copy_backup($file, $backup))) {
             return null;
         }
         if (! $this->verified_backup($file)) {
@@ -1919,7 +1982,8 @@ class Converter
     /** Complete and verified under a temporary name first, so a crash never leaves a partial backup. */
     private function copy_backup(string $file, string $backup, bool $replace = false): bool
     {
-        $temporary = \tempnam(\dirname($file), '.helios-tmp-');
+        if ('' === $backup) return false;
+        $temporary = self::temporary_for($backup);
         if (false === $temporary) {
             return false;
         }
@@ -1927,8 +1991,10 @@ class Converter
             if (! \copy($file, $temporary) || \hash_file('sha256', $temporary) !== \hash_file('sha256', $file)) {
                 return false;
             }
-            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- Match the source access mode; tempnam defaults to private 0600.
-            \chmod($temporary, \fileperms($file) & 0777);
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- Keep the verified original private when publishing it.
+            if (!\chmod($temporary, 0600)) {
+                return false;
+            }
             \clearstatcache(true, $backup);
             // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Atomic local rename; the per-file lock excludes other writers.
             return ($replace || ! \file_exists($backup)) && ! \is_link($backup) && \rename($temporary, $backup);
@@ -1959,11 +2025,125 @@ class Converter
         }
     }
 
+    public static function state_path(string $file): string
+    {
+        return self::existing_record(self::record_paths($file, false));
+    }
+
+    public static function backup_path(string $file): string
+    {
+        return self::existing_record(self::record_paths($file, true));
+    }
+
+    /**
+     * The first path is writable. Remaining paths are recognized only for reading
+     * pre-upgrade records and moving them into private storage under the image lock.
+     *
+     * @return string[]
+     */
+    public static function record_paths(string $file, bool $backup): array
+    {
+        $stems = self::record_stems($file, !$backup);
+        if (!$stems) {
+            return [];
+        }
+        [$private, $oldPrivate, $adjacent] = $stems;
+        if (!$backup) {
+            return [$private . '.helios-state.json', $oldPrivate . '.helios-state.json', $file . '.helios-state.json'];
+        }
+        $suffix = '-helios-original.' . \pathinfo($file, PATHINFO_EXTENSION);
+        return [$private . $suffix, $oldPrivate . $suffix, $adjacent . $suffix];
+    }
+
+    /** @return string[] */
+    private static function record_stems(string $file, bool $state = false): array
+    {
+        $uploads = \wp_get_upload_dir();
+        $root = \rtrim((string) ($uploads['basedir'] ?? ''), '/');
+        if ('' === $root || 0 !== \strpos($file, $root . '/') || \is_link($root . '/helios-work')) {
+            return [];
+        }
+        // Persist independently of WordPress salts, which may be rotated.
+        $option = 'helios_images_record_key';
+        $key = \get_option($option, '');
+        if ('' === $key) {
+            global $wpdb;
+            // WordPress add_option() uses an upsert. Only the first request may set this key.
+            $candidate = \bin2hex(\random_bytes(32));
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomically initialize the non-autoloaded option without overwriting a concurrent winner.
+            $wpdb->query($wpdb->prepare('INSERT IGNORE INTO %i (option_name, option_value, autoload) VALUES (%s, %s, %s)', $wpdb->options, $option, $candidate, 'no'));
+            \wp_cache_delete('notoptions', 'options');
+            \wp_cache_delete($option, 'options');
+            $key = \get_option($option, '');
+        }
+        if (!\is_string($key) || 1 !== \preg_match('/\A[0-9a-f]{64}\z/', $key)) {
+            return [];
+        }
+        $relative = \substr($file, \strlen($root) + 1);
+        $work = $root . '/helios-work/';
+        return [
+            // Separate state and backup names even when both describe the same image.
+            $work . \hash_hmac('sha256', $state ? "state\0" . $relative : $relative, $key),
+            $work . \hash('sha256', $relative),
+            \dirname($file) . '/' . \pathinfo($file, PATHINFO_FILENAME),
+        ];
+    }
+
+    private static function existing_record(array $paths): string
+    {
+        foreach ($paths as $path) {
+            if (\is_link($path) || \file_exists($path)) {
+                return $path;
+            }
+        }
+        return $paths[0] ?? '';
+    }
+
+    /**
+     * Relocate legacy bytes without replacing a different record. If PHP stops
+     * after linking, the next locked operation verifies and retires the duplicate.
+     */
+    public static function migrate_record(string $file, bool $backup): string
+    {
+        $paths = self::record_paths($file, $backup);
+        $target = \array_shift($paths);
+        $imageDirectory = \dirname($file);
+        if (!$target || \realpath($imageDirectory) !== $imageDirectory || \is_link($file)
+            || \dirname($target) !== self::work_directory($file) || \is_link($target)
+            || (\file_exists($target) && !\is_file($target))) {
+            return '';
+        }
+        foreach ($paths as $legacy) {
+            if (\is_link($legacy)) {
+                return '';
+            }
+            if (!\file_exists($legacy)) {
+                continue;
+            }
+            if (!\is_file($legacy) || !\is_readable($legacy)) {
+                return '';
+            }
+            if (\file_exists($target)) {
+                $hash = \hash_file('sha256', $legacy);
+                if (false === $hash || $hash !== \hash_file('sha256', $target)) {
+                    return '';
+                }
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_link -- A same-filesystem, no-clobber move keeps both copies recoverable until the old name is retired.
+            } elseif (!@\link($legacy, $target)) {
+                return '';
+            }
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Retire only the legacy path whose bytes were confirmed at the new private path.
+            if (!@\unlink($legacy)) {
+                return '';
+            }
+            \clearstatcache(true, $legacy);
+        }
+        return $target;
+    }
+
     private function build_backup_path(string $file): string
     {
-        $info = \pathinfo($file);
-
-        return \trailingslashit($info['dirname']) . $info['filename'] . '-helios-original.' . $info['extension'];
+        return self::backup_path($file);
     }
 
     private function replace_extension(string $file, string $extension): string
@@ -2064,40 +2244,40 @@ class Converter
     public static function reason_label(string $reason): string
     {
         $labels = [
-            'budget'          => __('The processing checkpoint could not be saved. No encoder was started. Ask your administrator to check database writes.', 'kirke-image-optimizer'),
-            'time_limit'      => __('The image exceeded its processing time limit. Replace it with a smaller file using Replace image; its attachment ID and URLs are kept.', 'kirke-image-optimizer'),
-            'worker_unavailable' => __('Safe image processing is unavailable. Open Server checks and ask your host to enable the isolated PHP worker and its watchdog.', 'kirke-image-optimizer'),
-            'replace_pending' => __('An image replacement was interrupted. Open Replace image to recover it before optimizing.', 'kirke-image-optimizer'),
-            'too_large'       => __('The image is larger than 50 megapixels or 64 MB.', 'kirke-image-optimizer'),
-            'memory'          => __('The server does not have enough PHP memory for this image.', 'kirke-image-optimizer'),
-            'cmyk'            => __('CMYK images are left untouched to protect their colours.', 'kirke-image-optimizer'),
-            'animated'        => __('Animated images are left untouched.', 'kirke-image-optimizer'),
-            'animation_codec' => __('The server needs an Imagick build with animated WebP support. Kirke kept the animation as uploaded.', 'kirke-image-optimizer'),
-            'animation_limits' => __('This animation exceeds the safe limits or uses an unsupported frame layout. Kirke kept the original.', 'kirke-image-optimizer'),
-            'animation_unsupported' => __('Kirke kept the original because it could not verify an equivalent WebP animation.', 'kirke-image-optimizer'),
-            'animation_no_gain' => __('Kirke kept the animation as uploaded because the verified WebP would not save space.', 'kirke-image-optimizer'),
-            'profile'         => __('The image has a wide-gamut colour profile. Imagick is required to keep its colours.', 'kirke-image-optimizer'),
-            'variant_budget' => __('AVIF skipped because WebP is already small and little processing time remains.', 'kirke-image-optimizer'),
-            'variant_webp_smaller' => __('AVIF skipped because WebP is as small or smaller.', 'kirke-image-optimizer'),
-            'variant_small_gain' => __('AVIF skipped because the extra encoding time saved less than 5% over WebP.', 'kirke-image-optimizer'),
-            'original_unavailable' => __('The verified original is unavailable. The existing files were kept.', 'kirke-image-optimizer'),
-            'profile_variant' => __('This format cannot preserve the image colour profile with the installed Imagick codecs. The original and supported formats are kept.', 'kirke-image-optimizer'),
-            'changed'         => __('The file changed outside Kirke. Optimize this image individually to accept the new file.', 'kirke-image-optimizer'),
-            'backup'          => __('A verified backup could not be created or confirmed.', 'kirke-image-optimizer'),
-            'backup_unknown'  => __('An older backup has no Kirke record, so Kirke cannot tell which file is the original. That file was left as it is.', 'kirke-image-optimizer'),
-            'choice_changed'  => __('The files changed since they were shown. Reload the page and compare them again.', 'kirke-image-optimizer'),
-            'choice_shape'    => __('The older file has other dimensions or another type, so it cannot replace the image.', 'kirke-image-optimizer'),
-            'restore_pending' => __('A restore was interrupted. Retry the restore first.', 'kirke-image-optimizer'),
-            'busy'            => __('Another process is working on this image.', 'kirke-image-optimizer'),
-            'missing'         => __('The image file is missing, read-only or not supported.', 'kirke-image-optimizer'),
-            'missing_size'    => __('A thumbnail file is missing. Regenerate thumbnails and try again.', 'kirke-image-optimizer'),
-            'invalid'         => __('The file is not a valid image of its declared type.', 'kirke-image-optimizer'),
-            'variant'         => __('A WebP or AVIF copy could not be created.', 'kirke-image-optimizer'),
-            'encoder'         => __('The server image library could not encode this file.', 'kirke-image-optimizer'),
-            'excluded'        => __('The image is in an excluded folder.', 'kirke-image-optimizer'),
-            'disk'            => __('The disk is almost full. Free some space and try again.', 'kirke-image-optimizer'),
-            'crashed'         => __('The server interrupted image processing. Automatic retries are stopped. Use Replace image to provide a smaller file without changing site links.', 'kirke-image-optimizer'),
-            'denied'          => __('You are not allowed to edit this image.', 'kirke-image-optimizer'),
+            'budget'          => __('The processing checkpoint could not be saved. No encoder was started. Ask your administrator to check database writes.', 'eidothea-image-optimizer'),
+            'time_limit'      => __('The image exceeded its processing time limit. Replace it with a smaller file using Replace image; its attachment ID and URLs are kept.', 'eidothea-image-optimizer'),
+            'worker_unavailable' => __('Safe image processing is unavailable. Open Server checks and ask your host to enable the isolated PHP worker and its watchdog.', 'eidothea-image-optimizer'),
+            'replace_pending' => __('An image replacement was interrupted. Open Replace image to recover it before optimizing.', 'eidothea-image-optimizer'),
+            'too_large'       => __('The image is larger than 50 megapixels or 64 MB.', 'eidothea-image-optimizer'),
+            'memory'          => __('The server does not have enough PHP memory for this image.', 'eidothea-image-optimizer'),
+            'cmyk'            => __('CMYK images are left untouched to protect their colours.', 'eidothea-image-optimizer'),
+            'animated'        => __('Animated images are left untouched.', 'eidothea-image-optimizer'),
+            'animation_codec' => __('The server needs an Imagick build with animated WebP support. Eidothea kept the animation as uploaded.', 'eidothea-image-optimizer'),
+            'animation_limits' => __('This animation exceeds the safe limits or uses an unsupported frame layout. Eidothea kept the original.', 'eidothea-image-optimizer'),
+            'animation_unsupported' => __('Eidothea kept the original because it could not verify an equivalent WebP animation.', 'eidothea-image-optimizer'),
+            'animation_no_gain' => __('Eidothea kept the animation as uploaded because the verified WebP would not save space.', 'eidothea-image-optimizer'),
+            'profile'         => __('The image has a wide-gamut colour profile. Imagick is required to keep its colours.', 'eidothea-image-optimizer'),
+            'variant_budget' => __('AVIF skipped because WebP is already small and little processing time remains.', 'eidothea-image-optimizer'),
+            'variant_webp_smaller' => __('AVIF skipped because WebP is as small or smaller.', 'eidothea-image-optimizer'),
+            'variant_small_gain' => __('AVIF skipped because the extra encoding time saved less than 5% over WebP.', 'eidothea-image-optimizer'),
+            'original_unavailable' => __('The verified original is unavailable. The existing files were kept.', 'eidothea-image-optimizer'),
+            'profile_variant' => __('This format cannot preserve the image colour profile with the installed Imagick codecs. The original and supported formats are kept.', 'eidothea-image-optimizer'),
+            'changed'         => __('The file changed outside Eidothea. Optimize this image individually to accept the new file.', 'eidothea-image-optimizer'),
+            'backup'          => __('A verified backup could not be created or confirmed.', 'eidothea-image-optimizer'),
+            'backup_unknown'  => __('An older backup has no Eidothea record, so Eidothea cannot tell which file is the original. That file was left as it is.', 'eidothea-image-optimizer'),
+            'choice_changed'  => __('The files changed since they were shown. Reload the page and compare them again.', 'eidothea-image-optimizer'),
+            'choice_shape'    => __('The older file has other dimensions or another type, so it cannot replace the image.', 'eidothea-image-optimizer'),
+            'restore_pending' => __('A restore was interrupted. Retry the restore first.', 'eidothea-image-optimizer'),
+            'busy'            => __('Another process is working on this image.', 'eidothea-image-optimizer'),
+            'missing'         => __('The image file is missing, read-only or not supported.', 'eidothea-image-optimizer'),
+            'missing_size'    => __('A thumbnail file is missing. Regenerate thumbnails and try again.', 'eidothea-image-optimizer'),
+            'invalid'         => __('The file is not a valid image of its declared type.', 'eidothea-image-optimizer'),
+            'variant'         => __('A WebP or AVIF copy could not be created.', 'eidothea-image-optimizer'),
+            'encoder'         => __('The server image library could not encode this file.', 'eidothea-image-optimizer'),
+            'excluded'        => __('The image is in an excluded folder.', 'eidothea-image-optimizer'),
+            'disk'            => __('The disk is almost full. Free some space and try again.', 'eidothea-image-optimizer'),
+            'crashed'         => __('The server interrupted image processing. Automatic retries are stopped. Use Replace image to provide a smaller file without changing site links.', 'eidothea-image-optimizer'),
+            'denied'          => __('You are not allowed to edit this image.', 'eidothea-image-optimizer'),
         ];
 
         return $labels[$reason] ?? '';
@@ -2109,7 +2289,7 @@ class Converter
             return '<span aria-hidden="true">&mdash;</span>';
         }
         if ($this->restore_interrupted($attachmentId)) {
-            return '<div class="helios-media-metric">' . \esc_html__('Restore interrupted. Retry restore to complete recovery.', 'kirke-image-optimizer') . '</div>';
+            return '<div class="helios-media-metric">' . \esc_html__('Restore interrupted. Retry restore to complete recovery.', 'eidothea-image-optimizer') . '</div>';
         }
         $report = $this->load_attachment_report($attachmentId);
         $problem = self::reason_label((string) \get_post_meta($attachmentId, self::ERROR_META_KEY, true));
@@ -2118,7 +2298,7 @@ class Converter
 
         if ([] === $report) {
             // The panel names the state itself.
-            $title = $compact ? '' : '<strong class="helios-media-metric__state">' . ('' === $problem ? \esc_html__('Not optimized yet', 'kirke-image-optimizer') : \esc_html__('Left unchanged', 'kirke-image-optimizer')) . '</strong>';
+            $title = $compact ? '' : '<strong class="helios-media-metric__state">' . ('' === $problem ? \esc_html__('Not optimized yet', 'eidothea-image-optimizer') : \esc_html__('Left unchanged', 'eidothea-image-optimizer')) . '</strong>';
 
             return '' === $title . $note ? '' : '<div class="' . $class . '">' . $title . $note . '</div>';
         }
@@ -2131,11 +2311,11 @@ class Converter
         $percent = $delivers ? (float) ($report['delivered_percent'] ?? $filesPercent) : $filesPercent;
         $bytes = $delivers ? (int) ($report['delivered_bytes'] ?? \round($source * (1 - $percent / 100))) : $files;
         $change = static function (int $from, int $to): string {
-            return \esc_html((string) \size_format($from, 1)) . ' <span aria-hidden="true">&rarr;</span><span class="screen-reader-text">' . \esc_html__('to', 'kirke-image-optimizer') . '</span> ' . \esc_html((string) \size_format($to, 1));
+            return \esc_html((string) \size_format($from, 1)) . ' <span aria-hidden="true">&rarr;</span><span class="screen-reader-text">' . \esc_html__('to', 'eidothea-image-optimizer') . '</span> ' . \esc_html((string) \size_format($to, 1));
         };
         $count = (int) ($report['sizes'] ?? 0);
         /* translators: %d: number of image files. */
-        $facts = [sprintf(_n('%d file', '%d files', $count, 'kirke-image-optimizer'), $count)];
+        $facts = [sprintf(_n('%d file', '%d files', $count, 'eidothea-image-optimizer'), $count)];
         // Recorded sizes, so a long list does not read every file.
         $variants = \get_post_meta($attachmentId, self::VARIANTS_META_KEY, true);
         $estimate = Download_Stats::calculate($report, $variants, 'picture' === Settings::delivery_mode() && Settings::is_enabled('efficient_formats'));
@@ -2157,16 +2337,16 @@ class Converter
         $html = sprintf(
             '<p class="helios-media-metric__result"><strong>%1$s</strong> <span>%2$s</span></p><div class="helios-media-metric__bar" aria-hidden="true"><span style="width:%3$s%%"></span></div>',
             \esc_html(($percent > 0 ? '−' : '') . \number_format_i18n($percent, 1) . '%'),
-            $delivers ? \esc_html__('smaller for modern browsers', 'kirke-image-optimizer') : \esc_html__('smaller files', 'kirke-image-optimizer'),
+            $delivers ? \esc_html__('smaller for modern browsers', 'eidothea-image-optimizer') : \esc_html__('smaller files', 'eidothea-image-optimizer'),
             \esc_attr((string) \max(0, \min(100, $percent)))
         );
         if (! $compact) {
             $html .= '<p class="helios-media-metric__facts">' . $change($source, $bytes) . '<br />' . \esc_html(\implode(' · ', $facts)) . '</p>';
         } else {
-            $rows = $delivers ? [[__('Visitors download', 'kirke-image-optimizer'), $source, $bytes]] : [];
-            $rows[] = [__('JPEG, PNG or WebP files', 'kirke-image-optimizer'), $source, $files];
+            $rows = $delivers ? [[__('Visitors download', 'eidothea-image-optimizer'), $source, $bytes]] : [];
+            $rows[] = [__('JPEG, PNG or WebP files', 'eidothea-image-optimizer'), $source, $files];
             /* translators: %d: number of image files. */
-            $heading = \esc_html(sprintf(_n('All sizes (%d file)', 'All sizes (%d files)', $count, 'kirke-image-optimizer'), $count));
+            $heading = \esc_html(sprintf(_n('All sizes (%d file)', 'All sizes (%d files)', $count, 'eidothea-image-optimizer'), $count));
             // While the owner has to decide, the figures step back.
             $html .= $this->render_format_sizes($attachmentId) . ($choosing ? '<details class="helios-media-metric__more"><summary>' . $heading . '</summary><dl>' : '<p class="helios-media-metric__heading">' . $heading . '</p><dl>');
             foreach ($rows as [$label, $from, $to]) {
@@ -2193,10 +2373,10 @@ class Converter
         $now = $this->safe_filesize($file);
         $backed = $this->verified_backup($file);
         /* translators: %s: image format. */
-        $rows = [['label' => sprintf(__('Original %s', 'kirke-image-optimizer'), $name), 'bytes' => $backed ? $this->safe_filesize($this->build_backup_path($file)) : $now, 'note' => '']];
+        $rows = [['label' => sprintf(__('Original %s', 'eidothea-image-optimizer'), $name), 'bytes' => $backed ? $this->safe_filesize($this->build_backup_path($file)) : $now, 'note' => '']];
         if ($backed) {
             /* translators: %s: image format. */
-            $rows[] = ['label' => sprintf(__('%s now', 'kirke-image-optimizer'), $name), 'bytes' => $now, 'note' => ''];
+            $rows[] = ['label' => sprintf(__('%s now', 'eidothea-image-optimizer'), $name), 'bytes' => $now, 'note' => ''];
         }
         $state = $this->read_file_state($file);
         $capabilities = self::get_capabilities();
@@ -2208,17 +2388,17 @@ class Converter
             $row = ['label' => $label, 'bytes' => 0, 'note' => ''];
             if ($this->owned_variant($file, $format)) {
                 $row['bytes'] = $this->safe_filesize($this->replace_extension($file, $format));
-                $row['note'] = Settings::is_enabled('enable_' . $format) ? '' : __('Not used: turned off', 'kirke-image-optimizer');
+                $row['note'] = Settings::is_enabled('enable_' . $format) ? '' : __('Not used: turned off', 'eidothea-image-optimizer');
             } elseif (empty($capabilities[$format])) {
-                $row['note'] = __('Not supported by this server', 'kirke-image-optimizer');
+                $row['note'] = __('Not supported by this server', 'eidothea-image-optimizer');
             } elseif (! Settings::is_enabled('enable_' . $format)) {
-                $row['note'] = __('Turned off', 'kirke-image-optimizer');
+                $row['note'] = __('Turned off', 'eidothea-image-optimizer');
             } elseif (! empty($state['variant_unsupported'][$format])) {
                 $row['note'] = self::reason_label((string) $state['variant_unsupported'][$format]);
             } elseif (! empty($state['variant_skipped'][$format])) {
-                $row['note'] = self::reason_label((string) ($state['variant_policy_note'][$format] ?? '')) ?: __('Not kept: it was not smaller', 'kirke-image-optimizer');
+                $row['note'] = self::reason_label((string) ($state['variant_policy_note'][$format] ?? '')) ?: __('Not kept: it was not smaller', 'eidothea-image-optimizer');
             } else {
-                $row['note'] = $undecided ? __('Created after you choose', 'kirke-image-optimizer') : __('Not created yet', 'kirke-image-optimizer');
+                $row['note'] = $undecided ? __('Created after you choose', 'eidothea-image-optimizer') : __('Not created yet', 'eidothea-image-optimizer');
             }
             $rows[] = $row;
         }
@@ -2253,10 +2433,10 @@ class Converter
             );
         }
 
-        return '<table class="helios-formats"><caption>' . \esc_html__('Full-size image', 'kirke-image-optimizer') . '</caption><tbody>' . $html . '</tbody></table>';
+        return '<table class="helios-formats"><caption>' . \esc_html__('Full-size image', 'eidothea-image-optimizer') . '</caption><tbody>' . $html . '</tbody></table>';
     }
 
-    /** Bounded snapshot of the attachment's registered local paths and adjacent Kirke copies. */
+    /** Bounded snapshot of the attachment's registered local paths and adjacent Eidothea copies. */
     public function library_inventory(int $id): array
     {
         $main = (string) \get_attached_file($id);

@@ -4,12 +4,12 @@
  * backups stay on disk, and so does the rule that keeps backups private: deleting a plugin must never destroy someone's photos.
  */
 
-namespace WPHeroes\Kirke;
+namespace WPHeroes\Eidothea;
 
 \defined('WP_UNINSTALL_PLUGIN') || exit;
 
 // Keep shared data available for a rollback to the older installation.
-if (\is_file(WP_PLUGIN_DIR . '/helios-images/helios-images.php')) {
+if (\is_file(WP_PLUGIN_DIR . '/helios-images/helios-images.php') || \is_file(WP_PLUGIN_DIR . '/kirke-image-optimizer/kirke-image-optimizer.php')) {
     return;
 }
 

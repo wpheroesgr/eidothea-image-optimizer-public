@@ -1,6 +1,6 @@
 <?php
 
-namespace WPHeroes\Kirke;
+namespace WPHeroes\Eidothea;
 
 \defined('ABSPATH') || exit;
 
@@ -113,7 +113,7 @@ final class Settings_Profile
         \check_admin_referer(self::EXPORT, self::EXPORT_NONCE);
         \nocache_headers();
         \header('Content-Type: application/json; charset=utf-8');
-        \header('Content-Disposition: attachment; filename="kirke-settings-profile.json"');
+        \header('Content-Disposition: attachment; filename="eidothea-settings-profile.json"');
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Versioned JSON download of validated enum and integer fields.
         echo self::encode(self::current(), JSON_PRETTY_PRINT);
         exit;
@@ -174,10 +174,10 @@ final class Settings_Profile
         }
         $transfer = new self($settings);
         $messages = [
-            'saved' => __('Settings profile applied.', 'kirke-image-optimizer'),
-            'invalid' => __('Choose a valid Kirke settings profile (JSON, up to 16 KB).', 'kirke-image-optimizer'),
-            'expired' => __('The preview expired or the settings changed. Preview the file again before applying it.', 'kirke-image-optimizer'),
-            'unchanged' => __('The profile could not be saved. Preview the file again and check the current settings.', 'kirke-image-optimizer'),
+            'saved' => __('Settings profile applied.', 'eidothea-image-optimizer'),
+            'invalid' => __('Choose a valid Eidothea settings profile (JSON, up to 16 KB).', 'eidothea-image-optimizer'),
+            'expired' => __('The preview expired or the settings changed. Preview the file again before applying it.', 'eidothea-image-optimizer'),
+            'unchanged' => __('The profile could not be saved. Preview the file again and check the current settings.', 'eidothea-image-optimizer'),
         ];
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status, selected from the fixed messages above.
         $result = isset($_GET['helios_profile_result']) ? \sanitize_key(\wp_unslash($_GET['helios_profile_result'])) : '';
@@ -192,25 +192,25 @@ final class Settings_Profile
         }
         ?>
         <details id="helios-settings-profile" tabindex="-1" class="helios-card helios-advanced helios-settings-profile" <?php echo null !== $profile || isset($messages[$result]) ? 'open' : ''; ?>>
-            <summary><h2><?php \esc_html_e('Transfer settings between sites', 'kirke-image-optimizer'); ?></h2></summary>
+            <summary><h2><?php \esc_html_e('Transfer settings between sites', 'eidothea-image-optimizer'); ?></h2></summary>
             <?php if (isset($messages[$result])) : ?>
                 <p role="status"><?php echo \esc_html($messages[$result]); ?></p>
             <?php endif; ?>
             <?php if (null !== $profile) : ?>
                 <?php $transfer->render_preview($profile); ?>
             <?php else : ?>
-                <p><?php \esc_html_e('Export saved compression, format and queue pacing settings. Each site keeps its own backup and delivery settings, exclusions and schedule.', 'kirke-image-optimizer'); ?></p>
+                <p><?php \esc_html_e('Export saved compression, format and queue pacing settings. Each site keeps its own backup and delivery settings, exclusions and schedule.', 'eidothea-image-optimizer'); ?></p>
                 <form method="post" action="<?php echo \esc_url(\admin_url('admin-post.php')); ?>">
                     <input type="hidden" name="action" value="<?php echo \esc_attr(self::EXPORT); ?>" />
                     <?php \wp_nonce_field(self::EXPORT, self::EXPORT_NONCE); ?>
-                    <p><button class="button" type="submit"><?php \esc_html_e('Download settings profile', 'kirke-image-optimizer'); ?></button></p>
+                    <p><button class="button" type="submit"><?php \esc_html_e('Download settings profile', 'eidothea-image-optimizer'); ?></button></p>
                 </form>
                 <form method="post" enctype="multipart/form-data" action="<?php echo \esc_url(self::url()); ?>">
                     <input type="hidden" name="<?php echo \esc_attr(self::PREVIEW); ?>" value="1" />
                     <?php \wp_nonce_field(self::PREVIEW, self::PREVIEW_NONCE); ?>
-                    <p><label for="helios-profile-file"><?php \esc_html_e('Choose a Kirke profile (.json)', 'kirke-image-optimizer'); ?></label><br />
+                    <p><label for="helios-profile-file"><?php \esc_html_e('Choose a Eidothea profile (.json)', 'eidothea-image-optimizer'); ?></label><br />
                     <input type="file" id="helios-profile-file" name="helios_profile" accept=".json,application/json" required /></p>
-                    <p><button class="button button-secondary" type="submit"><?php \esc_html_e('Preview settings changes', 'kirke-image-optimizer'); ?></button></p>
+                    <p><button class="button button-secondary" type="submit"><?php \esc_html_e('Preview settings changes', 'eidothea-image-optimizer'); ?></button></p>
                 </form>
             <?php endif; ?>
         </details>
@@ -221,45 +221,45 @@ final class Settings_Profile
     {
         $plan = $this->plan($profile);
         $labels = [
-            'preset' => __('Compression', 'kirke-image-optimizer'), 'quality' => __('JPEG quality', 'kirke-image-optimizer'),
-            'quality_webp' => __('WebP quality', 'kirke-image-optimizer'), 'quality_avif' => __('AVIF quality', 'kirke-image-optimizer'),
+            'preset' => __('Compression', 'eidothea-image-optimizer'), 'quality' => __('JPEG quality', 'eidothea-image-optimizer'),
+            'quality_webp' => __('WebP quality', 'eidothea-image-optimizer'), 'quality_avif' => __('AVIF quality', 'eidothea-image-optimizer'),
             'enable_webp' => 'WebP', 'enable_avif' => 'AVIF',
-            'efficient_formats' => __('Balance file size and encoding time', 'kirke-image-optimizer'),
-            'queue_delay' => __('Pause between images (seconds)', 'kirke-image-optimizer'),
-            'queue_batch_size' => __('Maximum images started per batch', 'kirke-image-optimizer'),
-            'queue_batch_seconds' => __('Stop starting new work after (seconds)', 'kirke-image-optimizer'),
+            'efficient_formats' => __('Balance file size and encoding time', 'eidothea-image-optimizer'),
+            'queue_delay' => __('Pause between images (seconds)', 'eidothea-image-optimizer'),
+            'queue_batch_size' => __('Maximum images started per batch', 'eidothea-image-optimizer'),
+            'queue_batch_seconds' => __('Stop starting new work after (seconds)', 'eidothea-image-optimizer'),
         ];
         ?>
-        <h3><?php \esc_html_e('Review profile changes', 'kirke-image-optimizer'); ?></h3>
+        <h3><?php \esc_html_e('Review profile changes', 'eidothea-image-optimizer'); ?></h3>
         <?php foreach (['enable_webp' => 'WebP', 'enable_avif' => 'AVIF'] as $field => $format) : ?>
             <?php if ($profile[$field] && !$plan['target'][$field]) : ?>
                 <p><?php
                 /* translators: %s: image format such as AVIF. */
-                echo \esc_html(\sprintf(__('%s was requested by the profile. This server cannot create it, so it will be off.', 'kirke-image-optimizer'), $format));
+                echo \esc_html(\sprintf(__('%s was requested by the profile. This server cannot create it, so it will be off.', 'eidothea-image-optimizer'), $format));
                 ?></p>
             <?php endif; ?>
         <?php endforeach; ?>
         <?php if (!$plan['changes']) : ?>
-            <p><?php \esc_html_e('There are no settings changes to apply.', 'kirke-image-optimizer'); ?></p>
+            <p><?php \esc_html_e('There are no settings changes to apply.', 'eidothea-image-optimizer'); ?></p>
         <?php else : ?>
             <table class="widefat striped">
-                <thead><tr><th scope="col"><?php \esc_html_e('Setting', 'kirke-image-optimizer'); ?></th><th scope="col"><?php \esc_html_e('Current', 'kirke-image-optimizer'); ?></th><th scope="col"><?php \esc_html_e('After import', 'kirke-image-optimizer'); ?></th></tr></thead>
+                <thead><tr><th scope="col"><?php \esc_html_e('Setting', 'eidothea-image-optimizer'); ?></th><th scope="col"><?php \esc_html_e('Current', 'eidothea-image-optimizer'); ?></th><th scope="col"><?php \esc_html_e('After import', 'eidothea-image-optimizer'); ?></th></tr></thead>
                 <tbody>
                     <?php foreach ($plan['changes'] as $field => $value) : ?>
                         <tr><th scope="row"><?php echo \esc_html($labels[$field]); ?></th><td><?php echo \esc_html(self::display($field, $plan['current'][$field])); ?></td><td><?php echo \esc_html(self::display($field, $value)); ?></td></tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
-            <p><?php \esc_html_e('Applying this profile saves the settings above. It does not start optimization.', 'kirke-image-optimizer'); ?></p>
+            <p><?php \esc_html_e('Applying this profile saves the settings above. It does not start optimization.', 'eidothea-image-optimizer'); ?></p>
         <?php endif; ?>
         <form method="post" action="<?php echo \esc_url(\admin_url('admin-post.php')); ?>">
             <?php if ($plan['changes']) : ?>
                 <input type="hidden" name="action" value="<?php echo \esc_attr(self::APPLY); ?>" />
                 <input type="hidden" name="helios_profile" value="<?php echo \esc_attr(self::encode($profile)); ?>" />
                 <?php \wp_nonce_field(self::confirmation($profile, $plan), self::APPLY_NONCE); ?>
-                <button class="button button-primary" type="submit"><?php \esc_html_e('Apply profile settings', 'kirke-image-optimizer'); ?></button>
+                <button class="button button-primary" type="submit"><?php \esc_html_e('Apply profile settings', 'eidothea-image-optimizer'); ?></button>
             <?php endif; ?>
-            <a class="button" href="<?php echo \esc_url(self::url('cancelled')); ?>"><?php \esc_html_e('Cancel', 'kirke-image-optimizer'); ?></a>
+            <a class="button" href="<?php echo \esc_url(self::url('cancelled')); ?>"><?php \esc_html_e('Cancel', 'eidothea-image-optimizer'); ?></a>
         </form>
         <?php
     }
@@ -267,10 +267,10 @@ final class Settings_Profile
     private static function display(string $field, $value): string
     {
         if ('preset' === $field) {
-            return ['balanced' => __('Balanced', 'kirke-image-optimizer'), 'maximum' => __('Maximum savings', 'kirke-image-optimizer'), 'lossless' => __('Lossless', 'kirke-image-optimizer'), 'custom' => __('Custom quality', 'kirke-image-optimizer')][$value];
+            return ['balanced' => __('Balanced', 'eidothea-image-optimizer'), 'maximum' => __('Maximum savings', 'eidothea-image-optimizer'), 'lossless' => __('Lossless', 'eidothea-image-optimizer'), 'custom' => __('Custom quality', 'eidothea-image-optimizer')][$value];
         }
         if ([0, 1] === self::LIMITS[$field]) {
-            return $value ? __('On', 'kirke-image-optimizer') : __('Off', 'kirke-image-optimizer');
+            return $value ? __('On', 'eidothea-image-optimizer') : __('Off', 'eidothea-image-optimizer');
         }
         return \number_format_i18n($value);
     }

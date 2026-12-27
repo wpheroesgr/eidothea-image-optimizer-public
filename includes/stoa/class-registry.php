@@ -17,7 +17,7 @@ final class Registry {
 	const API_VERSION   = 1;
 	const ASSET_VERSION = '3.0.0-workspace';
 	const PARENT_SLUG   = 'wph-stoa';
-	const TEXT_DOMAIN   = 'kirke-image-optimizer';
+	const TEXT_DOMAIN   = 'eidothea-image-optimizer';
 	const SUPPORTS_MODULE_BASENAME = true;
 
 	/**
@@ -202,8 +202,8 @@ final class Registry {
 			),
 			'helios'   => array(
 				'id'       => 'helios',
-				'basename' => 'kirke-image-optimizer/kirke-image-optimizer.php',
-				'label'    => 'Kirke Image Optimizer',
+				'basename' => 'eidothea-image-optimizer/eidothea-image-optimizer.php',
+				'label'    => 'Eidothea Image Optimizer',
 				'order'    => 50,
 			),
 		);
@@ -355,8 +355,8 @@ final class Registry {
 		echo '<div class="wrap wph-stoa"><h1 class="screen-reader-text">Stoa</h1><header class="wph-stoa__header"><div class="wph-stoa__brand">';
 		// The suite artwork is bundled locally; no external image request.
 		$art_url = str_replace( '/css/stoa-admin.css', '/branding/stoa-hangout.png', self::$asset_url );
-		if ( defined( 'WPHeroes\Kirke\PLUGIN_VERSION' ) ) {
-			$art_url = add_query_arg( 'ver', \WPHeroes\Kirke\PLUGIN_VERSION, $art_url );
+		if ( defined( 'WPHeroes\Eidothea\PLUGIN_VERSION' ) ) {
+			$art_url = add_query_arg( 'ver', \WPHeroes\Eidothea\PLUGIN_VERSION, $art_url );
 		}
 		echo '<div class="wph-stoa__brand-copy"><p class="wph-stoa__eyebrow">' . esc_html( self::text( 'suite' ) ) . '</p><span class="wph-stoa__title" aria-hidden="true">Stoa</span><p class="wph-stoa__lede">' . esc_html( self::text( 'tagline' ) ) . '</p></div></div>';
 		echo '<div class="wph-stoa__principle"><span>' . esc_html( self::text( 'coherent_home' ) ) . '</span><p>' . esc_html( self::text( 'independence' ) ) . '</p></div><img class="wph-stoa__art" src="' . esc_url( $art_url ) . '" alt="" width="1536" height="1024"></header>';
@@ -370,9 +370,9 @@ final class Registry {
 		);
 		$inactive_count = count( $modules ) - $active_count;
 		/* translators: %d: number of active Stoa tools. */
-		$active_label = sprintf( _n( '%d active', '%d active', $active_count, 'kirke-image-optimizer' ), $active_count );
+		$active_label = sprintf( _n( '%d active', '%d active', $active_count, 'eidothea-image-optimizer' ), $active_count );
 		/* translators: %d: number of inactive Stoa tools. */
-		$inactive_label = sprintf( _n( '%d inactive', '%d inactive', $inactive_count, 'kirke-image-optimizer' ), $inactive_count );
+		$inactive_label = sprintf( _n( '%d inactive', '%d inactive', $inactive_count, 'eidothea-image-optimizer' ), $inactive_count );
 		/* translators: 1: localized active count, 2: localized inactive count. */
 		$count_label = sprintf( self::text( 'module_count' ), $active_label, $inactive_label );
 		echo '<section class="wph-stoa__intro" aria-labelledby="wph-stoa-tools"><div><p class="wph-stoa__eyebrow">' . esc_html( self::text( 'installed_modules' ) ) . '</p><h2 id="wph-stoa-tools">' . esc_html( self::text( 'your_tools' ) ) . '</h2><p>' . esc_html( self::text( 'tools_help' ) ) . '</p></div><span class="wph-stoa__count">' . esc_html( $count_label ) . '</span></section>';
@@ -441,47 +441,47 @@ final class Registry {
 	 */
 	public static function text( $key ) {
 		$strings = array(
-			'overview'             => __( 'Overview', 'kirke-image-optimizer' ),
-			'not_allowed'          => __( 'Sorry, you are not allowed to access this page.', 'kirke-image-optimizer' ),
-			'suite'                => __( 'WP Heroes suite', 'kirke-image-optimizer' ),
-			'tagline'              => __( 'A shared workspace inspired by the roofed colonnades of the Greek agora.', 'kirke-image-optimizer' ),
-			'coherent_home'        => __( 'One coherent home', 'kirke-image-optimizer' ),
-			'independence'         => __( 'Each tool remains independent. Stoa simply brings their settings and everyday actions into one calm, consistent place.', 'kirke-image-optimizer' ),
-			'active_modules'       => __( 'Active modules', 'kirke-image-optimizer' ),
-			'installed_modules'    => __( 'Installed modules', 'kirke-image-optimizer' ),
-			'your_tools'           => __( 'Your Stoa tools', 'kirke-image-optimizer' ),
-			'tools_help'           => __( 'All installed Stoa tools appear here. Inactive tools remain off until you choose to activate them.', 'kirke-image-optimizer' ),
-			'active'               => __( 'Active', 'kirke-image-optimizer' ),
-			'inactive'             => __( 'Inactive', 'kirke-image-optimizer' ),
-			'activate'             => __( 'Activate', 'kirke-image-optimizer' ),
-			'inactive_help'        => __( 'This installed Stoa tool is currently inactive. Activating it enables its workspace and settings.', 'kirke-image-optimizer' ),
-			'module_not_installed' => __( 'This Stoa tool is not installed.', 'kirke-image-optimizer' ),
-			'requires_woocommerce' => __( 'WooCommerce must be active before this tool can be activated.', 'kirke-image-optimizer' ),
+			'overview'             => __( 'Overview', 'eidothea-image-optimizer' ),
+			'not_allowed'          => __( 'Sorry, you are not allowed to access this page.', 'eidothea-image-optimizer' ),
+			'suite'                => __( 'WP Heroes suite', 'eidothea-image-optimizer' ),
+			'tagline'              => __( 'A shared workspace inspired by the roofed colonnades of the Greek agora.', 'eidothea-image-optimizer' ),
+			'coherent_home'        => __( 'One coherent home', 'eidothea-image-optimizer' ),
+			'independence'         => __( 'Each tool remains independent. Stoa simply brings their settings and everyday actions into one calm, consistent place.', 'eidothea-image-optimizer' ),
+			'active_modules'       => __( 'Active modules', 'eidothea-image-optimizer' ),
+			'installed_modules'    => __( 'Installed modules', 'eidothea-image-optimizer' ),
+			'your_tools'           => __( 'Your Stoa tools', 'eidothea-image-optimizer' ),
+			'tools_help'           => __( 'All installed Stoa tools appear here. Inactive tools remain off until you choose to activate them.', 'eidothea-image-optimizer' ),
+			'active'               => __( 'Active', 'eidothea-image-optimizer' ),
+			'inactive'             => __( 'Inactive', 'eidothea-image-optimizer' ),
+			'activate'             => __( 'Activate', 'eidothea-image-optimizer' ),
+			'inactive_help'        => __( 'This installed Stoa tool is currently inactive. Activating it enables its workspace and settings.', 'eidothea-image-optimizer' ),
+			'module_not_installed' => __( 'This Stoa tool is not installed.', 'eidothea-image-optimizer' ),
+			'requires_woocommerce' => __( 'WooCommerce must be active before this tool can be activated.', 'eidothea-image-optimizer' ),
 			/* translators: 1: localized active count label, 2: localized inactive count label. */
-			'module_count'         => __( '%1$s · %2$s', 'kirke-image-optimizer' ),
-			'logo_label'           => __( 'Stoa colonnade', 'kirke-image-optimizer' ),
-			'library'              => __( 'Library', 'kirke-image-optimizer' ),
-			'add_new'              => __( 'Add New', 'kirke-image-optimizer' ),
-			'categories'           => __( 'Categories', 'kirke-image-optimizer' ),
-			'migration'            => __( 'Migration', 'kirke-image-optimizer' ),
-			'dashboard'            => __( 'Dashboard', 'kirke-image-optimizer' ),
-			'suggestions'          => __( 'Suggestions', 'kirke-image-optimizer' ),
-			'scan_history'         => __( 'Scan History', 'kirke-image-optimizer' ),
-			'logs'                 => __( 'Logs', 'kirke-image-optimizer' ),
-			'debug'                => __( 'Debug', 'kirke-image-optimizer' ),
-			'settings'             => __( 'Settings', 'kirke-image-optimizer' ),
-			'papyron_navigation'   => __( 'Papyron navigation', 'kirke-image-optimizer' ),
-			'argus_navigation'     => __( 'Argus navigation', 'kirke-image-optimizer' ),
-			'papyron_settings'     => __( 'Papyron · Settings', 'kirke-image-optimizer' ),
-			'papyron_library'      => __( 'Papyron · Library', 'kirke-image-optimizer' ),
-			'papyron_add_new'      => __( 'Papyron · Add New', 'kirke-image-optimizer' ),
-			'papyron_categories'   => __( 'Papyron · Categories', 'kirke-image-optimizer' ),
-			'papyron_migration'    => __( 'Papyron · Migration', 'kirke-image-optimizer' ),
-			'argus_suggestions'    => __( 'Argus · Suggestions', 'kirke-image-optimizer' ),
-			'argus_history'        => __( 'Argus · Scan History', 'kirke-image-optimizer' ),
-			'argus_settings'       => __( 'Argus · Settings', 'kirke-image-optimizer' ),
-			'argus_logs'           => __( 'Argus · Logs', 'kirke-image-optimizer' ),
-			'argus_debug'          => __( 'Argus · Debug', 'kirke-image-optimizer' ),
+			'module_count'         => __( '%1$s · %2$s', 'eidothea-image-optimizer' ),
+			'logo_label'           => __( 'Stoa colonnade', 'eidothea-image-optimizer' ),
+			'library'              => __( 'Library', 'eidothea-image-optimizer' ),
+			'add_new'              => __( 'Add New', 'eidothea-image-optimizer' ),
+			'categories'           => __( 'Categories', 'eidothea-image-optimizer' ),
+			'migration'            => __( 'Migration', 'eidothea-image-optimizer' ),
+			'dashboard'            => __( 'Dashboard', 'eidothea-image-optimizer' ),
+			'suggestions'          => __( 'Suggestions', 'eidothea-image-optimizer' ),
+			'scan_history'         => __( 'Scan History', 'eidothea-image-optimizer' ),
+			'logs'                 => __( 'Logs', 'eidothea-image-optimizer' ),
+			'debug'                => __( 'Debug', 'eidothea-image-optimizer' ),
+			'settings'             => __( 'Settings', 'eidothea-image-optimizer' ),
+			'papyron_navigation'   => __( 'Papyron navigation', 'eidothea-image-optimizer' ),
+			'argus_navigation'     => __( 'Argus navigation', 'eidothea-image-optimizer' ),
+			'papyron_settings'     => __( 'Papyron · Settings', 'eidothea-image-optimizer' ),
+			'papyron_library'      => __( 'Papyron · Library', 'eidothea-image-optimizer' ),
+			'papyron_add_new'      => __( 'Papyron · Add New', 'eidothea-image-optimizer' ),
+			'papyron_categories'   => __( 'Papyron · Categories', 'eidothea-image-optimizer' ),
+			'papyron_migration'    => __( 'Papyron · Migration', 'eidothea-image-optimizer' ),
+			'argus_suggestions'    => __( 'Argus · Suggestions', 'eidothea-image-optimizer' ),
+			'argus_history'        => __( 'Argus · Scan History', 'eidothea-image-optimizer' ),
+			'argus_settings'       => __( 'Argus · Settings', 'eidothea-image-optimizer' ),
+			'argus_logs'           => __( 'Argus · Logs', 'eidothea-image-optimizer' ),
+			'argus_debug'          => __( 'Argus · Debug', 'eidothea-image-optimizer' ),
 		);
 		return isset( $strings[ $key ] ) ? $strings[ $key ] : '';
 	}
@@ -504,11 +504,11 @@ final class Registry {
 	 */
 	private static function module_description( array $module ) {
 		$descriptions = array(
-			'papyron'  => __( 'PDF books, reader defaults, and library presentation.', 'kirke-image-optimizer' ),
-			'argus'    => __( 'SEO scans, analysis scope, automation, and optional AI connections.', 'kirke-image-optimizer' ),
-			'calliope' => __( 'Writing preferences, document overrides, provider settings, and usage context.', 'kirke-image-optimizer' ),
-			'hermes'   => __( 'WooCommerce cancellation-notification controls and message context.', 'kirke-image-optimizer' ),
-			'helios'   => __( 'Local image conversion, delivery modes, and optimization controls.', 'kirke-image-optimizer' ),
+			'papyron'  => __( 'PDF books, reader defaults, and library presentation.', 'eidothea-image-optimizer' ),
+			'argus'    => __( 'SEO scans, analysis scope, automation, and optional AI connections.', 'eidothea-image-optimizer' ),
+			'calliope' => __( 'Writing preferences, document overrides, provider settings, and usage context.', 'eidothea-image-optimizer' ),
+			'hermes'   => __( 'WooCommerce cancellation-notification controls and message context.', 'eidothea-image-optimizer' ),
+			'helios'   => __( 'Local image conversion, delivery modes, and optimization controls.', 'eidothea-image-optimizer' ),
 		);
 		return isset( $descriptions[ $module['id'] ] ) ? $descriptions[ $module['id'] ] : $module['description'];
 	}
@@ -540,7 +540,7 @@ final class Registry {
 			'argus'    => 'ARGUS_PANOPTES_URL',
 			'calliope' => 'CALLIOPE_URL',
 			'hermes'   => 'HERMES_NOTIFICATIONS_URL',
-			'helios'   => 'WPHeroes\Kirke\PLUGIN_URL',
+			'helios'   => 'WPHeroes\Eidothea\PLUGIN_URL',
 		);
 		if ( isset( $constants[ $id ] ) && defined( $constants[ $id ] ) ) {
 			return constant( $constants[ $id ] ) . $icon . '?ver=' . $version;

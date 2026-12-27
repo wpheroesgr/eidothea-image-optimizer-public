@@ -1,6 +1,6 @@
 <?php
 
-namespace WPHeroes\Kirke;
+namespace WPHeroes\Eidothea;
 
 \defined('ABSPATH') || exit;
 
@@ -27,23 +27,23 @@ final class Existing_Resize extends Replacement
     private static function error(string $code): \WP_Error
     {
         $messages = [
-            'denied' => __('You cannot resize this image.', 'kirke-image-optimizer'),
-            'edge' => __('Choose a maximum long edge between 320 and 4096 pixels.', 'kirke-image-optimizer'),
-            'pending' => __('Finish the pending image recovery before resizing.', 'kirke-image-optimizer'),
-            'format_replaced' => __('Restore the previous PNG before resizing this image.', 'kirke-image-optimizer'),
-            'resized' => __('This image already has a resize restore point. Restore it before making another change.', 'kirke-image-optimizer'),
-            'type' => __('Use a local JPEG, PNG or WebP of up to 10 MB and 10 megapixels.', 'kirke-image-optimizer'),
-            'backup' => __('A verified, private Kirke original is required before resizing this image.', 'kirke-image-optimizer'),
-            'commerce' => __('Kept at full size for a WooCommerce product or gallery.', 'kirke-image-optimizer'),
-            'zoom' => __('Kept at full size because a zoom, gallery, lightbox or original link was found.', 'kirke-image-optimizer'),
-            'usage' => __('Kirke could not verify how this image is used. It was kept at full size.', 'kirke-image-optimizer'),
-            'width' => __('The current image already fits this limit.', 'kirke-image-optimizer'),
-            'sizes' => __('An existing image size could not be preserved at this limit. Try a larger long edge.', 'kirke-image-optimizer'),
-            'changed' => __('The files, settings or usage changed. Run a fresh preview before applying.', 'kirke-image-optimizer'),
-            'worker' => __('The smaller file could not be prepared within the safe processing limits.', 'kirke-image-optimizer'),
-            'gain' => __('The proposed file was not smaller. Kirke kept the current image.', 'kirke-image-optimizer'),
-            'variant' => __('An existing WebP or AVIF URL could not be preserved safely.', 'kirke-image-optimizer'),
-            'restore' => __('Kirke could not verify the resize restore point and the current files. No further changes were made.', 'kirke-image-optimizer'),
+            'denied' => __('You cannot resize this image.', 'eidothea-image-optimizer'),
+            'edge' => __('Choose a maximum long edge between 320 and 4096 pixels.', 'eidothea-image-optimizer'),
+            'pending' => __('Finish the pending image recovery before resizing.', 'eidothea-image-optimizer'),
+            'format_replaced' => __('Restore the previous PNG before resizing this image.', 'eidothea-image-optimizer'),
+            'resized' => __('This image already has a resize restore point. Restore it before making another change.', 'eidothea-image-optimizer'),
+            'type' => __('Use a local JPEG, PNG or WebP of up to 10 MB and 10 megapixels.', 'eidothea-image-optimizer'),
+            'backup' => __('A verified, private Eidothea original is required before resizing this image.', 'eidothea-image-optimizer'),
+            'commerce' => __('Kept at full size for a WooCommerce product or gallery.', 'eidothea-image-optimizer'),
+            'zoom' => __('Kept at full size because a zoom, gallery, lightbox or original link was found.', 'eidothea-image-optimizer'),
+            'usage' => __('Eidothea could not verify how this image is used. It was kept at full size.', 'eidothea-image-optimizer'),
+            'width' => __('The current image already fits this limit.', 'eidothea-image-optimizer'),
+            'sizes' => __('An existing image size could not be preserved at this limit. Try a larger long edge.', 'eidothea-image-optimizer'),
+            'changed' => __('The files, settings or usage changed. Run a fresh preview before applying.', 'eidothea-image-optimizer'),
+            'worker' => __('The smaller file could not be prepared within the safe processing limits.', 'eidothea-image-optimizer'),
+            'gain' => __('The proposed file was not smaller. Eidothea kept the current image.', 'eidothea-image-optimizer'),
+            'variant' => __('An existing WebP or AVIF URL could not be preserved safely.', 'eidothea-image-optimizer'),
+            'restore' => __('Eidothea could not verify the resize restore point and the current files. No further changes were made.', 'eidothea-image-optimizer'),
         ];
         return new \WP_Error($code, $messages[$code]);
     }
@@ -83,10 +83,10 @@ final class Existing_Resize extends Replacement
         $height = \max(1, (int) \round($info[1] * $edge / $long));
         if (!$this->sizes_fit($file, $meta, $width, $height)) return self::error('sizes');
 
-        $state_file = $file . '.helios-state.json';
+        $state_file = Converter::state_path($file);
         $state = self::bounded_file($state_file, 65535) ? \json_decode((string) \file_get_contents($state_file), true) : [];
         if (!empty($state['restore_pending']) || !empty($state['replacement_pending'])) return self::error('pending');
-        $backup = \dirname($file) . '/' . \pathinfo($file, PATHINFO_FILENAME) . '-helios-original.' . \pathinfo($file, PATHINFO_EXTENSION);
+        $backup = Converter::backup_path($file);
         $hash = (string) \hash_file('sha256', $file);
         if (!Backup_Access::confirmed() || !self::bounded_file($backup) || !is_array($state) || 1 !== ($state['schema'] ?? null)
             || $hash !== ($state['current_sha256'] ?? '') || $backup !== (new Converter())->get_backup_file($id)) {
@@ -180,6 +180,10 @@ final class Existing_Resize extends Replacement
             return self::locked([$plan['file']], function () use ($id,$edge,$plan,$revision,$started) {
                 $fresh = $this->inspect($id, $edge);
                 if (\is_wp_error($fresh) || $revision !== $fresh['revision'] || $plan['file'] !== $fresh['file']) return self::error('changed');
+                if ('' === Converter::migrate_record($fresh['file'], true)
+                    || '' === Converter::migrate_record($fresh['file'], false)) return self::error('backup');
+                $fresh = $this->inspect($id, $edge);
+                if (\is_wp_error($fresh) || $fresh['revision'] !== $revision) return self::error('changed');
                 return $this->apply_locked($id,$edge,$fresh,$started);
             });
         } catch (\Throwable $error) {
@@ -227,7 +231,7 @@ final class Existing_Resize extends Replacement
                     $marker = ['id'=>$journal['id'],'metadata'=>self::metadata_revision($new_meta)];
                     \update_post_meta($id,self::RESIZE_MARKER,$marker);
                     if (\wp_get_attachment_metadata($id,true) !== $new_meta || \get_post_meta($id,self::RESIZE_MARKER,true) !== $marker) {
-                        self::fail(__('The new dimensions could not be saved. Kirke stopped the resize.', 'kirke-image-optimizer'));
+                        self::fail(__('The new dimensions could not be saved. Eidothea stopped the resize.', 'eidothea-image-optimizer'));
                     }
                     (new Converter())->record_existing_resize($id,$plan['file'],$new_meta,self::transaction_bytes($journal));
                 }, ['changed'=>\array_keys($public),'pages'=>$plan['pages']]);
@@ -258,6 +262,8 @@ final class Existing_Resize extends Replacement
                 if (\get_post_meta($id,self::JOURNAL,true) || \get_post_meta($id,self::RESIZE_MARKER,true) !== $marker
                     || !\is_array($meta) || self::metadata_revision($meta) !== $marker['metadata']
                     || $journal['locks'] !== [(string) \get_attached_file($id)]) return self::error('restore');
+                $journal = self::private_journal_paths($journal);
+                if (!$journal) return self::error('restore');
                 foreach ($journal['files'] as $path => $entry) {
                     if (!self::bounded_file($path) || $entry['new_hash'] !== \hash_file('sha256',$path)
                         || !self::bounded_file($entry['archive']) || $entry['hash'] !== \hash_file('sha256',$entry['archive'])) return self::error('restore');

@@ -1,6 +1,6 @@
 <?php
 
-namespace WPHeroes\Kirke;
+namespace WPHeroes\Eidothea;
 
 \defined('ABSPATH') || exit;
 
@@ -150,7 +150,7 @@ final class Support_Bundle
     public static function download(): void
     {
         if (!\current_user_can('manage_options')) {
-            \wp_die(\esc_html__('You are not allowed to download this report.', 'kirke-image-optimizer'), '', ['response' => 403]);
+            \wp_die(\esc_html__('You are not allowed to download this report.', 'eidothea-image-optimizer'), '', ['response' => 403]);
         }
         if ('POST' !== \sanitize_text_field(\wp_unslash($_SERVER['REQUEST_METHOD'] ?? ''))) {
             \wp_die('', '', ['response' => 405]);
@@ -158,12 +158,12 @@ final class Support_Bundle
         \check_admin_referer(self::ACTION);
         $json = self::snapshot(Server_Environment::report());
         if ('' === $json) {
-            \wp_die(\esc_html__('The support report could not be prepared.', 'kirke-image-optimizer'), '', ['response' => 500]);
+            \wp_die(\esc_html__('The support report could not be prepared.', 'eidothea-image-optimizer'), '', ['response' => 500]);
         }
 
         \nocache_headers();
         \header('Content-Type: application/json; charset=UTF-8');
-        \header('Content-Disposition: attachment; filename="kirke-support.json"');
+        \header('Content-Disposition: attachment; filename="eidothea-support.json"');
         \header('X-Content-Type-Options: nosniff');
         echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON attachment with allowlisted values and no HTML context.
         exit;
@@ -177,20 +177,20 @@ final class Support_Bundle
         $json = self::snapshot($report);
         ?>
         <details class="helios-help">
-            <summary><?php \esc_html_e('Prepare a support report', 'kirke-image-optimizer'); ?></summary>
+            <summary><?php \esc_html_e('Prepare a support report', 'eidothea-image-optimizer'); ?></summary>
             <ol>
-                <li><?php \esc_html_e('If the problem involves delivery, run a delivery check first.', 'kirke-image-optimizer'); ?></li>
-                <li><?php \esc_html_e('Review the preview for settings, recent errors and delivery results.', 'kirke-image-optimizer'); ?></li>
-                <li><?php \esc_html_e('Download the report and share it with support if you choose.', 'kirke-image-optimizer'); ?></li>
+                <li><?php \esc_html_e('If the problem involves delivery, run a delivery check first.', 'eidothea-image-optimizer'); ?></li>
+                <li><?php \esc_html_e('Review the preview for settings, recent errors and delivery results.', 'eidothea-image-optimizer'); ?></li>
+                <li><?php \esc_html_e('Download the report and share it with support if you choose.', 'eidothea-image-optimizer'); ?></li>
             </ol>
             <?php if ('' === $json) : ?>
-                <p><?php \esc_html_e('The support report could not be prepared.', 'kirke-image-optimizer'); ?></p>
+                <p><?php \esc_html_e('The support report could not be prepared.', 'eidothea-image-optimizer'); ?></p>
             <?php else : ?>
-                <textarea class="large-text code" rows="10" readonly aria-label="<?php \esc_attr_e('Support report preview', 'kirke-image-optimizer'); ?>"><?php echo \esc_textarea($json); ?></textarea>
+                <textarea class="large-text code" rows="10" readonly aria-label="<?php \esc_attr_e('Support report preview', 'eidothea-image-optimizer'); ?>"><?php echo \esc_textarea($json); ?></textarea>
                 <form method="post" action="<?php echo \esc_url(\admin_url('admin-post.php')); ?>">
                     <input type="hidden" name="action" value="<?php echo \esc_attr(self::ACTION); ?>">
                     <?php \wp_nonce_field(self::ACTION); ?>
-                    <p><button class="button" type="submit"><?php \esc_html_e('Download support report', 'kirke-image-optimizer'); ?></button></p>
+                    <p><button class="button" type="submit"><?php \esc_html_e('Download support report', 'eidothea-image-optimizer'); ?></button></p>
                 </form>
             <?php endif; ?>
         </details>

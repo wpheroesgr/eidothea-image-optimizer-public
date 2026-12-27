@@ -1,6 +1,6 @@
 <?php
 
-namespace WPHeroes\Kirke;
+namespace WPHeroes\Eidothea;
 
 \defined('ABSPATH') || exit;
 
@@ -132,7 +132,7 @@ class Cli_Command
      * : Attachment IDs.
      *
      * [--all]
-     * : Every image with a Kirke backup.
+     * : Every image with a Eidothea backup.
      *
      * [--yes]
      * : Skip the confirmation for --all.

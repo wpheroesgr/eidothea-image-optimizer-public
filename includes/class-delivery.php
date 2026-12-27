@@ -1,14 +1,12 @@
 <?php
 
-namespace WPHeroes\Kirke;
+namespace WPHeroes\Eidothea;
 
 \defined('ABSPATH') || exit;
 
 /** Serves WebP/AVIF copies through <picture> markup or server rewrite rules. */
 class Delivery
 {
-    private bool $buffering = false;
-
     private const MARKER = 'Helios Image Optimizer';
 
     /** @var array<int, array<string, mixed>> */
@@ -41,8 +39,9 @@ class Delivery
         if ($editing || 'picture' !== Settings::delivery_mode() || \is_feed() || \is_embed() || \is_robots() || \is_trackback() || ! \apply_filters('helios_images_page_buffer', true)) {
             return;
         }
-        $this->buffering = true;
-        \ob_start([$this, 'filter_page']);
+        if (\function_exists('wp_should_output_buffer_template_for_enhancement')) {
+            \add_filter('wp_template_enhancement_output_buffer', [$this, 'filter_page']);
+        }
     }
 
     public function filter_page(string $page): string
@@ -109,8 +108,8 @@ class Delivery
         $variants = $this->variants($attachmentId);
 
         $result = [] === $variants ? $html : $this->build_picture($html, $variants);
-        if (!$this->buffering && $result !== $html && \function_exists('wp_enqueue_script')) {
-            // Sites opting out of whole-page buffering still need variation/error recovery.
+        if ($result !== $html && \function_exists('wp_enqueue_script')) {
+            // Attachment markup can render even when the template buffer is disabled.
             \wp_enqueue_script('helios-images-picture', PLUGIN_URL . 'assets/js/picture.js', [], PLUGIN_VERSION, ['strategy' => 'defer', 'in_footer' => true]);
         }
         return $result;
@@ -280,8 +279,8 @@ class Delivery
     /** @return array{mtime:int,bytes:int,variants:array<string,int>}|false */
     private function read_delivery_source(string $file)
     {
-        $state_path = $file . '.helios-state.json';
-        if (\is_link($state_path)) {
+        $state_path = Converter::state_path($file);
+        if ('' === $state_path || \is_link($state_path)) {
             return false;
         }
         if (\is_file($state_path) && \filesize($state_path) < 65536) {
@@ -332,24 +331,19 @@ class Delivery
     }
 
     /** Keep uploads/.htaccess in line with the chosen mode; other rules in the file are preserved. */
-    public function sync_rewrite_rules(): bool
+    public function sync_rewrite_rules(bool $probe = true): bool
     {
         \wp_cache_delete(Settings::OPTION_NAME, 'options');
         Page_Cache::request_purge();
 
-        $confirmed = Backup_Access::confirmed();
+        $privacy = Backup_Access::apache_rules();
         $delivery = 'rewrite' === Settings::delivery_mode() ? self::apache_rules() : self::mime_rules();
-        $written = self::write_rules(\array_merge(Backup_Access::apache_rules(), $delivery));
-        $status = Backup_Access::check();
-        // A working site comes first. Drop the access rule when the server rejects it, or when nobody
-        // can tell and it was never confirmed; settings and Site Health then show what to do.
-        if ('broken' === $status || ('unreachable' === $status && ! $confirmed)) {
-            self::write_rules($delivery);
-            if ('broken' === Backup_Access::check() && [] !== $delivery) {
-                self::write_rules([]);
-                Backup_Access::check();
-                return false;
-            }
+        $written = self::write_rules(\array_merge($privacy, $delivery));
+        if ($probe && 'broken' === Backup_Access::check() && $written) {
+            // Recover from a server rejecting optional delivery rules while retaining backup protection.
+            self::write_rules($privacy);
+            Backup_Access::check();
+            return false;
         }
 
         return $written;
@@ -358,10 +352,15 @@ class Delivery
     /** True only when the delivery rules are really in the file, not merely requested. */
     public static function rules_written(): bool
     {
-        require_once ABSPATH . 'wp-admin/includes/misc.php';
+        if (!\function_exists('extract_from_markers') && \is_admin()) {
+            require_once ABSPATH . 'wp-admin/includes/misc.php';
+        }
+        if (!\function_exists('extract_from_markers')) {
+            return false;
+        }
         $file = \rtrim((string) \wp_get_upload_dir()['basedir'], '/') . '/.htaccess';
 
-        return \in_array('RewriteEngine On', \extract_from_markers($file, self::MARKER), true);
+        return (bool) \preg_grep('/^RewriteCond %\{HTTP_ACCEPT\} image\//', \extract_from_markers($file, self::MARKER));
     }
 
     /** @param array<int, string> $rules */
@@ -375,7 +374,12 @@ class Delivery
         if (\is_link($file)) {
             return false;
         }
-        require_once ABSPATH . 'wp-admin/includes/misc.php';
+        if (!\function_exists('insert_with_markers') && \is_admin()) {
+            require_once ABSPATH . 'wp-admin/includes/misc.php';
+        }
+        if (!\function_exists('insert_with_markers')) {
+            return false;
+        }
         if ([] === $rules && [] === \extract_from_markers($file, self::MARKER)) {
             return true;
         }

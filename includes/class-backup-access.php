@@ -1,6 +1,6 @@
 <?php
 
-namespace WPHeroes\Kirke;
+namespace WPHeroes\Eidothea;
 
 \defined('ABSPATH') || exit;
 
@@ -49,6 +49,17 @@ class Backup_Access
             'Deny from all',
             '</IfModule>',
             '</FilesMatch>',
+            '<IfModule mod_rewrite.c>',
+            'RewriteEngine On',
+            'RewriteRule ^helios-work(?:/|$) - [F,L,NC]',
+            '</IfModule>',
+            '<IfModule !mod_rewrite.c>',
+            '<IfModule mod_authz_core.c>',
+            '<If "%{REQUEST_FILENAME} =~ m#/helios-work(?:/|$)#">',
+            'Require all denied',
+            '</If>',
+            '</IfModule>',
+            '</IfModule>',
         ];
     }
 
@@ -56,7 +67,7 @@ class Backup_Access
     {
         $path = \str_replace('.', '\\.', (string) \wp_parse_url((string) \wp_get_upload_dir()['baseurl'], PHP_URL_PATH));
 
-        return "# server block: place above any other location that matches image extensions\nlocation ~* ^" . $path . "/(?:.*/)?\\.helios-tmp-[^/]+$ {\n    deny all;\n}\nlocation ~* ^" . $path . "/.+(-helios-original\\.(jpe?g|png|webp|gif)|\\.helios-(state\\.json|lock))\$ {\n    deny all;\n}\n";
+        return "# server block: place above any other location that matches image extensions\nlocation ~* ^" . $path . "/helios-work(?:/|$) {\n    deny all;\n}\nlocation ~* ^" . $path . "/(?:.*/)?\\.helios-tmp-[^/]+$ {\n    deny all;\n}\nlocation ~* ^" . $path . "/.+(-helios-original\\.(jpe?g|png|webp|gif)|\\.helios-(state\\.json|lock))\$ {\n    deny all;\n}\n";
     }
 
     /** The rule an owner can add by hand, for the server they are on. */
@@ -69,14 +80,14 @@ class Backup_Access
     {
         $stored = \get_option(self::STATUS_OPTION, []);
 
-        return \is_array($stored) && ! empty($stored['confirmed']);
+        return \is_array($stored) && ! empty($stored['confirmed']) && ! empty($stored['work_checked']);
     }
 
     public static function status(): string
     {
         $stored = \get_option(self::STATUS_OPTION, []);
 
-        return \is_array($stored) && isset($stored['status']) ? (string) $stored['status'] : 'unknown';
+        return \is_array($stored) && isset($stored['status']) && ! empty($stored['work_checked']) ? (string) $stored['status'] : 'unknown';
     }
 
     /**
@@ -85,30 +96,40 @@ class Backup_Access
     public static function check(): string
     {
         $uploads = \wp_get_upload_dir();
-        $directory = \rtrim((string) $uploads['basedir'], '/');
+        $directory = \rtrim((string) $uploads['basedir'], '/') . '/' . self::PROBE;
         $token = \wp_generate_password(12, false);
         $open = self::PROBE . '-' . $token . '.txt';
         $secret = self::PROBE . '-' . $token . '-helios-original.png';
+        $work = Converter::work_directory($directory);
+        $workProbe = $open;
         $status = 'unknown';
-        if (\is_dir($directory) && false !== \file_put_contents($directory . '/' . $open, $token) && false !== \file_put_contents($directory . '/' . $secret, $token)) {
-            $base = \rtrim((string) $uploads['baseurl'], '/') . '/';
+        if (!\is_link($directory) && (\is_dir($directory) || \wp_mkdir_p($directory)) && '' !== $work && false !== \file_put_contents($work . '/' . $workProbe, $token) && false !== \file_put_contents($directory . '/' . $open, $token) && false !== \file_put_contents($directory . '/' . $secret, $token)) {
+            $base = \rtrim((string) $uploads['baseurl'], '/') . '/' . self::PROBE . '/';
             $allowed = self::request($base . $open, $token);
             $denied = self::request($base . $secret, $token);
-            if (0 === $allowed['code']) {
+            $workResponse = self::request(\rtrim((string) $uploads['baseurl'], '/') . '/helios-work/' . $workProbe, $token);
+            if ($denied['match'] || $workResponse['match']) {
+                $status = 'exposed';
+            } elseif (0 === $allowed['code']) {
                 $status = 'unreachable';
             } elseif ($allowed['code'] >= 500) {
                 $status = 'broken';
             } elseif ($allowed['match']) {
                 // Only trust the result when the same route can fetch an ordinary file.
-                $status = $denied['match'] ? 'exposed' : (\in_array($denied['code'], [401, 403, 404], true) ? 'protected' : 'unknown');
+                $status = \in_array($denied['code'], [401, 403, 404], true) && \in_array($workResponse['code'], [401, 403, 404], true) ? 'protected' : 'unknown';
             }
         }
+        if ('' !== $work && !\is_link($work) && \is_file($work . '/' . $workProbe)) {
+            \wp_delete_file($work . '/' . $workProbe);
+        }
         foreach ([$open, $secret] as $name) {
-            \wp_delete_file($directory . '/' . $name);
+            if (!\is_link($directory) && \is_file($directory . '/' . $name)) {
+                \wp_delete_file($directory . '/' . $name);
+            }
         }
         // A confirmed rule stays trusted through outages until a check proves otherwise.
         $confirmed = 'protected' === $status || (\in_array($status, ['unreachable', 'unknown'], true) && self::confirmed());
-        \update_option(self::STATUS_OPTION, ['status' => $status, 'confirmed' => $confirmed, 'time' => \time()], false);
+        \update_option(self::STATUS_OPTION, ['work_checked' => true, 'status' => $status, 'confirmed' => $confirmed, 'time' => \time()], false);
 
         return $status;
     }
@@ -118,7 +139,8 @@ class Backup_Access
     {
         $response = \wp_remote_get($url, [
             'timeout'     => 3,
-            'redirection' => 2,
+            'redirection' => 0,
+            'limit_response_size' => 128,
             // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core filter for loopback requests.
             'sslverify'   => (bool) \apply_filters('https_local_ssl_verify', false),
         ]);

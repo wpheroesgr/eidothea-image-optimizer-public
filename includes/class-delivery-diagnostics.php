@@ -1,5 +1,5 @@
 <?php
-namespace WPHeroes\Kirke;
+namespace WPHeroes\Eidothea;
 \defined('ABSPATH') || exit;
 
 /** Explicit administrator-run, bounded public delivery sampling. Never changes delivery or CDN settings. */
@@ -112,10 +112,10 @@ class Delivery_Diagnostics
     private static function status_label(string $status): string
     {
         $labels = [
-            'unknown' => __('Unknown or incomplete', 'kirke-image-optimizer'),
-            'original_only' => __('Original format only', 'kirke-image-optimizer'),
-            'sample_passed' => __('Sample passed; hosting configuration still requires verification', 'kirke-image-optimizer'),
-            'unsafe' => __('Delivery mismatch; review request evidence', 'kirke-image-optimizer'),
+            'unknown' => __('Unknown or incomplete', 'eidothea-image-optimizer'),
+            'original_only' => __('Original format only', 'eidothea-image-optimizer'),
+            'sample_passed' => __('Sample passed; hosting configuration still requires verification', 'eidothea-image-optimizer'),
+            'unsafe' => __('Delivery mismatch; review request evidence', 'eidothea-image-optimizer'),
         ];
         return $labels[$status] ?? $status;
     }
@@ -126,25 +126,25 @@ class Delivery_Diagnostics
         $data = \get_transient(self::CACHE);
         ?>
         <details class="helios-note helios-help helios-delivery-diagnostics">
-            <summary><?php \esc_html_e('Check homepage delivery', 'kirke-image-optimizer'); ?></summary>
-            <p><?php \esc_html_e('Check whether public image URLs return the expected formats. Creating a modern copy does not prove visitors receive it.', 'kirke-image-optimizer'); ?></p>
+            <summary><?php \esc_html_e('Check homepage delivery', 'eidothea-image-optimizer'); ?></summary>
+            <p><?php \esc_html_e('Check whether public image URLs return the expected formats. Creating a modern copy does not prove visitors receive it.', 'eidothea-image-optimizer'); ?></p>
             <ol class="helios-steps">
-                <li><?php \esc_html_e('Save your delivery settings first.', 'kirke-image-optimizer'); ?></li>
-                <li><?php \esc_html_e('Run the check and review the results below.', 'kirke-image-optimizer'); ?></li>
+                <li><?php \esc_html_e('Save your delivery settings first.', 'eidothea-image-optimizer'); ?></li>
+                <li><?php \esc_html_e('Run the check and review the results below.', 'eidothea-image-optimizer'); ?></li>
             </ol>
-            <p><a class="button" href="<?php echo \esc_url(\wp_nonce_url(\admin_url('admin-post.php?action=helios_delivery_check'), 'helios_delivery_check')); ?>"><?php \esc_html_e('Check homepage', 'kirke-image-optimizer'); ?></a></p>
-            <details class="helios-help"><summary><?php \esc_html_e('Coverage, request limits and CDN requirements', 'kirke-image-optimizer'); ?></summary>
-                <p><?php \esc_html_e('Picture tags cover image elements. Inline backgrounds need the setting above. External stylesheets, shorthand backgrounds and script-injected backgrounds are not covered.', 'kirke-image-optimizer'); ?></p>
-                <p><?php \esc_html_e('The homepage sample makes up to 18 image requests. Results are cached for one hour and do not verify every image or cache location.', 'kirke-image-optimizer'); ?></p>
-                <p><?php \esc_html_e('Server rules readiness: unknown until tested. Apache rules on disk do not prove that the front server uses them. Ask your host to verify nginx/Engintron and static caches. A successful sample does not certify every image or cache location.', 'kirke-image-optimizer'); ?></p>
+            <p><a class="button" href="<?php echo \esc_url(\wp_nonce_url(\admin_url('admin-post.php?action=helios_delivery_check'), 'helios_delivery_check')); ?>"><?php \esc_html_e('Check homepage', 'eidothea-image-optimizer'); ?></a></p>
+            <details class="helios-help"><summary><?php \esc_html_e('Coverage, request limits and CDN requirements', 'eidothea-image-optimizer'); ?></summary>
+                <p><?php \esc_html_e('Picture tags cover image elements. Inline backgrounds need the setting above. External stylesheets, shorthand backgrounds and script-injected backgrounds are not covered.', 'eidothea-image-optimizer'); ?></p>
+                <p><?php \esc_html_e('The homepage sample makes up to 18 image requests. Results are cached for one hour and do not verify every image or cache location.', 'eidothea-image-optimizer'); ?></p>
+                <p><?php \esc_html_e('Server rules readiness: unknown until tested. Apache rules on disk do not prove that the front server uses them. Ask your host to verify nginx/Engintron and static caches. A successful sample does not certify every image or cache location.', 'eidothea-image-optimizer'); ?></p>
                 <?php // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- Documentation hyperlink only, not a remote script/style/image or image-processing service. ?>
-                <p><?php \esc_html_e('Cloudflare Free has no Vary for Images. Paid Pro, Business and Enterprise plans require a configured variants rule. Hosting/CDN configuration is manual; this check does not enable Server rules or change caches.', 'kirke-image-optimizer'); ?> <a href="https://developers.cloudflare.com/cache/advanced-configuration/vary-for-images/"><?php \esc_html_e('Cloudflare documentation', 'kirke-image-optimizer'); ?></a></p>
+                <p><?php \esc_html_e('Cloudflare Free has no Vary for Images. Paid Pro, Business and Enterprise plans require a configured variants rule. Hosting/CDN configuration is manual; this check does not enable Server rules or change caches.', 'eidothea-image-optimizer'); ?> <a href="https://developers.cloudflare.com/cache/advanced-configuration/vary-for-images/"><?php \esc_html_e('Cloudflare documentation', 'eidothea-image-optimizer'); ?></a></p>
             </details>
             <?php if (\is_array($data)) : ?>
-                <p><?php echo \esc_html__('Last public sample (cached for one hour):', 'kirke-image-optimizer').' '.\esc_html__('Original URL:', 'kirke-image-optimizer').' '.\esc_html(self::status_label($data['readiness'])).' / '.\esc_html__('Explicit variants:', 'kirke-image-optimizer').' '.\esc_html(self::status_label($data['explicit_readiness'] ?? 'unknown')).' — '.\esc_html(\gmdate('Y-m-d H:i:s', $data['time'])).' UTC'; ?></p>
-                <details class="helios-help"><summary><?php \esc_html_e('Image URLs and request evidence', 'kirke-image-optimizer'); ?></summary>
+                <p><?php echo \esc_html__('Last public sample (cached for one hour):', 'eidothea-image-optimizer').' '.\esc_html__('Original URL:', 'eidothea-image-optimizer').' '.\esc_html(self::status_label($data['readiness'])).' / '.\esc_html__('Explicit variants:', 'eidothea-image-optimizer').' '.\esc_html(self::status_label($data['explicit_readiness'] ?? 'unknown')).' — '.\esc_html(\gmdate('Y-m-d H:i:s', $data['time'])).' UTC'; ?></p>
+                <details class="helios-help"><summary><?php \esc_html_e('Image URLs and request evidence', 'eidothea-image-optimizer'); ?></summary>
                     <?php foreach ($data['samples'] as $url => $sample) : ?>
-                        <p><code><?php echo \esc_html($url); ?></code> — <?php echo \esc_html(\size_format($sample['bytes'])); ?> — <?php echo \esc_html($sample['inline_modern'] ? __('explicit modern URLs in sampled HTML', 'kirke-image-optimizer') : __('original background URL only', 'kirke-image-optimizer')); ?></p>
+                        <p><code><?php echo \esc_html($url); ?></code> — <?php echo \esc_html(\size_format($sample['bytes'])); ?> — <?php echo \esc_html($sample['inline_modern'] ? __('explicit modern URLs in sampled HTML', 'eidothea-image-optimizer') : __('original background URL only', 'eidothea-image-optimizer')); ?></p>
                     <?php endforeach; ?>
                     <pre><?php echo \esc_html(\wp_json_encode(['original_url' => $data['requests'], 'explicit_urls' => $data['explicit'] ?? []], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)); ?></pre>
                 </details>

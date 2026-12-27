@@ -1,5 +1,5 @@
 <?php
-namespace WPHeroes\Kirke;
+namespace WPHeroes\Eidothea;
 \defined('ABSPATH') || exit;
 
 class Encoding_Stopped extends \RuntimeException {}
@@ -19,7 +19,7 @@ class Worker
             if (!\function_exists($function)) return self::$environment=$answer;
         }
         $watchdog='';
-        foreach (\array_unique(\array_merge(['/usr/bin','/bin','/opt/homebrew/bin','/usr/local/bin'],\explode(PATH_SEPARATOR,(string)\getenv('PATH')))) as $directory) {
+        foreach (['/usr/bin','/bin','/opt/homebrew/bin','/usr/local/bin'] as $directory) {
             foreach (['timeout','gtimeout'] as $name) {
                 $path=\rtrim($directory,'/').'/'.$name;
                 if (\is_file($path) && \is_executable($path)) {$watchdog=$path;break 2;}

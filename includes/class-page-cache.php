@@ -1,5 +1,5 @@
 <?php
-namespace WPHeroes\Kirke;
+namespace WPHeroes\Eidothea;
 \defined('ABSPATH') || exit;
 
 /** Explicit URL plans. No adapter is allowed to turn unknown coverage into a global purge. */
@@ -104,7 +104,7 @@ class Page_Cache
         // Persist in cron arguments: WP-Cron owns the durable queue, not a transient.
         $scheduled=\wp_schedule_single_event(\time()+2,self::HOOK,[$job],true);
         if (\is_wp_error($scheduled) || false===$scheduled) {
-            $job['state']='failed'; $job['error']='Could not schedule cache invalidation; retry from Kirke.';
+            $job['state']='failed'; $job['error']='Could not schedule cache invalidation; retry from Eidothea.';
         }
         \update_option(self::STATUS,$job,false);
     }
@@ -169,23 +169,23 @@ class Page_Cache
         $job=\get_option(self::STATUS,[]);
         ?>
         <details class="helios-note helios-help helios-delivery-diagnostics">
-            <summary><?php \esc_html_e('Refresh affected caches', 'kirke-image-optimizer'); ?></summary>
-            <p><?php \esc_html_e('Kirke requests a refresh for changed image URLs and known affected pages. It does not clear the whole site.', 'kirke-image-optimizer'); ?></p>
+            <summary><?php \esc_html_e('Refresh affected caches', 'eidothea-image-optimizer'); ?></summary>
+            <p><?php \esc_html_e('Eidothea requests a refresh for changed image URLs and known affected pages. It does not clear the whole site.', 'eidothea-image-optimizer'); ?></p>
             <ol class="helios-steps">
-                <li><?php \esc_html_e('Check the pages where the changed images appear.', 'kirke-image-optimizer'); ?></li>
-                <li><?php \esc_html_e('If old images remain, review the cache status and retry the listed URLs.', 'kirke-image-optimizer'); ?></li>
-                <li><?php \esc_html_e('Run the page check again to confirm fresh images are served.', 'kirke-image-optimizer'); ?></li>
+                <li><?php \esc_html_e('Check the pages where the changed images appear.', 'eidothea-image-optimizer'); ?></li>
+                <li><?php \esc_html_e('If old images remain, review the cache status and retry the listed URLs.', 'eidothea-image-optimizer'); ?></li>
+                <li><?php \esc_html_e('Run the page check again to confirm fresh images are served.', 'eidothea-image-optimizer'); ?></li>
             </ol>
-            <details class="helios-help"><summary><?php \esc_html_e('Cache coverage and limitations', 'kirke-image-optimizer'); ?></summary>
-                <p><?php \esc_html_e('Unknown pages, external caches and browser caches may need a manual refresh. Delivery setting changes also require checking cached HTML. An accepted refresh request does not prove fresh content. CDN credentials and cache lifetimes are not changed.', 'kirke-image-optimizer'); ?></p>
+            <details class="helios-help"><summary><?php \esc_html_e('Cache coverage and limitations', 'eidothea-image-optimizer'); ?></summary>
+                <p><?php \esc_html_e('Unknown pages, external caches and browser caches may need a manual refresh. Delivery setting changes also require checking cached HTML. An accepted refresh request does not prove fresh content. CDN credentials and cache lifetimes are not changed.', 'eidothea-image-optimizer'); ?></p>
             </details>
             <?php if ($job) :
-                $states=['queued'=>__('Queued','kirke-image-optimizer'),'retry_queued'=>__('Retry queued','kirke-image-optimizer'),'failed'=>__('Failed; review or retry','kirke-image-optimizer'),'unsupported'=>__('No supported adapter','kirke-image-optimizer'),'dispatched'=>__('Sent to cache adapters; verification required','kirke-image-optimizer')]; ?>
+                $states=['queued'=>__('Queued','eidothea-image-optimizer'),'retry_queued'=>__('Retry queued','eidothea-image-optimizer'),'failed'=>__('Failed; review or retry','eidothea-image-optimizer'),'unsupported'=>__('No supported adapter','eidothea-image-optimizer'),'dispatched'=>__('Sent to cache adapters; verification required','eidothea-image-optimizer')]; ?>
                 <?php /* translators: 1: URL count, 2: adapter dispatch state, 3: attempt number. */ ?>
-                <p><?php echo \esc_html(\sprintf(__('Latest plan: %1$d URLs · %2$s · attempt %3$d.','kirke-image-optimizer'),\count($job['urls']),$states[$job['state']]??$job['state'],$job['attempt'])); ?></p>
-                <details class="helios-help"><summary><?php \esc_html_e('Cache request evidence','kirke-image-optimizer'); ?></summary><pre><?php echo \esc_html(\wp_json_encode($job,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)); ?></pre></details>
+                <p><?php echo \esc_html(\sprintf(__('Latest plan: %1$d URLs · %2$s · attempt %3$d.','eidothea-image-optimizer'),\count($job['urls']),$states[$job['state']]??$job['state'],$job['attempt'])); ?></p>
+                <details class="helios-help"><summary><?php \esc_html_e('Cache request evidence','eidothea-image-optimizer'); ?></summary><pre><?php echo \esc_html(\wp_json_encode($job,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)); ?></pre></details>
                 <?php if (!\in_array($job['state'],['queued','retry_queued'],true)) : ?>
-                    <a class="button" href="<?php echo \esc_url(\wp_nonce_url(\admin_url('admin-post.php?action=helios_cache_retry'),'helios_cache_retry')); ?>"><?php \esc_html_e('Retry these URLs','kirke-image-optimizer'); ?></a>
+                    <a class="button" href="<?php echo \esc_url(\wp_nonce_url(\admin_url('admin-post.php?action=helios_cache_retry'),'helios_cache_retry')); ?>"><?php \esc_html_e('Retry these URLs','eidothea-image-optimizer'); ?></a>
                 <?php endif; ?>
             <?php endif; ?>
         </details>

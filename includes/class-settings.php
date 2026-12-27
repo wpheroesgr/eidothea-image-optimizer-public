@@ -1,6 +1,6 @@
 <?php
 
-namespace WPHeroes\Kirke;
+namespace WPHeroes\Eidothea;
 
 \defined('ABSPATH') || exit;
 require_once __DIR__ . '/class-queue-policy.php';
@@ -238,8 +238,8 @@ class Settings
     {
         \add_submenu_page(
             'upload.php',
-            __('Kirke Image Optimizer', 'kirke-image-optimizer'),
-            __('Kirke Image Optimizer', 'kirke-image-optimizer'),
+            __('Eidothea Image Optimizer', 'eidothea-image-optimizer'),
+            __('Eidothea Image Optimizer', 'eidothea-image-optimizer'),
             'manage_options',
             self::PAGE_SLUG,
             [$this, 'render_page']
@@ -308,42 +308,42 @@ class Settings
                 'nonce'     => \wp_create_nonce('helios-admin'),
                 'screen'    => $hook,
                 'strings'   => [
-                    'optimize'       => __('Optimize with Kirke', 'kirke-image-optimizer'),
-                    'optimizing'     => __('Optimizing...', 'kirke-image-optimizer'),
-                    'optimized'      => __('Optimized', 'kirke-image-optimizer'),
-                    'restore'        => __('Revert to original', 'kirke-image-optimizer'),
-                    'restoring'      => __('Reverting...', 'kirke-image-optimizer'),
-                    'restored'       => __('Original restored', 'kirke-image-optimizer'),
-                    'failed'         => __('Optimization failed', 'kirke-image-optimizer'),
-                    'starting'       => __('Starting queue...', 'kirke-image-optimizer'),
-                    'processing'     => __('Processing queue...', 'kirke-image-optimizer'),
-                    'paused'         => __('Queue paused', 'kirke-image-optimizer'),
-                    'completed'      => __('Queue complete', 'kirke-image-optimizer'),
-                    'idle'           => __('Queue idle', 'kirke-image-optimizer'),
-                    'resume'         => __('Resume queue', 'kirke-image-optimizer'),
-                    'pause'          => __('Pause queue', 'kirke-image-optimizer'),
-                    'start'          => __('Start bulk optimization', 'kirke-image-optimizer'),
-                    'unexpected'     => __('Unexpected response from Kirke.', 'kirke-image-optimizer'),
-                    'kept'           => __('Kept', 'kirke-image-optimizer'),
-                    'notTouched'     => __('Never touched', 'kirke-image-optimizer'),
-                    'none'           => __('None', 'kirke-image-optimizer'),
-                    'copied'         => __('Copied', 'kirke-image-optimizer'),
-                    'checking'       => __('Checking...', 'kirke-image-optimizer'),
-                    'saveFirst'      => __('You have unsaved changes. Save them before starting.', 'kirke-image-optimizer'),
+                    'optimize'       => __('Optimize with Eidothea', 'eidothea-image-optimizer'),
+                    'optimizing'     => __('Optimizing...', 'eidothea-image-optimizer'),
+                    'optimized'      => __('Optimized', 'eidothea-image-optimizer'),
+                    'restore'        => __('Revert to original', 'eidothea-image-optimizer'),
+                    'restoring'      => __('Reverting...', 'eidothea-image-optimizer'),
+                    'restored'       => __('Original restored', 'eidothea-image-optimizer'),
+                    'failed'         => __('Optimization failed', 'eidothea-image-optimizer'),
+                    'starting'       => __('Starting queue...', 'eidothea-image-optimizer'),
+                    'processing'     => __('Processing queue...', 'eidothea-image-optimizer'),
+                    'paused'         => __('Queue paused', 'eidothea-image-optimizer'),
+                    'completed'      => __('Queue complete', 'eidothea-image-optimizer'),
+                    'idle'           => __('Queue idle', 'eidothea-image-optimizer'),
+                    'resume'         => __('Resume queue', 'eidothea-image-optimizer'),
+                    'pause'          => __('Pause queue', 'eidothea-image-optimizer'),
+                    'start'          => __('Start bulk optimization', 'eidothea-image-optimizer'),
+                    'unexpected'     => __('Unexpected response from Eidothea.', 'eidothea-image-optimizer'),
+                    'kept'           => __('Kept', 'eidothea-image-optimizer'),
+                    'notTouched'     => __('Never touched', 'eidothea-image-optimizer'),
+                    'none'           => __('None', 'eidothea-image-optimizer'),
+                    'copied'         => __('Copied', 'eidothea-image-optimizer'),
+                    'checking'       => __('Checking...', 'eidothea-image-optimizer'),
+                    'saveFirst'      => __('You have unsaved changes. Save them before starting.', 'eidothea-image-optimizer'),
                     /* translators: %s: number of days. */
-                    'pruneConfirm'   => __('Permanently delete original backups older than %s days? This cannot be undone.', 'kirke-image-optimizer'),
-                    'pruneAll'       => __('Permanently delete ALL original backups? No image can be reverted after this. This cannot be undone.', 'kirke-image-optimizer'),
-                    'useOlder'       => __('Replace the image with the older file? The current image is kept under another name. Existing thumbnails do not change.', 'kirke-image-optimizer'),
-                    'choosing'       => __('Optimizing the chosen image...', 'kirke-image-optimizer'),
-                    'unchanged'      => __('The full-size image was not changed.', 'kirke-image-optimizer'),
-                    'pruneInvalid'   => __('Enter a number of days between 0 and 3650.', 'kirke-image-optimizer'),
-                    'pruneWorking'   => __('Deleting old backups...', 'kirke-image-optimizer'),
+                    'pruneConfirm'   => __('Permanently delete original backups older than %s days? This cannot be undone.', 'eidothea-image-optimizer'),
+                    'pruneAll'       => __('Permanently delete ALL original backups? No image can be reverted after this. This cannot be undone.', 'eidothea-image-optimizer'),
+                    'useOlder'       => __('Replace the image with the older file? The current image is kept under another name. Existing thumbnails do not change.', 'eidothea-image-optimizer'),
+                    'choosing'       => __('Optimizing the chosen image...', 'eidothea-image-optimizer'),
+                    'unchanged'      => __('The full-size image was not changed.', 'eidothea-image-optimizer'),
+                    'pruneInvalid'   => __('Enter a number of days between 0 and 3650.', 'eidothea-image-optimizer'),
+                    'pruneWorking'   => __('Deleting old backups...', 'eidothea-image-optimizer'),
                     /* translators: %s: freed size in megabytes. */
-                    'pruneDone'      => __('Finished. Freed %s MB.', 'kirke-image-optimizer'),
-                    'libraryScanWorking' => __('Scanning images…', 'kirke-image-optimizer'),
-                    'libraryScanComplete' => __('Scan complete. Open the updated results.', 'kirke-image-optimizer'),
-                    'workingPreview' => __('Generating preview…', 'kirke-image-optimizer'),
-                    'requestFailed'  => __('The request did not complete. Please try again.', 'kirke-image-optimizer'),
+                    'pruneDone'      => __('Finished. Freed %s MB.', 'eidothea-image-optimizer'),
+                    'libraryScanWorking' => __('Scanning images…', 'eidothea-image-optimizer'),
+                    'libraryScanComplete' => __('Scan complete. Open the updated results.', 'eidothea-image-optimizer'),
+                    'workingPreview' => __('Generating preview…', 'eidothea-image-optimizer'),
+                    'requestFailed'  => __('The request did not complete. Please try again.', 'eidothea-image-optimizer'),
                 ],
             ]
         );
@@ -389,7 +389,7 @@ class Settings
                     self::OPTION_NAME,
                     'helios-max-dimension',
                     /* translators: %d: smallest allowed size in pixels. */
-                    sprintf(__('Large uploads cannot be resized below %d pixels. Kirke used that value.', 'kirke-image-optimizer'), self::MIN_DIMENSION),
+                    sprintf(__('Large uploads cannot be resized below %d pixels. Eidothea used that value.', 'eidothea-image-optimizer'), self::MIN_DIMENSION),
                     'warning'
                 );
             }
@@ -407,7 +407,10 @@ class Settings
         }
         // The form always sends this key, so an empty selection can be told apart from a partial update.
         if (isset($input['excluded_sizes'])) {
-            $clean['excluded_sizes'] = \array_values(\array_filter(\array_map('strval', \array_filter((array) $input['excluded_sizes'], 'is_scalar'))));
+            $sizes = \array_filter((array) $input['excluded_sizes'], static function ($size): bool {
+                return \is_string($size) && 1 === \preg_match('/^[a-zA-Z0-9_-]+$/D', $size);
+            });
+            $clean['excluded_sizes'] = \array_values(\array_unique($sizes));
         }
 
         if (isset($input['excluded_paths'])) {
@@ -429,7 +432,7 @@ class Settings
                 \add_settings_error(
                     self::OPTION_NAME,
                     'helios-avif-support',
-                    __('AVIF is not available on this server. Kirke kept AVIF disabled.', 'kirke-image-optimizer'),
+                    __('AVIF is not available on this server. Eidothea kept AVIF disabled.', 'eidothea-image-optimizer'),
                     'warning'
                 );
             }
@@ -441,7 +444,7 @@ class Settings
                 \add_settings_error(
                     self::OPTION_NAME,
                     'helios-webp-support',
-                    __('WebP is not available on this server. Kirke kept WebP disabled.', 'kirke-image-optimizer'),
+                    __('WebP is not available on this server. Eidothea kept WebP disabled.', 'eidothea-image-optimizer'),
                     'warning'
                 );
             }
@@ -493,23 +496,23 @@ class Settings
             <div class="helios-hero">
                 <img class="helios-character" src="<?php echo \esc_url(PLUGIN_URL . 'assets/plugin-details/icon-256x256.png?ver=' . PLUGIN_VERSION); ?>" width="88" height="88" alt="" aria-hidden="true" />
                 <div class="helios-hero-copy">
-                    <h1><?php echo \esc_html__('Kirke Image Optimizer', 'kirke-image-optimizer'); ?></h1>
-                    <p class="helios-subtitle"><?php echo \esc_html__('Smaller images. Safe originals. The same image URLs.', 'kirke-image-optimizer'); ?></p>
+                    <h1><?php echo \esc_html__('Eidothea Image Optimizer', 'eidothea-image-optimizer'); ?></h1>
+                    <p class="helios-subtitle"><?php echo \esc_html__('Smaller images. Safe originals. The same image URLs.', 'eidothea-image-optimizer'); ?></p>
                 </div>
-                <ul class="helios-pills" aria-label="<?php \esc_attr_e('Server support', 'kirke-image-optimizer'); ?>">
+                <ul class="helios-pills" aria-label="<?php \esc_attr_e('Server support', 'eidothea-image-optimizer'); ?>">
                     <?php
-                    $this->render_capability('None' === $capabilities['engine'] ? __('Image library', 'kirke-image-optimizer') : (string) $capabilities['engine'], 'None' !== $capabilities['engine']);
+                    $this->render_capability('None' === $capabilities['engine'] ? __('Image library', 'eidothea-image-optimizer') : (string) $capabilities['engine'], 'None' !== $capabilities['engine']);
                     $this->render_capability('WebP', ! empty($capabilities['webp']));
                     $this->render_capability('AVIF', ! empty($capabilities['avif']));
                     ?>
                 </ul>
             </div>
 
-            <nav class="stoa-settings-nav helios-tabs" aria-label="<?php \esc_attr_e('Settings sections', 'kirke-image-optimizer'); ?>">
-                <a href="#helios-snapshot" data-helios-tab="helios-snapshot"><?php \esc_html_e('Overview', 'kirke-image-optimizer'); ?></a>
-                <a href="#helios-settings" data-helios-tab="helios-settings"><?php \esc_html_e('Settings', 'kirke-image-optimizer'); ?> <span class="helios-dot" data-helios-dirty hidden><span class="screen-reader-text"><?php \esc_html_e('You have unsaved changes.', 'kirke-image-optimizer'); ?></span></span></a>
-                <a href="#helios-backups" data-helios-tab="helios-backups"><?php \esc_html_e('Original backups', 'kirke-image-optimizer'); ?></a>
-                <a href="#helios-server" data-helios-tab="helios-server"><?php \esc_html_e('Server checks', 'kirke-image-optimizer'); ?></a>
+            <nav class="stoa-settings-nav helios-tabs" aria-label="<?php \esc_attr_e('Settings sections', 'eidothea-image-optimizer'); ?>">
+                <a href="#helios-snapshot" data-helios-tab="helios-snapshot"><?php \esc_html_e('Overview', 'eidothea-image-optimizer'); ?></a>
+                <a href="#helios-settings" data-helios-tab="helios-settings"><?php \esc_html_e('Settings', 'eidothea-image-optimizer'); ?> <span class="helios-dot" data-helios-dirty hidden><span class="screen-reader-text"><?php \esc_html_e('You have unsaved changes.', 'eidothea-image-optimizer'); ?></span></span></a>
+                <a href="#helios-backups" data-helios-tab="helios-backups"><?php \esc_html_e('Original backups', 'eidothea-image-optimizer'); ?></a>
+                <a href="#helios-server" data-helios-tab="helios-server"><?php \esc_html_e('Server checks', 'eidothea-image-optimizer'); ?></a>
             </nav>
             <hr class="wp-header-end" />
             <?php \settings_errors(); Server_Environment::render_summary(); Replacement::render_notice(); ?>
@@ -551,7 +554,7 @@ class Settings
                         <path class="helios-gauge__track" d="M 36 148 A 104 104 0 0 1 244 148" pathLength="100" />
                         <path class="helios-gauge__value" d="M 36 148 A 104 104 0 0 1 244 148" pathLength="100" />
                     </svg>
-                    <p class="helios-gauge__text"><strong data-helios-current-percent><?php echo \esc_html($percent . '%'); ?></strong> <span><?php \esc_html_e('of your images are up to date', 'kirke-image-optimizer'); ?></span></p>
+                    <p class="helios-gauge__text"><strong data-helios-current-percent><?php echo \esc_html($percent . '%'); ?></strong> <span><?php \esc_html_e('of your images are up to date', 'eidothea-image-optimizer'); ?></span></p>
                 </div>
 
                 <div id="helios-bulk" tabindex="-1" class="helios-queue" data-helios-bulk-console>
@@ -569,41 +572,41 @@ class Settings
                     </div>
                     <div class="helios-bulk-errors is-hidden" data-helios-bulk-error-list role="alert"></div>
                     <div class="helios-queue__actions">
-                        <button type="button" class="button button-primary button-hero" data-helios-bulk-start <?php echo \in_array($status, ['running', 'paused'], true) || 0 === $this->get_remaining($counts) ? 'hidden' : ''; ?>><?php echo \esc_html__('Start bulk optimization', 'kirke-image-optimizer'); ?></button>
-                        <button type="button" class="button button-secondary button-hero" data-helios-bulk-pause <?php echo 'running' === $status ? '' : 'hidden'; ?>><?php echo \esc_html__('Pause queue', 'kirke-image-optimizer'); ?></button>
-                        <button type="button" class="button button-primary button-hero" data-helios-bulk-resume <?php echo 'paused' === $status ? '' : 'hidden'; ?>><?php echo \esc_html__('Resume queue', 'kirke-image-optimizer'); ?></button>
-                        <a class="button button-secondary button-hero" href="<?php echo \esc_url(\admin_url('media-new.php')); ?>" data-helios-upload <?php echo 0 === (int) $counts['total'] ? '' : 'hidden'; ?>><?php \esc_html_e('Upload images', 'kirke-image-optimizer'); ?></a>
+                        <button type="button" class="button button-primary button-hero" data-helios-bulk-start <?php echo \in_array($status, ['running', 'paused'], true) || 0 === $this->get_remaining($counts) ? 'hidden' : ''; ?>><?php echo \esc_html__('Start bulk optimization', 'eidothea-image-optimizer'); ?></button>
+                        <button type="button" class="button button-secondary button-hero" data-helios-bulk-pause <?php echo 'running' === $status ? '' : 'hidden'; ?>><?php echo \esc_html__('Pause queue', 'eidothea-image-optimizer'); ?></button>
+                        <button type="button" class="button button-primary button-hero" data-helios-bulk-resume <?php echo 'paused' === $status ? '' : 'hidden'; ?>><?php echo \esc_html__('Resume queue', 'eidothea-image-optimizer'); ?></button>
+                        <a class="button button-secondary button-hero" href="<?php echo \esc_url(\admin_url('media-new.php')); ?>" data-helios-upload <?php echo 0 === (int) $counts['total'] ? '' : 'hidden'; ?>><?php \esc_html_e('Upload images', 'eidothea-image-optimizer'); ?></a>
                     </div>
                     <?php $this->render_welcome($capabilities, $options, 0 === (int) $counts['optimized']); ?>
-                    <p><a href="<?php echo \esc_url(Migration_Admin::url()); ?>"><?php \esc_html_e('Switching from another image optimizer?', 'kirke-image-optimizer'); ?></a></p>
+                    <p><a href="<?php echo \esc_url(Migration_Admin::url()); ?>"><?php \esc_html_e('Switching from another image optimizer?', 'eidothea-image-optimizer'); ?></a></p>
                 </div>
 
             </div>
             <div class="helios-card helios-metrics">
                 <section class="helios-dashboard__section">
-                    <h3><?php \esc_html_e('Storage on your server', 'kirke-image-optimizer'); ?></h3>
+                    <h3><?php \esc_html_e('Storage on your server', 'eidothea-image-optimizer'); ?></h3>
                     <p class="helios-dashboard__headline">
                         <strong data-helios-total-saved><?php echo \esc_html($this->format_bytes($saved)); ?></strong>
-                        <?php \esc_html_e('saved by compressing originals', 'kirke-image-optimizer'); ?>
+                        <?php \esc_html_e('saved by compressing originals', 'eidothea-image-optimizer'); ?>
                     </p>
                     <details class="helios-help">
-                        <summary><?php \esc_html_e('File sizes before and after', 'kirke-image-optimizer'); ?></summary>
+                        <summary><?php \esc_html_e('File sizes before and after', 'eidothea-image-optimizer'); ?></summary>
                         <dl class="helios-dashboard__comparison">
-                            <div><dt><?php \esc_html_e('Before compression', 'kirke-image-optimizer'); ?></dt><dd data-helios-source-total><?php echo \esc_html($this->format_bytes($source)); ?></dd></div>
-                            <div><dt><?php \esc_html_e('After compression', 'kirke-image-optimizer'); ?></dt><dd data-helios-current-total><?php echo \esc_html($this->format_bytes(\max(0, $source - $saved))); ?></dd></div>
+                            <div><dt><?php \esc_html_e('Before compression', 'eidothea-image-optimizer'); ?></dt><dd data-helios-source-total><?php echo \esc_html($this->format_bytes($source)); ?></dd></div>
+                            <div><dt><?php \esc_html_e('After compression', 'eidothea-image-optimizer'); ?></dt><dd data-helios-current-total><?php echo \esc_html($this->format_bytes(\max(0, $source - $saved))); ?></dd></div>
                         </dl>
-                        <p class="description"><?php \esc_html_e('Original images and thumbnails only. WebP/AVIF copies and backups are separate.', 'kirke-image-optimizer'); ?></p>
+                        <p class="description"><?php \esc_html_e('Original images and thumbnails only. WebP/AVIF copies and backups are separate.', 'eidothea-image-optimizer'); ?></p>
                     </details>
                 </section>
                 <div data-helios-download-summary><?php echo Dashboard::download_summary(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped shared component. ?></div>
             </div>
             <?php First_Run::render($capabilities, $options); ?>
             <?php if (\class_exists(Library_Review::class)) : ?>
-                <section class="helios-card"><h2><?php \esc_html_e('Image library review', 'kirke-image-optimizer'); ?></h2>
-                    <p><?php \esc_html_e('Find images worth reviewing, inspect storage and check recent actions.', 'kirke-image-optimizer'); ?></p>
-                    <a class="button" href="<?php echo \esc_url(Library_Review::url()); ?>"><?php \esc_html_e('Open library review', 'kirke-image-optimizer'); ?></a>
+                <section class="helios-card"><h2><?php \esc_html_e('Image library review', 'eidothea-image-optimizer'); ?></h2>
+                    <p><?php \esc_html_e('Find images worth reviewing, inspect storage and check recent actions.', 'eidothea-image-optimizer'); ?></p>
+                    <a class="button" href="<?php echo \esc_url(Library_Review::url()); ?>"><?php \esc_html_e('Open library review', 'eidothea-image-optimizer'); ?></a>
                     <?php if (\class_exists(External_Admin::class) && External_Inventory::available()) : ?>
-                        <a class="button" href="<?php echo \esc_url(External_Admin::url()); ?>"><?php \esc_html_e('Image folders outside Media Library', 'kirke-image-optimizer'); ?></a>
+                        <a class="button" href="<?php echo \esc_url(External_Admin::url()); ?>"><?php \esc_html_e('Image folders outside Media Library', 'eidothea-image-optimizer'); ?></a>
                     <?php endif; ?>
                 </section>
             <?php endif; ?>
@@ -623,55 +626,55 @@ class Settings
         };
         $excluded = \count((array) $options['excluded_sizes']) + \count((array) $options['excluded_paths']);
         ?>
-        <section id="helios-settings" tabindex="-1" class="helios-view" aria-label="<?php \esc_attr_e('Settings', 'kirke-image-optimizer'); ?>">
+        <section id="helios-settings" tabindex="-1" class="helios-view" aria-label="<?php \esc_attr_e('Settings', 'eidothea-image-optimizer'); ?>">
             <?php Settings_Profile::render($this); ?>
             <form method="post" action="<?php echo \esc_url(\admin_url('options.php')); ?>" class="helios-settings" data-helios-settings-form>
                 <?php \settings_fields('helios_images'); ?>
                 <div class="helios-settings__main">
                     <div class="helios-card">
-                        <h2 class="helios-settings-step"><?php \esc_html_e('1. Choose how to compress images', 'kirke-image-optimizer'); ?></h2>
+                        <h2 class="helios-settings-step"><?php \esc_html_e('1. Choose how to compress images', 'eidothea-image-optimizer'); ?></h2>
                         <?php
-                        $this->render_choices('preset', __('Compression', 'kirke-image-optimizer'), __('Start with Balanced for most images. You can adjust the quality later.', 'kirke-image-optimizer'), (string) $options['preset'], [
-                            'balanced' => [__('Balanced', 'kirke-image-optimizer'), __('Looks identical for almost every photo.', 'kirke-image-optimizer'), $quality('balanced'), true],
-                            'maximum'  => [__('Maximum savings', 'kirke-image-optimizer'), __('Smallest files. Fine detail may soften slightly.', 'kirke-image-optimizer'), $quality('maximum')],
-                            'lossless' => [__('Lossless', 'kirke-image-optimizer'), __('Only removes invisible data from JPEG and PNG.', 'kirke-image-optimizer')],
-                            'custom'   => [__('Custom quality', 'kirke-image-optimizer'), __('Set the quality of each format yourself.', 'kirke-image-optimizer')],
+                        $this->render_choices('preset', __('Compression', 'eidothea-image-optimizer'), __('Start with Balanced for most images. You can adjust the quality later.', 'eidothea-image-optimizer'), (string) $options['preset'], [
+                            'balanced' => [__('Balanced', 'eidothea-image-optimizer'), __('Looks identical for almost every photo.', 'eidothea-image-optimizer'), $quality('balanced'), true],
+                            'maximum'  => [__('Maximum savings', 'eidothea-image-optimizer'), __('Smallest files. Fine detail may soften slightly.', 'eidothea-image-optimizer'), $quality('maximum')],
+                            'lossless' => [__('Lossless', 'eidothea-image-optimizer'), __('Only removes invisible data from JPEG and PNG.', 'eidothea-image-optimizer')],
+                            'custom'   => [__('Custom quality', 'eidothea-image-optimizer'), __('Set the quality of each format yourself.', 'eidothea-image-optimizer')],
                         ], 'helios-choices--grid');
                         ?>
                         <div class="helios-custom" data-helios-custom-quality>
                             <?php
-                            $this->render_range_field('quality', __('JPEG quality', 'kirke-image-optimizer'), (int) $options['quality'], 60, 90);
-                            $this->render_range_field('quality_webp', __('WebP quality', 'kirke-image-optimizer'), (int) $options['quality_webp'], 50, 95);
-                            $this->render_range_field('quality_avif', __('AVIF quality', 'kirke-image-optimizer'), (int) $options['quality_avif'], 30, 85);
+                            $this->render_range_field('quality', __('JPEG quality', 'eidothea-image-optimizer'), (int) $options['quality'], 60, 90);
+                            $this->render_range_field('quality_webp', __('WebP quality', 'eidothea-image-optimizer'), (int) $options['quality_webp'], 50, 95);
+                            $this->render_range_field('quality_avif', __('AVIF quality', 'eidothea-image-optimizer'), (int) $options['quality_avif'], 30, 85);
                             ?>
                         </div>
                     </div>
 
                     <div class="helios-card" role="group" aria-labelledby="helios-group-formats">
-                        <h2 id="helios-group-formats"><?php \esc_html_e('Formats and originals', 'kirke-image-optimizer'); ?></h2>
+                        <h2 id="helios-group-formats"><?php \esc_html_e('Formats and originals', 'eidothea-image-optimizer'); ?></h2>
                         <?php
-                        $this->render_toggle_field('enable_webp', 'WebP', __('Create smaller WebP copies of images and thumbnails.', 'kirke-image-optimizer'), (int) $options['enable_webp'], ! empty($capabilities['webp']));
-                        $this->render_toggle_field('enable_avif', 'AVIF', __('Usually smaller than WebP. Takes longer to create; other formats remain as fallback.', 'kirke-image-optimizer'), (int) $options['enable_avif'], ! empty($capabilities['avif']));
+                        $this->render_toggle_field('enable_webp', 'WebP', __('Create smaller WebP copies of images and thumbnails.', 'eidothea-image-optimizer'), (int) $options['enable_webp'], ! empty($capabilities['webp']));
+                        $this->render_toggle_field('enable_avif', 'AVIF', __('Usually smaller than WebP. Takes longer to create; other formats remain as fallback.', 'eidothea-image-optimizer'), (int) $options['enable_avif'], ! empty($capabilities['avif']));
                         echo '<input type="hidden" name="' . \esc_attr(self::OPTION_NAME) . '[efficient_formats]" value="0" />';
-                        $this->render_toggle_field('efficient_formats', __('Balance file size and encoding time', 'kirke-image-optimizer'), __('Keep WebP as a fallback. Kirke may skip AVIF when WebP is already small or the extra savings do not justify the work. Choose this to reduce encoding work on busy servers.', 'kirke-image-optimizer'), (int) $options['efficient_formats']);
-                        $this->render_toggle_field('keep_original', __('Keep original backup', 'kirke-image-optimizer'), __('Keep a backup before compressing originals. Turn off to create modern copies only, without changing originals.', 'kirke-image-optimizer'), (int) $options['keep_original']);
+                        $this->render_toggle_field('efficient_formats', __('Balance file size and encoding time', 'eidothea-image-optimizer'), __('Keep WebP as a fallback. Eidothea may skip AVIF when WebP is already small or the extra savings do not justify the work. Choose this to reduce encoding work on busy servers.', 'eidothea-image-optimizer'), (int) $options['efficient_formats']);
+                        $this->render_toggle_field('keep_original', __('Keep original backup', 'eidothea-image-optimizer'), __('Keep a backup before compressing originals. Turn off to create modern copies only, without changing originals.', 'eidothea-image-optimizer'), (int) $options['keep_original']);
                         ?>
-                        <div class="notice notice-warning inline" data-helios-nothing-to-do role="status" hidden><p><?php \esc_html_e('With these settings Kirke has nothing to do. Turn on WebP, AVIF or original backups.', 'kirke-image-optimizer'); ?></p></div>
+                        <div class="notice notice-warning inline" data-helios-nothing-to-do role="status" hidden><p><?php \esc_html_e('With these settings Eidothea has nothing to do. Turn on WebP, AVIF or original backups.', 'eidothea-image-optimizer'); ?></p></div>
                     </div>
 
                     <div class="helios-card">
-                        <h2 class="helios-settings-step"><?php \esc_html_e('2. Set up optimization and delivery', 'kirke-image-optimizer'); ?></h2>
+                        <h2 class="helios-settings-step"><?php \esc_html_e('2. Set up optimization and delivery', 'eidothea-image-optimizer'); ?></h2>
                         <?php
-                        $this->render_choices('upload_mode', __('New uploads', 'kirke-image-optimizer'), __('Choose Background to keep uploads fast.', 'kirke-image-optimizer'), (string) $options['upload_mode'], [
-                            'background' => [__('In the background', 'kirke-image-optimizer'), __('Uploads stay fast.', 'kirke-image-optimizer'), '', true],
-                            'immediate'  => [__('During upload', 'kirke-image-optimizer'), __('Ready at once, but each upload takes longer.', 'kirke-image-optimizer')],
-                            'manual'     => [__('Manually', 'kirke-image-optimizer'), __('Only when you start it.', 'kirke-image-optimizer')],
+                        $this->render_choices('upload_mode', __('New uploads', 'eidothea-image-optimizer'), __('Choose Background to keep uploads fast.', 'eidothea-image-optimizer'), (string) $options['upload_mode'], [
+                            'background' => [__('In the background', 'eidothea-image-optimizer'), __('Uploads stay fast.', 'eidothea-image-optimizer'), '', true],
+                            'immediate'  => [__('During upload', 'eidothea-image-optimizer'), __('Ready at once, but each upload takes longer.', 'eidothea-image-optimizer')],
+                            'manual'     => [__('Manually', 'eidothea-image-optimizer'), __('Only when you start it.', 'eidothea-image-optimizer')],
                         ], 'helios-choices--row');
-                        $this->open_field('optimization_seconds', __('Processing time per image (seconds)', 'kirke-image-optimizer'), __('5–60 seconds for an image and its thumbnails. If time runs out, Kirke stops and asks for a smaller replacement.', 'kirke-image-optimizer'));
+                        $this->open_field('optimization_seconds', __('Processing time per image (seconds)', 'eidothea-image-optimizer'), __('5–60 seconds for an image and its thumbnails. If time runs out, Eidothea stops and asks for a smaller replacement.', 'eidothea-image-optimizer'));
                         ?>
                         <input id="helios-optimization_seconds" type="number" min="5" max="60" step="1" aria-describedby="helios-optimization_seconds-help" name="<?php echo \esc_attr(self::OPTION_NAME); ?>[optimization_seconds]" value="<?php echo \esc_attr((string) $options['optimization_seconds']); ?>" />
                         <?php $this->close_field(); Queue_Policy::render_fields($options);
-                        $this->open_field('max_dimension', __('Resize large uploads', 'kirke-image-optimizer'), __('Maximum long edge, in pixels. Use 0 for no resize. WordPress keeps the full original.', 'kirke-image-optimizer'));
+                        $this->open_field('max_dimension', __('Resize large uploads', 'eidothea-image-optimizer'), __('Maximum long edge, in pixels. Use 0 for no resize. WordPress keeps the full original.', 'eidothea-image-optimizer'));
                         ?>
                             <span class="helios-unit"><input id="helios-max_dimension" type="number" min="0" max="10000" step="1" aria-describedby="helios-max_dimension-help" name="<?php echo \esc_attr(self::OPTION_NAME); ?>[max_dimension]" value="<?php echo \esc_attr((string) $options['max_dimension']); ?>" /> px</span>
                         <?php $this->close_field(); ?>
@@ -679,12 +682,12 @@ class Settings
 
                     <div class="helios-card">
                         <?php
-                        $this->render_choices('delivery_mode', __('Show WebP and AVIF to visitors', 'kirke-image-optimizer'), __('Choose Picture tags if you are unsure. Browsers can still load the original format.', 'kirke-image-optimizer'), self::delivery_mode(), [
-                            'picture' => [__('Picture tags', 'kirke-image-optimizer'), __('Recommended. Uses modern copies with an original fallback.', 'kirke-image-optimizer'), '', true],
-                            'rewrite' => [__('Server rules', 'kirke-image-optimizer'), __('Can cover CSS backgrounds after hosting and CDN verification.', 'kirke-image-optimizer')],
-                            'none'    => [__('Create files only', 'kirke-image-optimizer'), __('Visitors keep getting the original formats.', 'kirke-image-optimizer')],
+                        $this->render_choices('delivery_mode', __('Show WebP and AVIF to visitors', 'eidothea-image-optimizer'), __('Choose Picture tags if you are unsure. Browsers can still load the original format.', 'eidothea-image-optimizer'), self::delivery_mode(), [
+                            'picture' => [__('Picture tags', 'eidothea-image-optimizer'), __('Recommended. Uses modern copies with an original fallback.', 'eidothea-image-optimizer'), '', true],
+                            'rewrite' => [__('Server rules', 'eidothea-image-optimizer'), __('Can cover CSS backgrounds after hosting and CDN verification.', 'eidothea-image-optimizer')],
+                            'none'    => [__('Create files only', 'eidothea-image-optimizer'), __('Visitors keep getting the original formats.', 'eidothea-image-optimizer')],
                         ], 'helios-choices--row');
-                        $this->render_toggle_field('inline_backgrounds', __('Optimize inline CSS background images', 'kirke-image-optimizer'), __('For Picture tags mode. Covers inline background-image URLs, with an original fallback.', 'kirke-image-optimizer'), (int) $options['inline_backgrounds']);
+                        $this->render_toggle_field('inline_backgrounds', __('Optimize inline CSS background images', 'eidothea-image-optimizer'), __('For Picture tags mode. Covers inline background-image URLs, with an original fallback.', 'eidothea-image-optimizer'), (int) $options['inline_backgrounds']);
                         $this->render_delivery_notes();
                         Delivery_Diagnostics::render();
                         Delivery_Audit::render();
@@ -693,13 +696,13 @@ class Settings
                     </div>
 
                     <details class="helios-card helios-advanced">
-                        <summary><h2><?php \esc_html_e('Image action history', 'kirke-image-optimizer'); ?></h2></summary>
-                        <?php $this->open_field('action_history_days', __('Keep action history for', 'kirke-image-optimizer'), __('This only controls audit records. It does not remove original backups or recovery data.', 'kirke-image-optimizer')); ?>
+                        <summary><h2><?php \esc_html_e('Image action history', 'eidothea-image-optimizer'); ?></h2></summary>
+                        <?php $this->open_field('action_history_days', __('Keep action history for', 'eidothea-image-optimizer'), __('This only controls audit records. It does not remove original backups or recovery data.', 'eidothea-image-optimizer')); ?>
                         <select id="helios-action_history_days" name="<?php echo \esc_attr(self::OPTION_NAME); ?>[action_history_days]" aria-describedby="helios-action_history_days-help">
                             <?php foreach ([7, 30, 90] as $days) : ?>
                                 <option value="<?php echo \esc_attr((string) $days); ?>" <?php \selected($days, (int) $options['action_history_days']); ?>><?php
                                     /* translators: %d: days of retained action history. */
-                                    echo \esc_html(\sprintf(__('%d days', 'kirke-image-optimizer'), $days));
+                                    echo \esc_html(\sprintf(__('%d days', 'eidothea-image-optimizer'), $days));
                                 ?></option>
                             <?php endforeach; ?>
                         </select>
@@ -707,37 +710,37 @@ class Settings
                     </details>
 
                     <details class="helios-card helios-advanced" <?php echo $excluded > 0 ? 'open' : ''; ?>>
-                        <summary><h2><?php \esc_html_e('Exclusions', 'kirke-image-optimizer'); ?></h2><span><?php \esc_html_e('Choose images and thumbnail sizes to skip.', 'kirke-image-optimizer'); ?></span></summary>
+                        <summary><h2><?php \esc_html_e('Exclusions', 'eidothea-image-optimizer'); ?></h2><span><?php \esc_html_e('Choose images and thumbnail sizes to skip.', 'eidothea-image-optimizer'); ?></span></summary>
                         <?php $this->render_sizes_field((array) $options['excluded_sizes']); Size_Usage::render(); ?>
                         <div class="helios-field helios-field--stack">
                             <div class="helios-field__text">
-                                <label class="helios-label" for="helios-excluded_paths"><?php \esc_html_e('Exclude folders or files', 'kirke-image-optimizer'); ?></label>
-                                <span class="helios-description" id="helios-excluded_paths-help"><?php \esc_html_e('One per line, inside uploads. For example 2024/05 or logo.png.', 'kirke-image-optimizer'); ?></span>
+                                <label class="helios-label" for="helios-excluded_paths"><?php \esc_html_e('Exclude folders or files', 'eidothea-image-optimizer'); ?></label>
+                                <span class="helios-description" id="helios-excluded_paths-help"><?php \esc_html_e('One per line, inside uploads. For example 2024/05 or logo.png.', 'eidothea-image-optimizer'); ?></span>
                             </div>
                             <textarea id="helios-excluded_paths" class="code" rows="4" spellcheck="false" aria-describedby="helios-excluded_paths-help" name="<?php echo \esc_attr(self::OPTION_NAME); ?>[excluded_paths]"><?php echo \esc_textarea(\implode("\n", (array) $options['excluded_paths'])); ?></textarea>
                         </div>
                     </details>
                 </div>
 
-                <aside class="helios-card helios-summary" aria-label="<?php \esc_attr_e('Your setup', 'kirke-image-optimizer'); ?>">
-                    <h2 class="helios-settings-step"><?php \esc_html_e('3. Review and save', 'kirke-image-optimizer'); ?></h2>
+                <aside class="helios-card helios-summary" aria-label="<?php \esc_attr_e('Your setup', 'eidothea-image-optimizer'); ?>">
+                    <h2 class="helios-settings-step"><?php \esc_html_e('3. Review and save', 'eidothea-image-optimizer'); ?></h2>
                     <details class="helios-summary__details">
-                        <summary><?php \esc_html_e('Review your selections', 'kirke-image-optimizer'); ?></summary>
+                        <summary><?php \esc_html_e('Review your selections', 'eidothea-image-optimizer'); ?></summary>
                         <div class="helios-summary__list" data-helios-summary>
                             <dl>
-                                <div><dt><?php \esc_html_e('Compression', 'kirke-image-optimizer'); ?></dt><dd data-helios-sum="preset"></dd></div>
-                                <div><dt><?php \esc_html_e('Formats', 'kirke-image-optimizer'); ?></dt><dd data-helios-sum="formats"></dd></div>
-                                <div><dt><?php \esc_html_e('Originals', 'kirke-image-optimizer'); ?></dt><dd data-helios-sum="originals"></dd></div>
-                                <div><dt><?php \esc_html_e('New uploads', 'kirke-image-optimizer'); ?></dt><dd data-helios-sum="upload_mode"></dd></div>
-                                <div><dt><?php \esc_html_e('Delivery', 'kirke-image-optimizer'); ?></dt><dd data-helios-sum="delivery_mode"></dd></div>
+                                <div><dt><?php \esc_html_e('Compression', 'eidothea-image-optimizer'); ?></dt><dd data-helios-sum="preset"></dd></div>
+                                <div><dt><?php \esc_html_e('Formats', 'eidothea-image-optimizer'); ?></dt><dd data-helios-sum="formats"></dd></div>
+                                <div><dt><?php \esc_html_e('Originals', 'eidothea-image-optimizer'); ?></dt><dd data-helios-sum="originals"></dd></div>
+                                <div><dt><?php \esc_html_e('New uploads', 'eidothea-image-optimizer'); ?></dt><dd data-helios-sum="upload_mode"></dd></div>
+                                <div><dt><?php \esc_html_e('Delivery', 'eidothea-image-optimizer'); ?></dt><dd data-helios-sum="delivery_mode"></dd></div>
                             </dl>
                         </div>
                     </details>
                     <div class="helios-summary__save">
-                        <p class="helios-summary__state" role="status"><span data-helios-dirty hidden><?php \esc_html_e('You have unsaved changes.', 'kirke-image-optimizer'); ?></span></p>
-                        <?php \submit_button(__('Save settings', 'kirke-image-optimizer'), 'primary button-hero', 'submit', false); ?>
+                        <p class="helios-summary__state" role="status"><span data-helios-dirty hidden><?php \esc_html_e('You have unsaved changes.', 'eidothea-image-optimizer'); ?></span></p>
+                        <?php \submit_button(__('Save settings', 'eidothea-image-optimizer'), 'primary button-hero', 'submit', false); ?>
                     </div>
-                    <p class="helios-summary__hint"><?php \esc_html_e('After saving, test one image before updating the rest.', 'kirke-image-optimizer'); ?> <a href="#helios-bulk"><?php \esc_html_e('Update them from the overview', 'kirke-image-optimizer'); ?></a></p>
+                    <p class="helios-summary__hint"><?php \esc_html_e('After saving, test one image before updating the rest.', 'eidothea-image-optimizer'); ?> <a href="#helios-bulk"><?php \esc_html_e('Update them from the overview', 'eidothea-image-optimizer'); ?></a></p>
                 </aside>
             </form>
         </section>
@@ -747,23 +750,23 @@ class Settings
     private function render_backups(int $bytes): void
     {
         ?>
-        <section id="helios-backups" tabindex="-1" class="helios-view helios-view--narrow" aria-label="<?php \esc_attr_e('Original backups', 'kirke-image-optimizer'); ?>">
+        <section id="helios-backups" tabindex="-1" class="helios-view helios-view--narrow" aria-label="<?php \esc_attr_e('Original backups', 'eidothea-image-optimizer'); ?>">
             <div class="helios-card">
-                <h2><?php \esc_html_e('Your originals', 'kirke-image-optimizer'); ?></h2>
+                <h2><?php \esc_html_e('Your originals', 'eidothea-image-optimizer'); ?></h2>
                 <p data-helios-backup-total><?php echo \esc_html($this->get_backup_text($bytes)); ?></p>
                 <div data-helios-access aria-live="polite"><?php $this->render_backup_access(); ?></div>
             </div>
             <div class="helios-card helios-danger">
-                <h2><?php \esc_html_e('Delete old backups', 'kirke-image-optimizer'); ?></h2>
-                <p id="helios-prune-help"><?php \esc_html_e('Permanent deletion: these images cannot be restored or recompressed with different settings.', 'kirke-image-optimizer'); ?></p>
+                <h2><?php \esc_html_e('Delete old backups', 'eidothea-image-optimizer'); ?></h2>
+                <p id="helios-prune-help"><?php \esc_html_e('Permanent deletion: these images cannot be restored or recompressed with different settings.', 'eidothea-image-optimizer'); ?></p>
                 <ol class="helios-steps">
-                    <li><?php \esc_html_e('Choose the backup age in days.', 'kirke-image-optimizer'); ?></li>
-                    <li><?php \esc_html_e('Click Delete old backups and review the confirmation.', 'kirke-image-optimizer'); ?></li>
+                    <li><?php \esc_html_e('Choose the backup age in days.', 'eidothea-image-optimizer'); ?></li>
+                    <li><?php \esc_html_e('Click Delete old backups and review the confirmation.', 'eidothea-image-optimizer'); ?></li>
                 </ol>
                 <div class="helios-prune__controls">
-                    <label for="helios-prune-days"><?php \esc_html_e('Older than (days)', 'kirke-image-optimizer'); ?></label>
+                    <label for="helios-prune-days"><?php \esc_html_e('Older than (days)', 'eidothea-image-optimizer'); ?></label>
                     <input id="helios-prune-days" type="number" min="0" max="3650" step="1" required value="90" aria-describedby="helios-prune-help" />
-                    <button type="button" class="button helios-button-danger" data-helios-prune><?php \esc_html_e('Delete old backups', 'kirke-image-optimizer'); ?></button>
+                    <button type="button" class="button helios-button-danger" data-helios-prune><?php \esc_html_e('Delete old backups', 'eidothea-image-optimizer'); ?></button>
                 </div>
                 <p data-helios-prune-status role="status" aria-live="polite"></p>
             </div>
@@ -789,14 +792,14 @@ class Settings
         $actions['helios_optimize'] = sprintf(
             '<a href="#" class="helios-row-action" data-helios-optimize-row data-attachment-id="%1$d">%2$s</a>',
             (int) $post->ID,
-            \esc_html__('Optimize with Kirke', 'kirke-image-optimizer')
+            \esc_html__('Optimize with Eidothea', 'eidothea-image-optimizer')
         );
 
         if ($this->converter->has_backup((int) $post->ID)) {
             $actions['helios_restore'] = sprintf(
                 '<a href="#" class="helios-row-action" data-helios-restore-row data-attachment-id="%1$d">%2$s</a>',
                 (int) $post->ID,
-                \esc_html__('Revert to original', 'kirke-image-optimizer')
+                \esc_html__('Revert to original', 'eidothea-image-optimizer')
             );
         }
 
@@ -814,7 +817,7 @@ class Settings
         }
 
         $fields['helios_optimization'] = [
-            'label' => __('Kirke', 'kirke-image-optimizer'),
+            'label' => __('Eidothea', 'eidothea-image-optimizer'),
             'input' => 'html',
             'html'  => $this->render_attachment_panel((int) $post->ID),
         ];
@@ -828,7 +831,7 @@ class Settings
         <li class="helios-pill<?php echo $available ? '' : ' helios-pill--off'; ?>">
             <span class="dashicons dashicons-<?php echo $available ? 'yes' : 'no-alt'; ?>" aria-hidden="true"></span>
             <?php echo \esc_html($label); ?>
-            <span class="screen-reader-text"><?php echo $available ? \esc_html__('Available', 'kirke-image-optimizer') : \esc_html__('Unavailable', 'kirke-image-optimizer'); ?></span>
+            <span class="screen-reader-text"><?php echo $available ? \esc_html__('Available', 'eidothea-image-optimizer') : \esc_html__('Unavailable', 'eidothea-image-optimizer'); ?></span>
         </li>
         <?php
     }
@@ -854,7 +857,7 @@ class Settings
 
     private function render_toggle_field(string $key, string $label, string $description, int $value, bool $supported = true): void
     {
-        $this->open_field($key, $label, $supported ? $description : __('This server cannot create this format. Ask your host to enable it.', 'kirke-image-optimizer'));
+        $this->open_field($key, $label, $supported ? $description : __('This server cannot create this format. Ask your host to enable it.', 'eidothea-image-optimizer'));
         ?>
             <label class="helios-toggle">
                 <input
@@ -888,7 +891,7 @@ class Settings
                         <span class="helios-choice__text">
                             <strong><?php echo \esc_html($text[0]); ?></strong>
                             <?php if (! empty($text[3])) : ?>
-                                <em><?php \esc_html_e('Recommended', 'kirke-image-optimizer'); ?></em>
+                                <em><?php \esc_html_e('Recommended', 'eidothea-image-optimizer'); ?></em>
                             <?php endif; ?>
                             <span><?php echo \esc_html($text[1]); ?></span>
                             <?php if (! empty($text[2])) : ?>
@@ -922,10 +925,10 @@ class Settings
         $names = \array_unique(\array_merge(\get_intermediate_image_sizes(), $excluded));
         ?>
         <fieldset class="helios-field helios-field--stack" aria-describedby="helios-excluded_sizes-help">
-            <legend class="screen-reader-text"><?php \esc_html_e('Skip these thumbnail sizes', 'kirke-image-optimizer'); ?></legend>
+            <legend class="screen-reader-text"><?php \esc_html_e('Skip these thumbnail sizes', 'eidothea-image-optimizer'); ?></legend>
             <div class="helios-field__text">
-                <span class="helios-label" aria-hidden="true"><?php \esc_html_e('Skip these thumbnail sizes', 'kirke-image-optimizer'); ?></span>
-                <span class="helios-description" id="helios-excluded_sizes-help"><?php \esc_html_e('Checked sizes are left as WordPress created them.', 'kirke-image-optimizer'); ?></span>
+                <span class="helios-label" aria-hidden="true"><?php \esc_html_e('Skip these thumbnail sizes', 'eidothea-image-optimizer'); ?></span>
+                <span class="helios-description" id="helios-excluded_sizes-help"><?php \esc_html_e('Checked sizes are left as WordPress created them.', 'eidothea-image-optimizer'); ?></span>
             </div>
             <div class="helios-field__control helios-checks">
                 <input type="hidden" name="<?php echo \esc_attr(self::OPTION_NAME); ?>[excluded_sizes][]" value="" />
@@ -948,18 +951,18 @@ class Settings
         $saved = 'rewrite' === self::delivery_mode();
         ?>
         <div class="helios-note" data-helios-rewrite-note <?php echo $saved ? '' : 'hidden'; ?>>
-            <p><strong><?php \esc_html_e('Server rules need hosting and cache checks before use. Choose Picture tags if you are unsure.', 'kirke-image-optimizer'); ?></strong></p>
-            <details class="helios-help"><summary><?php \esc_html_e('Server rules: setup and cache requirements', 'kirke-image-optimizer'); ?></summary>
-            <p><?php \esc_html_e('Server rules readiness is unverified until public requests pass the delivery check. Vary: Accept alone does not separate cached formats. Cloudflare Free does not support Vary for Images; Pro, Business and Enterprise require explicit variants configuration. Prefer Picture tags with explicit background URLs unless your host verifies every cache layer.', 'kirke-image-optimizer'); ?></p>
+            <p><strong><?php \esc_html_e('Server rules need hosting and cache checks before use. Choose Picture tags if you are unsure.', 'eidothea-image-optimizer'); ?></strong></p>
+            <details class="helios-help"><summary><?php \esc_html_e('Server rules: setup and cache requirements', 'eidothea-image-optimizer'); ?></summary>
+            <p><?php \esc_html_e('Server rules readiness is unverified until public requests pass the delivery check. Vary: Accept alone does not separate cached formats. Cloudflare Free does not support Vary for Images; Pro, Business and Enterprise require explicit variants configuration. Prefer Picture tags with explicit background URLs unless your host verifies every cache layer.', 'eidothea-image-optimizer'); ?></p>
             <?php if (! $saved) : ?>
-                <p><?php \esc_html_e('Save the settings to set up the rules for your server.', 'kirke-image-optimizer'); ?></p>
+                <p><?php \esc_html_e('Save the settings to set up the rules for your server.', 'eidothea-image-optimizer'); ?></p>
             <?php elseif (! Delivery::server_supports_htaccess()) : ?>
-                <p><?php \esc_html_e('The PHP server does not identify as Apache/LiteSpeed. A hosting administrator must verify which front server serves static files. For nginx, review these rules above other image rules and reload nginx:', 'kirke-image-optimizer'); ?></p>
-                <?php $this->render_code(Delivery::nginx_rules(), __('nginx rules', 'kirke-image-optimizer'), 14); ?>
+                <p><?php \esc_html_e('The PHP server does not identify as Apache/LiteSpeed. A hosting administrator must verify which front server serves static files. For nginx, review these rules above other image rules and reload nginx:', 'eidothea-image-optimizer'); ?></p>
+                <?php $this->render_code(Delivery::nginx_rules(), __('nginx rules', 'eidothea-image-optimizer'), 14); ?>
             <?php elseif (Delivery::rules_written()) : ?>
-                <p><?php \esc_html_e('Rules exist in uploads/.htaccess. This does not prove that nginx, Engintron or a CDN forwards static requests to Apache. The host must verify mod_rewrite, mod_headers and every upstream cache.', 'kirke-image-optimizer'); ?></p>
+                <p><?php \esc_html_e('Rules exist in uploads/.htaccess. This does not prove that nginx, Engintron or a CDN forwards static requests to Apache. The host must verify mod_rewrite, mod_headers and every upstream cache.', 'eidothea-image-optimizer'); ?></p>
             <?php else : ?>
-                <div class="notice notice-warning inline"><p><?php \esc_html_e('The rules are not in the uploads .htaccess file, so visitors still get the original images. Check that the uploads folder is writable, or choose Picture tags.', 'kirke-image-optimizer'); ?></p></div>
+                <div class="notice notice-warning inline"><p><?php \esc_html_e('The rules are not in the uploads .htaccess file, so visitors still get the original images. Check that the uploads folder is writable, or choose Picture tags.', 'eidothea-image-optimizer'); ?></p></div>
             <?php endif; ?>
             </details>
         </div>
@@ -971,7 +974,7 @@ class Settings
         ?>
         <div class="helios-code">
             <textarea class="code" rows="<?php echo \esc_attr((string) $rows); ?>" readonly spellcheck="false" aria-label="<?php echo \esc_attr($label); ?>"><?php echo \esc_textarea($code); ?></textarea>
-            <button type="button" class="button button-secondary" data-helios-copy><?php \esc_html_e('Copy', 'kirke-image-optimizer'); ?></button>
+            <button type="button" class="button button-secondary" data-helios-copy><?php \esc_html_e('Copy', 'eidothea-image-optimizer'); ?></button>
         </div>
         <?php
     }
@@ -994,7 +997,7 @@ class Settings
      */
     public function add_plugin_link(array $links): array
     {
-        return ['settings' => '<a href="' . \esc_url(\admin_url('admin.php?page=' . self::PAGE_SLUG)) . '">' . \esc_html__('Settings', 'kirke-image-optimizer') . '</a>'] + $links;
+        return ['settings' => '<a href="' . \esc_url(\admin_url('admin.php?page=' . self::PAGE_SLUG)) . '">' . \esc_html__('Settings', 'eidothea-image-optimizer') . '</a>'] + $links;
     }
 
     /**
@@ -1004,10 +1007,10 @@ class Settings
     public function add_bulk_actions(array $actions): array
     {
         if (\current_user_can('manage_options')) {
-            $actions['helios_optimize'] = __('Optimize with Kirke', 'kirke-image-optimizer');
-            $actions['helios_resize_existing'] = __('Resize existing images', 'kirke-image-optimizer');
-            $actions['helios_resolve_legacy'] = __('Keep current originals (preserve legacy backups)', 'kirke-image-optimizer');
-            $actions['helios_restore'] = __('Revert to original', 'kirke-image-optimizer');
+            $actions['helios_optimize'] = __('Optimize with Eidothea', 'eidothea-image-optimizer');
+            $actions['helios_resize_existing'] = __('Resize existing images', 'eidothea-image-optimizer');
+            $actions['helios_resolve_legacy'] = __('Keep current originals (preserve legacy backups)', 'eidothea-image-optimizer');
+            $actions['helios_restore'] = __('Revert to original', 'eidothea-image-optimizer');
         }
 
         return $actions;
@@ -1066,7 +1069,7 @@ class Settings
             $failed > 0 ? 'warning' : 'success',
             \esc_html(\sprintf(
                 /* translators: 1: finished count, 2: queued count, 3: failed count. */
-                __('Kirke: %1$d done, %2$d queued, %3$d failed.', 'kirke-image-optimizer'),
+                __('Eidothea: %1$d done, %2$d queued, %3$d failed.', 'eidothea-image-optimizer'),
                 \absint($_GET['helios_done']),
                 isset($_GET['helios_queued']) ? \absint($_GET['helios_queued']) : 0,
                 $failed
@@ -1114,7 +1117,7 @@ class Settings
     {
         $handle = $this->acquire_bulk_lock();
         if (null === $handle) {
-            \wp_send_json_error(['message' => __('Another queue request is active. Retry after it finishes.', 'kirke-image-optimizer'), 'code' => 'busy'], 409);
+            \wp_send_json_error(['message' => __('Another queue request is active. Retry after it finishes.', 'eidothea-image-optimizer'), 'code' => 'busy'], 409);
         }
         \wp_cache_delete(self::BULK_STATE_OPTION, 'options');
         register_shutdown_function(function () use ($handle): void {
@@ -1332,7 +1335,7 @@ class Settings
                 $state['error_ids'][] = $attachmentId;
                 $state['errors'][] = \trim(sprintf(
                     /* translators: 1: attachment ID, 2: reason. */
-                    __('Attachment #%1$d could not be optimized. %2$s', 'kirke-image-optimizer'),
+                    __('Attachment #%1$d could not be optimized. %2$s', 'eidothea-image-optimizer'),
                     $attachmentId,
                     $this->converter->get_last_reason_label()
                 ));
@@ -1476,7 +1479,7 @@ class Settings
         $attachmentId = isset($_POST['attachment_id']) ? (int) $_POST['attachment_id'] : 0;
 
         if (! $attachmentId) {
-            \wp_send_json_error(['message' => __('Missing attachment id.', 'kirke-image-optimizer')], 400);
+            \wp_send_json_error(['message' => __('Missing attachment id.', 'eidothea-image-optimizer')], 400);
         }
 
         $success = $this->converter->reoptimize_attachment($attachmentId);
@@ -1486,7 +1489,7 @@ class Settings
             // Thumbnails may have succeeded, so the page must not keep showing the old state.
             \wp_send_json_error(
                 [
-                    'message'    => '' !== $reason ? $reason : __('Kirke could not optimize this attachment.', 'kirke-image-optimizer'),
+                    'message'    => '' !== $reason ? $reason : __('Eidothea could not optimize this attachment.', 'eidothea-image-optimizer'),
                     'metricHtml' => $this->converter->get_media_metric_markup($attachmentId),
                     'panelHtml'  => $this->render_attachment_panel($attachmentId),
                 ],
@@ -1510,14 +1513,14 @@ class Settings
         \check_ajax_referer('helios-admin', 'nonce');
         $id = isset($_POST['attachment_id']) ? \absint($_POST['attachment_id']) : 0;
         if (! $id || 'attachment' !== \get_post_type($id) || ! \current_user_can('edit_post', $id)) {
-            \wp_send_json_error(['message' => __('You cannot edit this image.', 'kirke-image-optimizer')], 403);
+            \wp_send_json_error(['message' => __('You cannot edit this image.', 'eidothea-image-optimizer')], 403);
         }
         $items = $this->converter->get_comparison($id);
         foreach ($items as &$item) {
             $item['description'] = \size_format($item['bytes'], 1) . ' · ' . $item['width'] . ' × ' . $item['height'];
         }
         unset($item);
-        \wp_send_json_success(['items' => $items, 'unavailable' => __('Unavailable or too large to preview', 'kirke-image-optimizer')]);
+        \wp_send_json_success(['items' => $items, 'unavailable' => __('Unavailable or too large to preview', 'eidothea-image-optimizer')]);
     }
 
     public function ajax_quality_sample(): void
@@ -1525,20 +1528,20 @@ class Settings
         \check_ajax_referer('helios-admin', 'nonce');
         $id = isset($_POST['attachment_id']) ? \absint($_POST['attachment_id']) : 0;
         if (! $id || 'attachment' !== \get_post_type($id) || ! \current_user_can('edit_post', $id)) {
-            \wp_send_json_error(['message' => __('You cannot edit this image.', 'kirke-image-optimizer')], 403);
+            \wp_send_json_error(['message' => __('You cannot edit this image.', 'eidothea-image-optimizer')], 403);
         }
         $sample = $this->converter->quality_sample($id, [
             'lossless' => self::PRESETS['lossless'] + ['preset' => 'lossless', 'lossless' => true],
             'balanced' => self::PRESETS['balanced'] + ['preset' => 'balanced', 'lossless' => false],
         ]);
         if (! $sample) {
-            \wp_send_json_error(['message' => __('A safe preview is unavailable. Try again when the image is idle, or choose quality manually.', 'kirke-image-optimizer')], 409);
+            \wp_send_json_error(['message' => __('A safe preview is unavailable. Try again when the image is idle, or choose quality manually.', 'eidothea-image-optimizer')], 409);
         }
         $reasons = [
-            'alpha' => __('The sample has transparency. Start with Lossless to protect edges.', 'kirke-image-optimizer'),
-            'graphic' => __('The sample has flat areas or sharp edges. Start with Lossless for text and graphics.', 'kirke-image-optimizer'),
-            'photo' => __('The sample looks like a continuous-tone photo. Try Balanced and review fine detail.', 'kirke-image-optimizer'),
-            'uncertain' => __('The sample is inconclusive. Start with Lossless and review it before choosing.', 'kirke-image-optimizer'),
+            'alpha' => __('The sample has transparency. Start with Lossless to protect edges.', 'eidothea-image-optimizer'),
+            'graphic' => __('The sample has flat areas or sharp edges. Start with Lossless for text and graphics.', 'eidothea-image-optimizer'),
+            'photo' => __('The sample looks like a continuous-tone photo. Try Balanced and review fine detail.', 'eidothea-image-optimizer'),
+            'uncertain' => __('The sample is inconclusive. Start with Lossless and review it before choosing.', 'eidothea-image-optimizer'),
         ];
         \wp_send_json_success($sample + ['reason' => $reasons[$sample['trait']] ?? $reasons['uncertain']]);
     }
@@ -1548,7 +1551,7 @@ class Settings
         \check_ajax_referer('helios-admin', 'nonce');
         $id = isset($_POST['attachment_id']) ? \absint($_POST['attachment_id']) : 0;
         if (! $id || 'attachment' !== \get_post_type($id) || ! \current_user_can('edit_post', $id)) {
-            \wp_send_json_error(['message' => __('You cannot edit this image.', 'kirke-image-optimizer')], 403);
+            \wp_send_json_error(['message' => __('You cannot edit this image.', 'eidothea-image-optimizer')], 403);
         }
         $quality = self::parse_image_quality([
             'preset' => isset($_POST['preset']) ? \sanitize_key(\wp_unslash($_POST['preset'])) : '',
@@ -1557,12 +1560,12 @@ class Settings
             'avif' => isset($_POST['avif']) ? \sanitize_text_field(\wp_unslash($_POST['avif'])) : '',
         ]);
         if (null === $quality) {
-            \wp_send_json_error(['message' => __('Choose a preset or enter quality values within the displayed ranges.', 'kirke-image-optimizer')], 400);
+            \wp_send_json_error(['message' => __('Choose a preset or enter quality values within the displayed ranges.', 'eidothea-image-optimizer')], 400);
         }
         if (! $this->converter->save_image_quality($id, $quality)) {
-            \wp_send_json_error(['message' => __('Image quality could not be saved. Check for pending media work and try again.', 'kirke-image-optimizer')], 409);
+            \wp_send_json_error(['message' => __('Image quality could not be saved. Check for pending media work and try again.', 'eidothea-image-optimizer')], 409);
         }
-        \wp_send_json_success(['message' => __('Image quality saved. Optimize this image to apply it.', 'kirke-image-optimizer')]);
+        \wp_send_json_success(['message' => __('Image quality saved. Optimize this image to apply it.', 'eidothea-image-optimizer')]);
     }
 
     /** The owner compared both files and settled which one is the original. */
@@ -1588,7 +1591,7 @@ class Settings
         // The choice itself is what was asked for; the panel tells how optimizing went.
         $done
             ? \wp_send_json_success($data)
-            : \wp_send_json_error($data + ['message' => '' !== $reason ? $reason : __('Kirke could not optimize this attachment.', 'kirke-image-optimizer')], 409);
+            : \wp_send_json_error($data + ['message' => '' !== $reason ? $reason : __('Eidothea could not optimize this attachment.', 'eidothea-image-optimizer')], 409);
     }
 
     private function render_choice(int $attachmentId): string
@@ -1613,22 +1616,22 @@ class Settings
         $figure = static function (string $title, string $url, array $side, string $action) use ($facts): string {
             return sprintf('<figure><img src="%1$s" alt="" loading="lazy" /><figcaption><strong>%2$s</strong><span>%3$s</span></figcaption>%4$s</figure>', \esc_url($url), \esc_html($title), \esc_html($facts($side)), $action);
         };
-        $title = __('Which image is the correct one?', 'kirke-image-optimizer');
-        $hint = __('Choose one and Kirke optimizes it right away.', 'kirke-image-optimizer');
+        $title = __('Which image is the correct one?', 'eidothea-image-optimizer');
+        $hint = __('Choose one and Eidothea optimizes it right away.', 'eidothea-image-optimizer');
         $html = '';
         if (isset($choice['older'])) {
             $url = \add_query_arg('helios', \substr((string) $choice['current']['hash'], 0, 8), (string) \wp_get_attachment_url($attachmentId));
             $html .= '<div class="helios-choose__pair">'
-                . $figure(__('Current image', 'kirke-image-optimizer'), $url, $choice['current'], $button('current', __('Keep and optimize', 'kirke-image-optimizer')))
-                . $figure(__('Older file', 'kirke-image-optimizer'), Backup_Access::image_url($attachmentId, true), $choice['older'], empty($choice['interchangeable']) ? '<p>' . \esc_html(Converter::reason_label('choice_shape')) . '</p>' : $button('older', __('Use and optimize', 'kirke-image-optimizer')))
+                . $figure(__('Current image', 'eidothea-image-optimizer'), $url, $choice['current'], $button('current', __('Keep and optimize', 'eidothea-image-optimizer')))
+                . $figure(__('Older file', 'eidothea-image-optimizer'), Backup_Access::image_url($attachmentId, true), $choice['older'], empty($choice['interchangeable']) ? '<p>' . \esc_html(Converter::reason_label('choice_shape')) . '</p>' : $button('older', __('Use and optimize', 'eidothea-image-optimizer')))
                 . '</div>';
         } else {
-            $title = __('Some thumbnails have an older file', 'kirke-image-optimizer');
-            $hint = __('The thumbnails in use are kept.', 'kirke-image-optimizer');
-            $html .= '<p>' . $button('current', __('Keep thumbnails and optimize', 'kirke-image-optimizer')) . '</p>';
+            $title = __('Some thumbnails have an older file', 'eidothea-image-optimizer');
+            $hint = __('The thumbnails in use are kept.', 'eidothea-image-optimizer');
+            $html .= '<p>' . $button('current', __('Keep thumbnails and optimize', 'eidothea-image-optimizer')) . '</p>';
         }
 
-        return '<div class="helios-choose" role="group" aria-label="' . \esc_attr($title) . '"><p class="helios-media-note">' . \esc_html(Converter::reason_label('backup_unknown')) . '</p><p class="helios-choose__title">' . \esc_html($title) . '</p><p>' . \esc_html($hint) . '</p>' . $html . '<p>' . \esc_html__('Nothing is deleted. The other file is kept in the same folder under another name.', 'kirke-image-optimizer') . '</p></div>';
+        return '<div class="helios-choose" role="group" aria-label="' . \esc_attr($title) . '"><p class="helios-media-note">' . \esc_html(Converter::reason_label('backup_unknown')) . '</p><p class="helios-choose__title">' . \esc_html($title) . '</p><p>' . \esc_html($hint) . '</p>' . $html . '<p>' . \esc_html__('Nothing is deleted. The other file is kept in the same folder under another name.', 'eidothea-image-optimizer') . '</p></div>';
     }
 
     /** Deletes one page of old backups per request; the browser continues until nothing is left. */
@@ -1641,7 +1644,7 @@ class Settings
         // phpcs:enable
         // An empty or partial value must never be read as zero, which means every backup.
         if (! \ctype_digit($days) || (int) $days > 3650) {
-            \wp_send_json_error(['message' => __('Enter a number of days between 0 and 3650.', 'kirke-image-optimizer')], 400);
+            \wp_send_json_error(['message' => __('Enter a number of days between 0 and 3650.', 'eidothea-image-optimizer')], 400);
         }
         $days = (int) $days;
         $ids = $this->find_backup_ids($after, 20);
@@ -1669,7 +1672,7 @@ class Settings
     private function get_backup_text(int $bytes): string
     {
         /* translators: %s: total size of backups. */
-        return sprintf(__('Backups use about %s. They are what makes exact restore possible.', 'kirke-image-optimizer'), $this->format_bytes($bytes));
+        return sprintf(__('Backups use about %s. They are what makes exact restore possible.', 'eidothea-image-optimizer'), $this->format_bytes($bytes));
     }
 
     private function format_bytes(int $bytes): string
@@ -1694,13 +1697,13 @@ class Settings
         $attachmentId = isset($_POST['attachment_id']) ? (int) $_POST['attachment_id'] : 0;
 
         if (! $attachmentId) {
-            \wp_send_json_error(['message' => __('Missing attachment id.', 'kirke-image-optimizer')], 400);
+            \wp_send_json_error(['message' => __('Missing attachment id.', 'eidothea-image-optimizer')], 400);
         }
 
         $success = $this->converter->restore_attachment($attachmentId);
 
         if (! $success) {
-            \wp_send_json_error(['message' => __('Kirke could not restore the original image.', 'kirke-image-optimizer')], 500);
+            \wp_send_json_error(['message' => __('Eidothea could not restore the original image.', 'eidothea-image-optimizer')], 500);
         }
 
         \wp_send_json_success(
@@ -1807,13 +1810,13 @@ class Settings
         <div class="helios-card helios-attention">
             <div class="helios-attention__head">
                 <?php /* translators: %s: number of images. */ ?>
-                <h2><?php echo \esc_html(sprintf(_n('%s image needs attention', '%s images need attention', $total, 'kirke-image-optimizer'), \number_format_i18n($total))); ?></h2>
-                <button type="button" class="button button-secondary" data-helios-bulk-retry><?php \esc_html_e('Try again', 'kirke-image-optimizer'); ?></button>
+                <h2><?php echo \esc_html(sprintf(_n('%s image needs attention', '%s images need attention', $total, 'eidothea-image-optimizer'), \number_format_i18n($total))); ?></h2>
+                <button type="button" class="button button-secondary" data-helios-bulk-retry><?php \esc_html_e('Try again', 'eidothea-image-optimizer'); ?></button>
             </div>
             <?php foreach ($groups as $reason => $ids) : ?>
-                <p><?php echo \esc_html(Converter::reason_label($reason) ?: __('Kirke could not optimize these images.', 'kirke-image-optimizer')); ?></p>
+                <p><?php echo \esc_html(Converter::reason_label($reason) ?: __('Eidothea could not optimize these images.', 'eidothea-image-optimizer')); ?></p>
                 <?php if ('backup_unknown' === $reason) : ?>
-                    <p><?php \esc_html_e('Open an image, compare the files, then choose which to keep. Neither file is deleted.', 'kirke-image-optimizer'); ?></p>
+                    <p><?php \esc_html_e('Open an image, compare the files, then choose which to keep. Neither file is deleted.', 'eidothea-image-optimizer'); ?></p>
                 <?php endif; ?>
                 <ul>
                     <?php foreach ($ids as $id) : ?>
@@ -1822,14 +1825,14 @@ class Settings
                                 <?php echo \wp_get_attachment_image($id, [48, 48], false, ['alt' => '', 'loading' => 'lazy']); ?>
                                 <span><?php echo \esc_html(\wp_basename((string) \get_attached_file($id)) ?: '#' . $id); ?></span>
                             </a>
-                            <a class="button button-secondary" href="<?php echo \esc_url(Replacement::url($id)); ?>"><?php \esc_html_e('Replace image', 'kirke-image-optimizer'); ?></a>
+                            <a class="button button-secondary" href="<?php echo \esc_url(Replacement::url($id)); ?>"><?php \esc_html_e('Replace image', 'eidothea-image-optimizer'); ?></a>
                         </li>
                     <?php endforeach; ?>
                 </ul>
             <?php endforeach; ?>
             <?php if ($total > \count($rows)) : ?>
                 <?php /* translators: %s: number of images not listed. */ ?>
-                <p><?php echo \esc_html(sprintf(__('And %s more.', 'kirke-image-optimizer'), \number_format_i18n($total - \count($rows)))); ?></p>
+                <p><?php echo \esc_html(sprintf(__('And %s more.', 'eidothea-image-optimizer'), \number_format_i18n($total - \count($rows)))); ?></p>
             <?php endif; ?>
         </div>
         <?php
@@ -1906,7 +1909,7 @@ class Settings
     private function authorize_ajax(): void
     {
         if (! \current_user_can('manage_options')) {
-            \wp_send_json_error(['message' => __('You do not have permission to manage Kirke.', 'kirke-image-optimizer')], 403);
+            \wp_send_json_error(['message' => __('You do not have permission to manage Eidothea.', 'eidothea-image-optimizer')], 403);
         }
 
         \check_ajax_referer('helios-admin', 'nonce');
@@ -2002,12 +2005,12 @@ class Settings
             if ($next > $now && $next === (int) ($state['memory_until'] ?? 0)) {
                 $phase = 'memory_wait';
                 /* translators: %s: next attempt in site-local time. */
-                $summary = \sprintf(__('Server memory is low. Kirke will try again at %s (site time).', 'kirke-image-optimizer'), \wp_date('Y-m-d H:i:s', $next));
+                $summary = \sprintf(__('Server memory is low. Eidothea will try again at %s (site time).', 'eidothea-image-optimizer'), \wp_date('Y-m-d H:i:s', $next));
             } elseif (!$gate['allowed']) {
                 $phase = 'scheduled_wait';
             } elseif ((!$scheduled && $now - (int) ($state['started_at'] ?? 0) > 120) || ($scheduled && $scheduled < $now - 120)) {
                 $phase = 'cron_delayed';
-                $summary = __('WordPress background processing is late. Keep this page open to continue the queue.', 'kirke-image-optimizer');
+                $summary = __('WordPress background processing is late. Keep this page open to continue the queue.', 'eidothea-image-optimizer');
             }
         }
 
@@ -2017,7 +2020,7 @@ class Settings
             'lastProgressAt'  => (int) ($state['last_progress_at'] ?? 0),
             'lastProgressText' => empty($state['last_progress_at']) ? '' : \sprintf(
                 /* translators: %s: last completed work in site-local time. */
-                __('Last progress at %s (site time).', 'kirke-image-optimizer'),
+                __('Last progress at %s (site time).', 'eidothea-image-optimizer'),
                 \wp_date('Y-m-d H:i:s', (int) $state['last_progress_at'])
             ),
             'nextRunAt'       => 'running' === $status ? \max($scheduled, $next) : 0,
@@ -2082,25 +2085,25 @@ class Settings
     {
         $status = (string) ($state['status'] ?? 'idle');
         if ('running' === $status) {
-            return __('Optimizing your images', 'kirke-image-optimizer');
+            return __('Optimizing your images', 'eidothea-image-optimizer');
         }
         if ('paused' === $status) {
-            return __('Optimization is paused', 'kirke-image-optimizer');
+            return __('Optimization is paused', 'eidothea-image-optimizer');
         }
         $pending = (int) $counts['pending'];
         if (0 === (int) $counts['total']) {
-            return __('Add your first image', 'kirke-image-optimizer');
+            return __('Add your first image', 'eidothea-image-optimizer');
         }
         if (0 === $pending && empty($counts['migration_skipped'])) {
-            return __('Every image is up to date', 'kirke-image-optimizer');
+            return __('Every image is up to date', 'eidothea-image-optimizer');
         }
         $remaining = $this->get_remaining($counts);
         if (0 === $remaining) {
-            return __('Nothing left to optimize', 'kirke-image-optimizer');
+            return __('Nothing left to optimize', 'eidothea-image-optimizer');
         }
 
         /* translators: %s: number of images. */
-        return sprintf(_n('%s image to optimize', '%s images to optimize', $remaining, 'kirke-image-optimizer'), \number_format_i18n($remaining));
+        return sprintf(_n('%s image to optimize', '%s images to optimize', $remaining, 'eidothea-image-optimizer'), \number_format_i18n($remaining));
     }
 
     /**
@@ -2130,46 +2133,46 @@ class Settings
     {
         if ('running' === $state['status'] && !Queue_Policy::status()['allowed']) {
             /* translators: %s: next allowed site-local queue timestamp. */
-            return \sprintf(__('Queue waiting until %s (site time). Explicit single-image actions remain available.', 'kirke-image-optimizer'), \wp_date('Y-m-d H:i:s', Queue_Policy::status()['next']));
+            return \sprintf(__('Queue waiting until %s (site time). Explicit single-image actions remain available.', 'eidothea-image-optimizer'), \wp_date('Y-m-d H:i:s', Queue_Policy::status()['next']));
         }
         $status = (string) ($state['status'] ?? 'idle');
         if ('paused' === $status) {
-            return __('The queue is paused and can continue from the current position.', 'kirke-image-optimizer');
+            return __('The queue is paused and can continue from the current position.', 'eidothea-image-optimizer');
         }
         if ('running' === $status) {
-            return __('You can close this page. Kirke continues in the background.', 'kirke-image-optimizer');
+            return __('You can close this page. Eidothea continues in the background.', 'eidothea-image-optimizer');
         }
         $pending = (int) $counts['pending'];
         if (0 === (int) $counts['total']) {
-            return __('Your library has no JPEG, PNG or WebP images yet.', 'kirke-image-optimizer');
+            return __('Your library has no JPEG, PNG or WebP images yet.', 'eidothea-image-optimizer');
         }
         $remaining = $this->get_remaining($counts);
         if ($pending > 0 && 0 === $remaining) {
-            return __('The other images are up to date. See below what needs you.', 'kirke-image-optimizer');
+            return __('The other images are up to date. See below what needs you.', 'eidothea-image-optimizer');
         }
         if ((int) ($state['total'] ?? 0) > 0 && ('completed-with-errors' === $status || 0 === $pending)) {
             return sprintf(
                 /* translators: 1: optimized image count, 2: unchanged image count, 3: error count. */
-                __('Finished %1$d images, %2$d left unchanged, %3$d errors.', 'kirke-image-optimizer'),
+                __('Finished %1$d images, %2$d left unchanged, %3$d errors.', 'eidothea-image-optimizer'),
                 (int) ($state['success'] ?? 0) - (int) ($state['skipped'] ?? 0),
                 (int) ($state['skipped'] ?? 0),
                 (int) ($state['errors_total'] ?? 0)
             );
         }
         if (0 === $pending) {
-            return __('New uploads follow your settings.', 'kirke-image-optimizer');
+            return __('New uploads follow your settings.', 'eidothea-image-optimizer');
         }
         $outdated = (int) $counts['outdated'];
         $new = \max(0, $remaining - $outdated);
         if (0 === $outdated) {
-            return __('They have not been optimized yet.', 'kirke-image-optimizer');
+            return __('They have not been optimized yet.', 'eidothea-image-optimizer');
         }
         if (0 === $new) {
-            return __('They were optimized with earlier settings.', 'kirke-image-optimizer');
+            return __('They were optimized with earlier settings.', 'eidothea-image-optimizer');
         }
 
         /* translators: 1: images never optimized, 2: images optimized with earlier settings. */
-        return sprintf(__('New: %1$s. Optimized with earlier settings: %2$s.', 'kirke-image-optimizer'), \number_format_i18n($new), \number_format_i18n($outdated));
+        return sprintf(__('New: %1$s. Optimized with earlier settings: %2$s.', 'eidothea-image-optimizer'), \number_format_i18n($new), \number_format_i18n($outdated));
     }
 
     /**
@@ -2179,7 +2182,7 @@ class Settings
     {
         return sprintf(
             /* translators: 1: processed image count, 2: total image count. */
-            __('%1$d of %2$d processed', 'kirke-image-optimizer'),
+            __('%1$d of %2$d processed', 'eidothea-image-optimizer'),
             (int) ($state['processed'] ?? 0),
             (int) ($state['total'] ?? 0)
         );
@@ -2193,7 +2196,7 @@ class Settings
         $errors = (int) ($state['errors_total'] ?? 0);
 
         /* translators: %d: error count. */
-        return sprintf(_n('%d error', '%d errors', $errors, 'kirke-image-optimizer'), $errors);
+        return sprintf(_n('%d error', '%d errors', $errors, 'eidothea-image-optimizer'), $errors);
     }
 
     private function render_image_quality(int $id): string
@@ -2202,19 +2205,19 @@ class Settings
         $saved = self::image_quality($id);
         $effective = self::encoding($id);
         $presets = [
-            'inherit' => __('Use global settings', 'kirke-image-optimizer'),
-            'balanced' => __('Balanced', 'kirke-image-optimizer'),
-            'maximum' => __('Maximum savings', 'kirke-image-optimizer'),
-            'lossless' => __('Lossless', 'kirke-image-optimizer'),
-            'custom' => __('Custom quality', 'kirke-image-optimizer'),
+            'inherit' => __('Use global settings', 'eidothea-image-optimizer'),
+            'balanced' => __('Balanced', 'eidothea-image-optimizer'),
+            'maximum' => __('Maximum savings', 'eidothea-image-optimizer'),
+            'lossless' => __('Lossless', 'eidothea-image-optimizer'),
+            'custom' => __('Custom quality', 'eidothea-image-optimizer'),
         ];
         \ob_start();
         ?>
         <details class="helios-compare helios-image-quality" data-helios-image-quality>
-            <summary><?php \esc_html_e('Quality for this image', 'kirke-image-optimizer'); ?></summary>
+            <summary><?php \esc_html_e('Quality for this image', 'eidothea-image-optimizer'); ?></summary>
             <div class="helios-compare__controls">
-                <p><?php \esc_html_e('Applies to this image and its included thumbnails the next time it is optimized. This setting stays with the image if you replace its file.', 'kirke-image-optimizer'); ?></p>
-                <label><?php \esc_html_e('Compression', 'kirke-image-optimizer'); ?>
+                <p><?php \esc_html_e('Applies to this image and its included thumbnails the next time it is optimized. This setting stays with the image if you replace its file.', 'eidothea-image-optimizer'); ?></p>
+                <label><?php \esc_html_e('Compression', 'eidothea-image-optimizer'); ?>
                     <select data-helios-quality-preset>
                     <?php foreach ($presets as $key => $label) : ?>
                         <option value="<?php echo \esc_attr($key); ?>" <?php \selected($saved['preset'] ?? 'inherit', $key); ?>><?php echo \esc_html($label); ?></option>
@@ -2222,23 +2225,23 @@ class Settings
                     </select>
                 </label>
                 <div data-helios-quality-fields <?php echo 'custom' === ($saved['preset'] ?? '') ? '' : 'hidden'; ?>>
-                <?php foreach (['jpeg' => [__('JPEG quality', 'kirke-image-optimizer'), 60, 90], 'webp' => [__('WebP quality', 'kirke-image-optimizer'), 50, 95], 'avif' => [__('AVIF quality', 'kirke-image-optimizer'), 30, 85]] as $key => [$label, $min, $max]) : ?>
+                <?php foreach (['jpeg' => [__('JPEG quality', 'eidothea-image-optimizer'), 60, 90], 'webp' => [__('WebP quality', 'eidothea-image-optimizer'), 50, 95], 'avif' => [__('AVIF quality', 'eidothea-image-optimizer'), 30, 85]] as $key => [$label, $min, $max]) : ?>
                     <label><?php echo \esc_html($label); ?>
                         <input type="number" min="<?php echo \esc_attr((string) $min); ?>" max="<?php echo \esc_attr((string) $max); ?>" data-helios-quality-value="<?php echo \esc_attr($key); ?>" value="<?php echo \esc_attr((string) \max($min, \min($max, $effective[$key]))); ?>" />
                     </label>
                 <?php endforeach; ?>
                 </div>
-                <button class="button" type="button" data-helios-save-quality="<?php echo \esc_attr((string) $id); ?>"><?php \esc_html_e('Save image quality', 'kirke-image-optimizer'); ?></button>
+                <button class="button" type="button" data-helios-save-quality="<?php echo \esc_attr((string) $id); ?>"><?php \esc_html_e('Save image quality', 'eidothea-image-optimizer'); ?></button>
                 <span data-helios-quality-status role="status"></span>
-                <p><?php \esc_html_e('Generate a private preview to see a suggested preset before saving.', 'kirke-image-optimizer'); ?></p>
-                <button class="button" type="button" data-helios-quality-sample="<?php echo \esc_attr((string) $id); ?>"><?php \esc_html_e('Preview suggested quality', 'kirke-image-optimizer'); ?></button>
+                <p><?php \esc_html_e('Generate a private preview to see a suggested preset before saving.', 'eidothea-image-optimizer'); ?></p>
+                <button class="button" type="button" data-helios-quality-sample="<?php echo \esc_attr((string) $id); ?>"><?php \esc_html_e('Preview suggested quality', 'eidothea-image-optimizer'); ?></button>
                 <div data-helios-quality-example hidden>
                     <p data-helios-sample-status role="status"></p>
                     <div class="helios-quality-sample" data-helios-sample-images hidden>
-                        <figure><img data-helios-sample-original alt="<?php \esc_attr_e('Original', 'kirke-image-optimizer'); ?>" /><figcaption><?php \esc_html_e('Original', 'kirke-image-optimizer'); ?></figcaption></figure>
-                        <figure><img data-helios-sample-output alt="<?php \esc_attr_e('Suggested compression', 'kirke-image-optimizer'); ?>" /><figcaption><?php \esc_html_e('Suggested compression', 'kirke-image-optimizer'); ?></figcaption></figure>
+                        <figure><img data-helios-sample-original alt="<?php \esc_attr_e('Original', 'eidothea-image-optimizer'); ?>" /><figcaption><?php \esc_html_e('Original', 'eidothea-image-optimizer'); ?></figcaption></figure>
+                        <figure><img data-helios-sample-output alt="<?php \esc_attr_e('Suggested compression', 'eidothea-image-optimizer'); ?>" /><figcaption><?php \esc_html_e('Suggested compression', 'eidothea-image-optimizer'); ?></figcaption></figure>
                     </div>
-                    <button class="button" type="button" data-helios-select-suggestion hidden><?php \esc_html_e('Select this preset', 'kirke-image-optimizer'); ?></button>
+                    <button class="button" type="button" data-helios-select-suggestion hidden><?php \esc_html_e('Select this preset', 'eidothea-image-optimizer'); ?></button>
                 </div>
             </div>
         </details>
@@ -2250,22 +2253,22 @@ class Settings
     {
         if (! \current_user_can('edit_post', $id)) return '';
         $labels = [
-            'original' => __('Original', 'kirke-image-optimizer'),
-            'current' => __('Current JPEG, PNG or WebP', 'kirke-image-optimizer'),
-            'webp' => __('WebP copy', 'kirke-image-optimizer'),
-            'avif' => __('AVIF copy', 'kirke-image-optimizer'),
+            'original' => __('Original', 'eidothea-image-optimizer'),
+            'current' => __('Current JPEG, PNG or WebP', 'eidothea-image-optimizer'),
+            'webp' => __('WebP copy', 'eidothea-image-optimizer'),
+            'avif' => __('AVIF copy', 'eidothea-image-optimizer'),
         ];
         \ob_start();
         ?>
         <details class="helios-compare" data-helios-visual-compare="<?php echo \esc_attr((string) $id); ?>">
-            <summary><?php \esc_html_e('Compare image formats', 'kirke-image-optimizer'); ?></summary>
+            <summary><?php \esc_html_e('Compare image formats', 'eidothea-image-optimizer'); ?></summary>
             <div class="helios-compare__controls">
-                <p><?php \esc_html_e('Compare two available files. The preview loads files up to 16 MB and keeps their original pixels.', 'kirke-image-optimizer'); ?></p>
+                <p><?php \esc_html_e('Compare two available files. The preview loads files up to 16 MB and keeps their original pixels.', 'eidothea-image-optimizer'); ?></p>
                 <p data-helios-compare-status role="status"></p>
             </div>
             <div data-helios-compare-tools hidden>
                 <div class="helios-compare__controls">
-                    <?php foreach (['left' => __('Left image', 'kirke-image-optimizer'), 'right' => __('Right image', 'kirke-image-optimizer')] as $side => $label) : ?>
+                    <?php foreach (['left' => __('Left image', 'eidothea-image-optimizer'), 'right' => __('Right image', 'eidothea-image-optimizer')] as $side => $label) : ?>
                         <label><?php echo \esc_html($label); ?>
                             <select data-helios-compare-side="<?php echo \esc_attr($side); ?>">
                                 <?php foreach ($labels as $key => $formatLabel) : ?>
@@ -2280,10 +2283,10 @@ class Settings
                     <div class="helios-compare__after"><img data-helios-compare-image="right" alt="" /></div>
                 </div>
                 <div class="helios-compare__controls">
-                    <label><?php \esc_html_e('Comparison divider', 'kirke-image-optimizer'); ?><input type="range" min="0" max="100" value="50" data-helios-compare-range="split" /></label>
-                    <label><?php \esc_html_e('Zoom', 'kirke-image-optimizer'); ?><input type="range" min="100" max="400" value="100" step="25" data-helios-compare-range="zoom" /></label>
-                    <label><?php \esc_html_e('Horizontal pan', 'kirke-image-optimizer'); ?><input type="range" min="0" max="100" value="50" data-helios-compare-range="x" /></label>
-                    <label><?php \esc_html_e('Vertical pan', 'kirke-image-optimizer'); ?><input type="range" min="0" max="100" value="50" data-helios-compare-range="y" /></label>
+                    <label><?php \esc_html_e('Comparison divider', 'eidothea-image-optimizer'); ?><input type="range" min="0" max="100" value="50" data-helios-compare-range="split" /></label>
+                    <label><?php \esc_html_e('Zoom', 'eidothea-image-optimizer'); ?><input type="range" min="100" max="400" value="100" step="25" data-helios-compare-range="zoom" /></label>
+                    <label><?php \esc_html_e('Horizontal pan', 'eidothea-image-optimizer'); ?><input type="range" min="0" max="100" value="50" data-helios-compare-range="x" /></label>
+                    <label><?php \esc_html_e('Vertical pan', 'eidothea-image-optimizer'); ?><input type="range" min="0" max="100" value="50" data-helios-compare-range="y" /></label>
                 </div>
             </div>
         </details>
@@ -2295,25 +2298,25 @@ class Settings
     {
         $status = Backup_Access::status();
         if ('protected' === $status || ('unreachable' === $status && Backup_Access::confirmed())) {
-            echo '<p class="helios-ok"><span class="dashicons dashicons-lock" aria-hidden="true"></span> ' . \esc_html__('Visitors cannot open the originals.', 'kirke-image-optimizer') . '</p>';
+            echo '<p class="helios-ok"><span class="dashicons dashicons-lock" aria-hidden="true"></span> ' . \esc_html__('Visitors cannot open the originals.', 'eidothea-image-optimizer') . '</p>';
             return;
         }
         ?>
         <div class="notice notice-warning inline"><p>
             <?php
             echo 'exposed' === $status || 'broken' === $status
-                ? \esc_html__('Original backups are publicly accessible, including location data. Ask your host to protect them.', 'kirke-image-optimizer')
-                : \esc_html__('Backup privacy could not be verified. Ask your host to check access and apply the rule below.', 'kirke-image-optimizer');
+                ? \esc_html__('Original backups are publicly accessible, including location data. Ask your host to protect them.', 'eidothea-image-optimizer')
+                : \esc_html__('Backup privacy could not be verified. Ask your host to check access and apply the rule below.', 'eidothea-image-optimizer');
             ?>
         </p></div>
         <ol class="helios-steps">
-            <li><?php \esc_html_e('Send the protection rule below to your host.', 'kirke-image-optimizer'); ?></li>
-            <li><?php \esc_html_e('After they apply it, click Check again.', 'kirke-image-optimizer'); ?></li>
+            <li><?php \esc_html_e('Send the protection rule below to your host.', 'eidothea-image-optimizer'); ?></li>
+            <li><?php \esc_html_e('After they apply it, click Check again.', 'eidothea-image-optimizer'); ?></li>
         </ol>
-        <details class="helios-help"><summary><?php \esc_html_e('Protection rule for your host', 'kirke-image-optimizer'); ?></summary>
-        <?php $this->render_code(Backup_Access::manual_rule(), __('Server rule that protects the originals', 'kirke-image-optimizer'), 6); ?>
+        <details class="helios-help"><summary><?php \esc_html_e('Protection rule for your host', 'eidothea-image-optimizer'); ?></summary>
+        <?php $this->render_code(Backup_Access::manual_rule(), __('Server rule that protects the originals', 'eidothea-image-optimizer'), 6); ?>
         </details>
-        <button type="button" class="button button-secondary" data-helios-check-access><?php \esc_html_e('Check again', 'kirke-image-optimizer'); ?></button>
+        <button type="button" class="button button-secondary" data-helios-check-access><?php \esc_html_e('Check again', 'eidothea-image-optimizer'); ?></button>
         <?php
     }
 
@@ -2324,7 +2327,7 @@ class Settings
     private function render_welcome(array $capabilities, array $options, bool $firstRun): void
     {
         if ('None' === $capabilities['engine']) {
-            echo '<p class="helios-queue__note">' . \esc_html__('This server has no image library. Ask your host to enable Imagick or GD, then come back.', 'kirke-image-optimizer') . '</p>';
+            echo '<p class="helios-queue__note">' . \esc_html__('This server has no image library. Ask your host to enable Imagick or GD, then come back.', 'eidothea-image-optimizer') . '</p>';
             return;
         }
         $missing = [];
@@ -2335,11 +2338,11 @@ class Settings
         }
         // Only promise a revert when backups are really kept.
         $notes = [empty($options['keep_original'])
-            ? __('Original files stay unchanged.', 'kirke-image-optimizer')
-            : __('Backups are kept for restoring originals.', 'kirke-image-optimizer')];
+            ? __('Original files stay unchanged.', 'eidothea-image-optimizer')
+            : __('Backups are kept for restoring originals.', 'eidothea-image-optimizer')];
         if ($firstRun && [] !== $missing) {
             /* translators: %s: comma separated list of missing server features. */
-            $notes[] = sprintf(__('Kirke works here. For the best results, ask your host to enable: %s.', 'kirke-image-optimizer'), \implode(', ', $missing));
+            $notes[] = sprintf(__('Eidothea works here. For the best results, ask your host to enable: %s.', 'eidothea-image-optimizer'), \implode(', ', $missing));
         }
         echo '<p class="helios-queue__note">' . \esc_html(\implode(' ', $notes)) . '</p>';
     }
@@ -2350,43 +2353,43 @@ class Settings
         $problem = '' !== Converter::reason_label((string) \get_post_meta($attachmentId, Converter::ERROR_META_KEY, true));
         $interrupted = $this->converter->restore_interrupted($attachmentId);
         if ($interrupted) {
-            [$tone, $state] = ['warning', __('Restore interrupted', 'kirke-image-optimizer')];
+            [$tone, $state] = ['warning', __('Restore interrupted', 'eidothea-image-optimizer')];
         } elseif ([] === $report) {
-            [$tone, $state] = $problem ? ['warning', __('Left unchanged', 'kirke-image-optimizer')] : ['idle', __('Not optimized yet', 'kirke-image-optimizer')];
+            [$tone, $state] = $problem ? ['warning', __('Left unchanged', 'eidothea-image-optimizer')] : ['idle', __('Not optimized yet', 'eidothea-image-optimizer')];
         } else {
-            [$tone, $state] = $problem ? ['warning', __('Partly optimized', 'kirke-image-optimizer')] : ['good', __('Optimized', 'kirke-image-optimizer')];
+            [$tone, $state] = $problem ? ['warning', __('Partly optimized', 'eidothea-image-optimizer')] : ['good', __('Optimized', 'eidothea-image-optimizer')];
         }
 
         $actions = '';
         $choice = '';
         if (\current_user_can('manage_options')) { // The actions are refused for everyone else.
             $first = [] === $report && ! $problem && ! $interrupted;
-            $replace = '<a class="button button-secondary" href="' . \esc_url(Replacement::url($attachmentId)) . '">' . \esc_html__('Replace image', 'kirke-image-optimizer') . '</a>';
+            $replace = '<a class="button button-secondary" href="' . \esc_url(Replacement::url($attachmentId)) . '">' . \esc_html__('Replace image', 'eidothea-image-optimizer') . '</a>';
             $choice = $this->render_choice($attachmentId);
             // Trying again cannot succeed while the owner has not chosen.
             $actions = '' !== $choice ? '' : sprintf(
                 '<button type="button" class="button %1$s" data-helios-optimize-row data-attachment-id="%2$d">%3$s</button>',
                 $first ? 'button-primary' : 'button-secondary',
                 $attachmentId,
-                $first ? \esc_html__('Optimize image', 'kirke-image-optimizer') : ($problem ? \esc_html__('Try again', 'kirke-image-optimizer') : \esc_html__('Optimize again', 'kirke-image-optimizer'))
+                $first ? \esc_html__('Optimize image', 'eidothea-image-optimizer') : ($problem ? \esc_html__('Try again', 'eidothea-image-optimizer') : \esc_html__('Optimize again', 'eidothea-image-optimizer'))
             );
             if (! $first && $this->converter->has_backup($attachmentId) && !Existing_Resize::marked($attachmentId)) { // A restored image is already the original.
                 $actions .= sprintf(
                     '<button type="button" class="button button-secondary" data-helios-restore-row data-attachment-id="%1$d">%2$s</button>',
                     $attachmentId,
-                    \esc_html__('Revert to original', 'kirke-image-optimizer')
+                    \esc_html__('Revert to original', 'eidothea-image-optimizer')
                 );
             }
             if (Existing_Resize::permitted($attachmentId)) {
                 $actions .= '<a class="button button-secondary" href="' . \esc_url(Existing_Resize_Admin::url([$attachmentId])) . '">'
-                    . \esc_html(Existing_Resize::marked($attachmentId) ? __('Restore previous dimensions', 'kirke-image-optimizer') : __('Resize existing images', 'kirke-image-optimizer')) . '</a>';
+                    . \esc_html(Existing_Resize::marked($attachmentId) ? __('Restore previous dimensions', 'eidothea-image-optimizer') : __('Resize existing images', 'eidothea-image-optimizer')) . '</a>';
             }
             $sizes = Responsive_Cleanup::has_sizes($attachmentId)
-                ? '<a class="button button-secondary" href="' . \esc_url(Responsive_Cleanup::url($attachmentId)) . '">' . \esc_html__('Manage added image sizes', 'kirke-image-optimizer') . '</a>'
+                ? '<a class="button button-secondary" href="' . \esc_url(Responsive_Cleanup::url($attachmentId)) . '">' . \esc_html__('Manage added image sizes', 'eidothea-image-optimizer') . '</a>'
                 : '';
             if (\class_exists(Library_Review::class)) {
                 $actions .= '<a class="button button-secondary" href="' . \esc_url(Library_Review::url(['library_view' => 'history', 'library_attachment' => $attachmentId]))
-                    . '">' . \esc_html__('View history', 'kirke-image-optimizer') . '</a>';
+                    . '">' . \esc_html__('View history', 'eidothea-image-optimizer') . '</a>';
             }
             $actions = '<div class="helios-panel__actions">' . $actions . $replace . $sizes . '</div>';
         }

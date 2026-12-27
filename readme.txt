@@ -1,10 +1,10 @@
-=== Kirke Image Optimizer ===
+=== Eidothea Image Optimizer ===
 Contributors: johnpapast
 Tags: image optimization, webp, avif, compress images, performance
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.18.8
+Stable tag: 1.18.14
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,16 +12,16 @@ Compress images and serve WebP and AVIF from your own server. No account needed.
 
 == Description ==
 
-Kirke Image Optimizer was previously called Helios Image Optimizer. Existing settings, backups, and image URLs carry over when you update.
+Eidothea Image Optimizer was previously named Kirke and Helios Image Optimizer. To switch, deactivate the older plugin and activate Eidothea. The same settings, backups, and image URLs carry over.
 
-Kirke makes the images on your site smaller without sending them anywhere. Everything runs on your own server, so there is no account, no API key, no monthly quota and no size limit set by a subscription.
+Eidothea makes the images on your site smaller without sending them anywhere. Everything runs on your own server, so there is no account, no API key, no monthly quota and no size limit set by a subscription.
 
-= What it does =
+= Image optimization and delivery =
 
 * Compresses JPEG, PNG and WebP files. A file is replaced only when the result is smaller.
 * Creates WebP and AVIF copies with compatible image fallbacks.
 * Works with WordPress images, WooCommerce galleries and variations, and page builders such as Elementor.
-* Optimizes new uploads in the background and existing images in bulk. You can close the page.
+* Optimizes new uploads in the background and existing images in bulk, with a time limit per image. Large images that exceed the limit can be replaced from the Media Library.
 * Keeps a verified original and restores it byte for byte.
 * Preserves wide-gamut colour profiles when the selected format is supported by Imagick.
 * Removes its backups and copies when you delete an image.
@@ -29,62 +29,64 @@ Kirke makes the images on your site smaller without sending them anywhere. Every
 = Control =
 
 * Lossless, balanced, maximum or custom quality.
-* Before and after comparison for every image.
+* Compare the source and a temporary optimized sample before choosing settings.
+* Inspect what your signed-in browser loaded and compare it with a separate public HTTP sample.
 * Exclude thumbnail sizes, folders or single files.
 * Picture tags, Apache rules, nginx rules, or file creation only.
 * Bulk actions in the Media Library, Site Health checks and WP-CLI commands.
 * Redacted support report with an administrator preview and local download.
-* Explicitly allowed image folders under wp-content on single-site WordPress, with private original backups in the database.
 
 = What it does not do =
 
-Kirke has no CDN and no cloud service. Supported GIF animations can get a smaller WebP copy. Kirke can compress animated WebP with an original backup. It verifies every frame and keeps unsupported animations, CMYK images and EXIF-rotated JPEG originals unchanged. Network filesystems and plugins that move media to remote storage are not supported.
+Eidothea has no CDN and no cloud service. Supported GIF animations can get a smaller WebP copy. Eidothea can compress animated WebP with an original backup. It verifies every frame and keeps unsupported animations, CMYK images and EXIF-rotated JPEG originals unchanged. Network filesystems and plugins that move media to remote storage are not supported.
 
 Heavy images can be replaced while keeping the attachment ID and existing source/thumbnail URLs. Choose a replacement in the same format, or replace a PNG with WebP. Replacement uploads must fit within 10 MB and 10 megapixels. With PNG-to-WebP replacement, WordPress uses new WebP URLs and the existing PNG URLs continue to serve PNG. Every size is staged first; previous files remain private and interrupted commits can be recovered. External CDN/browser image caches may need invalidation.
 
 == Installation ==
 
 1. Install and activate the plugin.
-2. Open Stoa, then Kirke Image Optimizer. The recommended settings are already selected.
+2. Open Stoa, then Eidothea Image Optimizer. The recommended settings are already selected.
 3. Try one image and review the results. Start bulk optimization when your settings are ready.
+
+On WordPress 6.9 or later, picture mode also checks the rendered template for images printed directly by page builders. On WordPress 6.8, picture mode uses the standard attachment and content filters.
 
 Make an independent backup of your site before optimizing a large library.
 
-= Moving from the earlier helios-images installation =
+= Moving from Helios or Kirke =
 
 1. Back up the site and let any running optimization finish.
-2. Deactivate the earlier installation on the same site or network. Leave it installed and inactive. Its WordPress Delete action removes settings and image records that Kirke still uses.
-3. Install and activate Kirke Image Optimizer. Open its settings to confirm your configuration. Your existing media, backups and generated image URLs carry over.
+2. Deactivate the earlier installation on the same site or network. Leave it installed and inactive. Its WordPress Delete action removes settings and image records that Eidothea still uses.
+3. Install and activate Eidothea Image Optimizer. Open its settings to confirm your configuration. Your existing media, backups and generated image URLs carry over.
 
-If you need to roll back, deactivate Kirke and reactivate the earlier installation. To remove the inactive copy, remove only its plugin files through your hosting file manager or ask your host.
+If you need to roll back after optimizing images with Eidothea, restore the site backup from before the switch. Earlier versions use different storage for new image backups. To remove the inactive copy, ask your host to remove only its plugin files.
 
 == Credits ==
 
-Londrina Solid by the Londrina Solid Authors is bundled under the SIL Open Font License 1.1. The original font and its license are included in `assets/fonts/`. Kirke artwork provenance is documented in `ASSET-LICENSES.txt`.
+Londrina Solid by the Londrina Solid Authors is bundled under the SIL Open Font License 1.1. The original font and its license are included in `assets/fonts/`. Eidothea artwork provenance is documented in `ASSET-LICENSES.txt`.
 
 == Frequently Asked Questions ==
 
 = Are my images sent to another server? =
 
-Image processing runs on your server. Kirke requests two small test files to verify backup privacy. When you run delivery or image-size checks, it requests pages or public image URLs from your site, including URLs served by your configured CDN. Browser-based checks load your selected pages and their usual resources. Kirke does not send files to an image optimization service.
+Image processing runs on your server. Eidothea requests two small test files to verify backup privacy. When you run delivery or image-size checks, it requests pages or public image URLs from your site, including URLs served by your configured CDN. Browser-based checks load your selected pages and their usual resources. Eidothea does not send files to an image optimization service.
 
 = Can I undo everything? =
 
-You can restore an optimized Media Library image while its verified backup is still available. Use the Media Library to restore selected images or WP-CLI to restore in bulk. For images outside the Media Library, open the approved folder in Kirke and restore the selected files there.
+You can restore an optimized Media Library image while its verified backup is still available. Use the Media Library to restore selected images or WP-CLI to restore in bulk.
 
 = How much disk space do backups use? =
 
-Media Library originals use disk space when Keep original backup is enabled. The Original backups screen shows their total. Approved local folders use private database backups before replacing any image. Deleting a backup removes the option to restore that original with Kirke.
+Media Library originals use disk space when Keep original backup is enabled. The Original backups screen shows their total. Deleting a backup removes the option to restore that original with Eidothea.
 
 = Can visitors open the original files? =
 
-On Apache and LiteSpeed, Kirke writes a rule and checks whether the site blocks access. On nginx, ask your host to install the rule shown in Kirke. Check the result under Kirke → Original backups. Site Health also reports whether access protection needs attention.
+On Apache and LiteSpeed, Eidothea writes a rule and checks whether the site blocks access. On nginx, ask your host to install the rule shown in Eidothea. Check the result under Eidothea → Original backups. Site Health also reports whether access protection needs attention.
 
 = What happens when I remove the plugin? =
 
-Restore any originals you want to use before removing Kirke. For Media Library images, use the Restore action. For approved local folders, open the folder in Kirke and restore the affected files, then confirm the result.
+Restore any originals you want to use before removing Eidothea. For Media Library images, use the Restore action.
 
-Uninstall removes settings and scheduled work. Optimized files remain at their existing URLs. Media Library backups and WebP/AVIF copies stay on disk, along with the rule protecting the backups. Approved local folders keep their private database backups and recovery records so you can recover files after reinstalling Kirke.
+Uninstall removes settings and scheduled work. Optimized files remain at their existing URLs. Media Library backups and WebP/AVIF copies stay on disk, along with the rule protecting the backups.
 
 = Why was an image left unchanged? =
 
@@ -97,8 +99,8 @@ Picture tags need no special CDN support. With server rules, the CDN must respec
 = What does my host need to enable? =
 
 1. Enable GD or Imagick. WebP and AVIF require the corresponding encoder. Wide-gamut photos and animated GIF/WebP processing require Imagick with the appropriate format support.
-2. Provide a PHP CLI that matches the site's PHP version and has the image extensions enabled. Kirke needs PHP process functions including `proc_open` and `proc_terminate`, plus the `timeout` utility or CLI `pcntl_alarm` and `pcntl_signal` to stop slow work safely.
-3. Open Kirke → Server checks to see what the site detected and what to ask your host to enable.
+2. Provide a PHP CLI that matches the site's PHP version and has the image extensions enabled. Eidothea needs PHP process functions including `proc_open` and `proc_terminate`, plus the `timeout` utility or CLI `pcntl_alarm` and `pcntl_signal` to stop slow work safely.
+3. Open Eidothea → Server checks to see what the site detected and what to ask your host to enable.
 
 = Which diagnostics can WordPress tools read? =
 
@@ -107,7 +109,7 @@ helios/queue-status, helios/image-format-support and helios/delivery-sample-stat
 through the WordPress Abilities API. Use WordPress REST authentication and the
 manage_options capability for the selected site. The abilities read existing
 records. They do not start an optimization, run a delivery check or change settings.
-The existing Kirke REST API and WP-CLI commands still work on WordPress 6.8.
+The existing Eidothea REST API and WP-CLI commands still work on WordPress 6.8.
 
 == Screenshots ==
 
@@ -116,6 +118,28 @@ The existing Kirke REST API and WP-CLI commands still work on WordPress 6.8.
 3. Server checks with detected image formats, hosting requirements, and diagnostics.
 
 == Changelog ==
+
+= 1.18.14 =
+* Block direct HTTP access to the entire private work directory and verify it with a separate HTTP probe.
+
+= 1.18.13 =
+* Protect ownership and recovery records with site-specific, unguessable filenames. Migrate existing records on the next locked write.
+
+= 1.18.12 =
+* Use long random names for private staging files during optimization, replacement and recovery.
+* Align the Directory readme with the packaged Media Library features.
+
+= 1.18.11 =
+* Keep the first private backup key when multiple workers initialize image storage at the same time.
+
+= 1.18.10 =
+* Move legacy Media Library ownership records and retained originals into private work storage when they are next updated.
+* Use site-specific, unguessable filenames for retained Media Library originals.
+* Limit the WordPress.org build to Media Library file operations.
+
+= 1.18.9 =
+* Adopt the Eidothea name and slug while preserving settings, media and existing backup records.
+* Address the Directory review feedback on notices, input validation, storage, output buffering and package contents.
 
 = 1.18.8 =
 * Show the Kirke name and active status in Stoa when an earlier companion plugin provides the overview.
@@ -190,7 +214,6 @@ The existing Kirke REST API and WP-CLI commands still work on WordPress 6.8.
 * Try Helios on one selected image and review the result before starting the library rollout. Skip or resume the trial without resetting settings (#68).
 * Preview and download a redacted support report with server capabilities, settings, recent error codes and bounded delivery evidence (#69).
 * Create smaller lossless WebP animations from eligible GIF files or optimize eligible animated WebP files. Verify the composited frames, timing and loops in the isolated worker (#70).
-* Approve and preview local image folders outside the Media Library on single-site WordPress. Optimize or restore selected files at the same URLs with private originals and recovery records (#71).
 * Provide the new dashboard tools in English and Greek.
 
 = 1.9.1 =

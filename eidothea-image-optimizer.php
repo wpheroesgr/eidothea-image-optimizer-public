@@ -1,25 +1,24 @@
 <?php
 /**
- * Plugin Name: Kirke Image Optimizer
- * Plugin URI: https://github.com/wpheroesgr/kirke-image-optimizer-public
+ * Plugin Name: Eidothea Image Optimizer
+ * Plugin URI: https://github.com/wpheroesgr/eidothea-image-optimizer-public
  * Description: Advanced WordPress image optimization plugin. Converts images to modern formats (WebP/AVIF), compresses and optimizes media automatically on upload.
- * Version: 1.18.8
+ * Version: 1.18.14
  * Requires at least: 6.8
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
  * Author: WPHeroes
- * Text Domain: kirke-image-optimizer
- * Domain Path: /languages
+ * Text Domain: eidothea-image-optimizer
  */
 
-namespace WPHeroes\Kirke;
+namespace WPHeroes\Eidothea;
 
 \defined('ABSPATH') || exit;
 
-const LEGACY_PLUGIN = 'helios-images/helios-images.php';
+const LEGACY_PLUGINS = ['helios-images/helios-images.php', 'kirke-image-optimizer/kirke-image-optimizer.php'];
 
-const PLUGIN_VERSION = '1.18.8';
+const PLUGIN_VERSION = '1.18.14';
 const PLUGIN_FILE = __FILE__;
 const PLUGIN_PATH = __DIR__ . '/';
 \define(__NAMESPACE__ . '\\PLUGIN_URL', \plugin_dir_url(__FILE__));
@@ -56,10 +55,12 @@ require_once PLUGIN_PATH . 'includes/class-settings-profile.php';
 require_once PLUGIN_PATH . 'includes/class-migration-audit.php';
 require_once PLUGIN_PATH . 'includes/class-migration-admin.php';
 require_once PLUGIN_PATH . 'includes/class-first-run.php';
-require_once PLUGIN_PATH . 'includes/class-external-paths.php';
-require_once PLUGIN_PATH . 'includes/class-external-inventory.php';
-require_once PLUGIN_PATH . 'includes/class-external-files.php';
-require_once PLUGIN_PATH . 'includes/class-external-admin.php';
+if (\is_readable(PLUGIN_PATH . 'includes/class-external-admin.php')) {
+    require_once PLUGIN_PATH . 'includes/class-external-paths.php';
+    require_once PLUGIN_PATH . 'includes/class-external-inventory.php';
+    require_once PLUGIN_PATH . 'includes/class-external-files.php';
+    require_once PLUGIN_PATH . 'includes/class-external-admin.php';
+}
 require_once PLUGIN_PATH . 'includes/class-dashboard.php';
 require_once PLUGIN_PATH . 'includes/class-download-stats.php';
 require_once PLUGIN_PATH . 'includes/class-library-index.php';
@@ -72,12 +73,12 @@ require_once PLUGIN_PATH . 'includes/class-size-usage.php';
 
 function activate(bool $network_wide = false): void
 {
-    if (\is_plugin_active(LEGACY_PLUGIN)) {
-        stop_legacy_activation();
+    foreach (LEGACY_PLUGINS as $plugin) {
+        if (\is_plugin_active($plugin)) stop_legacy_activation();
     }
     if ($network_wide && \is_multisite()) {
         foreach (\get_sites(['fields' => 'ids', 'number' => 0]) as $site_id) {
-            if (\in_array(LEGACY_PLUGIN, (array) \get_blog_option((int) $site_id, 'active_plugins', []), true)) {
+            if (\array_intersect(LEGACY_PLUGINS, (array) \get_blog_option((int) $site_id, 'active_plugins', []))) {
                 stop_legacy_activation();
             }
         }
@@ -87,12 +88,12 @@ function activate(bool $network_wide = false): void
         $defaults['enable_avif'] = empty(Converter::get_capabilities()['avif']) ? 0 : 1;
         \add_option(Settings::OPTION_NAME, $defaults);
     }
-    (new Delivery())->sync_rewrite_rules();
+    (new Delivery())->sync_rewrite_rules(false);
 }
 
 function deactivate(): void
 {
-    if (\defined('HELIOS_IMAGES_VERSION')) {
+    if (\defined('HELIOS_IMAGES_VERSION') || \defined('WPHeroes\Kirke\PLUGIN_VERSION')) {
         return;
     }
     Delivery::write_rules(Backup_Access::apache_rules()); // Backups stay on disk, so they stay private.
@@ -108,7 +109,7 @@ function bootstrap(): void
 {
     static $bootstrapped = false;
 
-    if ($bootstrapped || \defined('HELIOS_IMAGES_VERSION')) {
+    if ($bootstrapped || \defined('HELIOS_IMAGES_VERSION') || \defined('WPHeroes\Kirke\PLUGIN_VERSION')) {
         return;
     }
 
@@ -122,7 +123,9 @@ function bootstrap(): void
     (new Settings_Profile($settings))->register();
     Migration_Admin::register();
     (new First_Run($converter))->register();
-    External_Admin::register();
+    if (\class_exists(External_Admin::class)) {
+        External_Admin::register();
+    }
     (new Dashboard($settings))->register_hooks();
     (new Download_Stats())->register_hooks();
     Library_Review::register();
@@ -148,14 +151,16 @@ function bootstrap(): void
     if (\defined('WP_CLI') && \WP_CLI) {
         require_once PLUGIN_PATH . 'includes/class-cli-command.php';
         \WP_CLI::add_command('helios', new Cli_Command($converter, $settings));
-        require_once PLUGIN_PATH . 'includes/class-external-cli.php';
-        \WP_CLI::add_command('helios folders', new External_CLI());
+        if (\class_exists(External_Admin::class)) {
+            require_once PLUGIN_PATH . 'includes/class-external-cli.php';
+            \WP_CLI::add_command('helios folders', new External_CLI());
+        }
     }
     \add_action('init', static function () use ($settings): void {
-        // Bundle Greek as a fallback in both builds; WordPress language packs can supply other locales.
-        $translation = PLUGIN_PATH . 'languages/kirke-image-optimizer-' . \determine_locale() . '.mo';
+        // Direct downloads include a Greek fallback. Directory installs use WordPress.org language packs.
+        $translation = PLUGIN_PATH . 'languages/eidothea-image-optimizer-' . \determine_locale() . '.mo';
         if (\is_readable($translation)) {
-            \load_textdomain('kirke-image-optimizer', $translation);
+            \load_textdomain('eidothea-image-optimizer', $translation);
         }
         register_stoa_module($settings); // Translated labels must not be built before init.
     }, -1);
@@ -174,16 +179,16 @@ function register_stoa_module(Settings $settings): void
         \add_action('admin_menu', static function () use ($settings): void {
             global $submenu;
             if (! \in_array(Settings::PAGE_SLUG, \array_column($submenu['wph-stoa'] ?? [], 2), true)) {
-                $title = __('Kirke Image Optimizer', 'kirke-image-optimizer');
+                $title = __('Eidothea Image Optimizer', 'eidothea-image-optimizer');
                 \add_submenu_page('wph-stoa', $title, $title, 'manage_options', Settings::PAGE_SLUG, [$settings, 'render_page']);
             }
             \remove_submenu_page('wph-stoa', 'wph-stoa-inactive-helios');
         }, 100);
     }
     \WPHeroes\Stoa\Admin\Registry::register([
-        'api_version' => 1, 'id' => 'helios', 'label' => 'Kirke Image Optimizer', 'menu_title' => 'Kirke',
+        'api_version' => 1, 'id' => 'helios', 'label' => 'Eidothea Image Optimizer', 'menu_title' => 'Eidothea',
         'basename' => \plugin_basename(PLUGIN_FILE),
-        'description' => __('Local image conversion, delivery modes, and optimization controls.', 'kirke-image-optimizer'),
+        'description' => __('Local image conversion, delivery modes, and optimization controls.', 'eidothea-image-optimizer'),
         'capability' => 'manage_options', 'page_slug' => Settings::PAGE_SLUG,
         'settings_url' => \admin_url('admin.php?page=' . Settings::PAGE_SLUG),
         'render_callback' => [$settings, 'render_page'], 'order' => 50,
@@ -193,17 +198,21 @@ function register_stoa_module(Settings $settings): void
 
 function stop_legacy_activation(): void
 {
-    \wp_die(\esc_html__('Deactivate the other installation of Kirke Image Optimizer first. You can switch installations without deleting either plugin.', 'kirke-image-optimizer'));
+    \wp_die(\esc_html__('Deactivate the other installation of Eidothea Image Optimizer first. You can switch installations without deleting either plugin.', 'eidothea-image-optimizer'));
 }
 
 function protect_legacy_data(string $plugin): void
 {
-    if (LEGACY_PLUGIN === $plugin) {
-        \wp_die(\esc_html__('The old installation shares settings and image records with Kirke. Leave it inactive or ask your host to remove only its plugin files.', 'kirke-image-optimizer'));
+    if (\in_array($plugin, LEGACY_PLUGINS, true)) {
+        \wp_die(\esc_html__('The old installation shares settings and image records with Eidothea. Leave it inactive or ask your host to remove only its plugin files.', 'eidothea-image-optimizer'));
     }
 }
 
-\add_action('activate_' . LEGACY_PLUGIN, __NAMESPACE__ . '\\stop_legacy_activation', 0);
+(static function (): void {
+    foreach (LEGACY_PLUGINS as $legacy_plugin) {
+        \add_action('activate_' . $legacy_plugin, __NAMESPACE__ . '\\stop_legacy_activation', 0);
+    }
+})();
 \add_action('pre_uninstall_plugin', __NAMESPACE__ . '\\protect_legacy_data');
 \register_deactivation_hook(__FILE__, __NAMESPACE__ . '\\deactivate');
 \register_activation_hook(__FILE__, __NAMESPACE__ . '\\activate');

@@ -1,5 +1,5 @@
 <?php
-namespace WPHeroes\Kirke;
+namespace WPHeroes\Eidothea;
 \defined('ABSPATH') || exit;
 
 /** Scheduling changes when work starts, never the existing encoder safety limits. */
@@ -107,35 +107,35 @@ class Queue_Policy
         if (!\current_user_can('edit_post',$id)) return '';
         $r = \get_post_meta($id,self::RESULT,true);
         if (!\is_array($r) || !isset($r['time'],$r['outcome'])) return '';
-        $labels = ['pending'=>__('Continuing in bounded steps','kirke-image-optimizer'),'busy'=>__('Waiting for the active worker','kirke-image-optimizer'),'failed'=>__('Needs review','kirke-image-optimizer'),'partial'=>__('Finished with format limitations','kirke-image-optimizer'),'skipped'=>__('Left unchanged','kirke-image-optimizer'),'success'=>__('Finished','kirke-image-optimizer'),'optimized'=>__('Finished','kirke-image-optimizer')];
-        $label = $labels[$r['outcome']] ?? __('Processing result recorded','kirke-image-optimizer');
+        $labels = ['pending'=>__('Continuing in bounded steps','eidothea-image-optimizer'),'busy'=>__('Waiting for the active worker','eidothea-image-optimizer'),'failed'=>__('Needs review','eidothea-image-optimizer'),'partial'=>__('Finished with format limitations','eidothea-image-optimizer'),'skipped'=>__('Left unchanged','eidothea-image-optimizer'),'success'=>__('Finished','eidothea-image-optimizer'),'optimized'=>__('Finished','eidothea-image-optimizer')];
+        $label = $labels[$r['outcome']] ?? __('Processing result recorded','eidothea-image-optimizer');
         $reason = !empty($r['reason']) ? Converter::reason_label((string)$r['reason']) : '';
         /* translators: 1: work result, 2: last step seconds, 3: cumulative active seconds. */
-        $text = \sprintf(__('Latest work: %1$s. Last step %2$s s; cumulative active work %3$s s.','kirke-image-optimizer'),$label,\number_format_i18n((float)$r['step_seconds'],1),\number_format_i18n((float)$r['active_seconds'],1));
+        $text = \sprintf(__('Latest work: %1$s. Last step %2$s s; cumulative active work %3$s s.','eidothea-image-optimizer'),$label,\number_format_i18n((float)$r['step_seconds'],1),\number_format_i18n((float)$r['active_seconds'],1));
         $next='';
         if (\in_array($r['outcome'],['pending','busy'],true)) {
             $gate=self::status();
             /* translators: %s: next allowed site-local timestamp. */
-            $next=$gate['allowed']?__('Automatic work can continue when WordPress runs its scheduled tasks.','kirke-image-optimizer'):\sprintf(__('Next automatic work: %s (site time).','kirke-image-optimizer'),\wp_date('Y-m-d H:i:s',$gate['next']));
+            $next=$gate['allowed']?__('Automatic work can continue when WordPress runs its scheduled tasks.','eidothea-image-optimizer'):\sprintf(__('Next automatic work: %s (site time).','eidothea-image-optimizer'),\wp_date('Y-m-d H:i:s',$gate['next']));
         }
-        return '<p class="helios-media-note">'.\esc_html($label.($reason?' · '.$reason:'').' '.$next).'</p><details class="helios-help"><summary>'.\esc_html__('Processing times','kirke-image-optimizer').'</summary><p>'.\esc_html($text).'</p></details>';
+        return '<p class="helios-media-note">'.\esc_html($label.($reason?' · '.$reason:'').' '.$next).'</p><details class="helios-help"><summary>'.\esc_html__('Processing times','eidothea-image-optimizer').'</summary><p>'.\esc_html($text).'</p></details>';
     }
 
     public static function render_fields(array $o): void
     {
         ?>
-        <fieldset class="helios-queue-policy"><legend><?php \esc_html_e('Queue schedule and pacing','kirke-image-optimizer'); ?></legend>
+        <fieldset class="helios-queue-policy"><legend><?php \esc_html_e('Queue schedule and pacing','eidothea-image-optimizer'); ?></legend>
         <input type="hidden" name="helios_images_settings[queue_window_present]" value="1" />
-        <p><label><input type="checkbox" name="helios_images_settings[queue_window_enabled]" value="1" <?php \checked(!empty($o['queue_window_enabled'])); ?> /> <?php \esc_html_e('Only start automatic work during this window','kirke-image-optimizer'); ?></label></p>
-        <p><label><?php \esc_html_e('From','kirke-image-optimizer'); ?> <input type="time" name="helios_images_settings[queue_window_start]" value="<?php echo \esc_attr($o['queue_window_start']); ?>" /></label> <label><?php \esc_html_e('Until','kirke-image-optimizer'); ?> <input type="time" name="helios_images_settings[queue_window_end]" value="<?php echo \esc_attr($o['queue_window_end']); ?>" /></label></p>
+        <p><label><input type="checkbox" name="helios_images_settings[queue_window_enabled]" value="1" <?php \checked(!empty($o['queue_window_enabled'])); ?> /> <?php \esc_html_e('Only start automatic work during this window','eidothea-image-optimizer'); ?></label></p>
+        <p><label><?php \esc_html_e('From','eidothea-image-optimizer'); ?> <input type="time" name="helios_images_settings[queue_window_start]" value="<?php echo \esc_attr($o['queue_window_start']); ?>" /></label> <label><?php \esc_html_e('Until','eidothea-image-optimizer'); ?> <input type="time" name="helios_images_settings[queue_window_end]" value="<?php echo \esc_attr($o['queue_window_end']); ?>" /></label></p>
         <?php /* translators: %s: WordPress site time zone. */ ?>
-        <p class="description"><?php echo \esc_html(\sprintf(__('Site time zone: %s. Applies to bulk work and background uploads.', 'kirke-image-optimizer'), \wp_timezone_string())); ?></p>
-        <details class="helios-help"><summary><?php \esc_html_e('Advanced queue controls', 'kirke-image-optimizer'); ?></summary>
-        <p class="description"><?php \esc_html_e('Windows can cross midnight. Matching start and end times mean all day. Single-image actions run when you request them.', 'kirke-image-optimizer'); ?></p>
-        <?php foreach (['queue_delay'=>[0,300,__('Pause between images (seconds)','kirke-image-optimizer')],'queue_batch_size'=>[1,15,__('Maximum images started per batch','kirke-image-optimizer')],'queue_batch_seconds'=>[1,15,__('Stop starting new work after (seconds)','kirke-image-optimizer')]] as $key=>$field) : ?>
+        <p class="description"><?php echo \esc_html(\sprintf(__('Site time zone: %s. Applies to bulk work and background uploads.', 'eidothea-image-optimizer'), \wp_timezone_string())); ?></p>
+        <details class="helios-help"><summary><?php \esc_html_e('Advanced queue controls', 'eidothea-image-optimizer'); ?></summary>
+        <p class="description"><?php \esc_html_e('Windows can cross midnight. Matching start and end times mean all day. Single-image actions run when you request them.', 'eidothea-image-optimizer'); ?></p>
+        <?php foreach (['queue_delay'=>[0,300,__('Pause between images (seconds)','eidothea-image-optimizer')],'queue_batch_size'=>[1,15,__('Maximum images started per batch','eidothea-image-optimizer')],'queue_batch_seconds'=>[1,15,__('Stop starting new work after (seconds)','eidothea-image-optimizer')]] as $key=>$field) : ?>
         <p><label><?php echo \esc_html($field[2]); ?> <input type="number" min="<?php echo (int)$field[0]; ?>" max="<?php echo (int)$field[1]; ?>" name="helios_images_settings[<?php echo \esc_attr($key); ?>]" value="<?php echo (int)$o[$key]; ?>" /></label></p>
         <?php endforeach; ?>
-        <p class="description"><?php \esc_html_e('A running encode finishes within its per-image worker limit. Pauses defer the next request; PHP does not sleep between images. WP-Cron needs site traffic or a server cron.','kirke-image-optimizer'); ?></p>
+        <p class="description"><?php \esc_html_e('A running encode finishes within its per-image worker limit. Pauses defer the next request; PHP does not sleep between images. WP-Cron needs site traffic or a server cron.','eidothea-image-optimizer'); ?></p>
         </details>
         </fieldset>
         <?php

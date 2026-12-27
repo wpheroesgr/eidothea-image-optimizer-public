@@ -143,7 +143,14 @@ final class Support_Bundle
             (array) \get_transient(Delivery_Audit::KEY . \get_current_user_id()),
             Library_History::rows(0, PHP_INT_MAX)
         );
+        $state = Settings::stored_bulk_state();
+        $bulk = \array_values(Settings::bulk_evidence($state));
+        $bundle['bulk_without_details'] = \max(0, (int) ($state['errors_total'] ?? 0) - \count($bulk));
+        $bundle['recent_errors'] = \array_merge($bulk, $bundle['recent_errors']);
         $json = \wp_json_encode($bundle, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+        if (\is_string($json) && \strlen($json) > self::MAX_BYTES) {
+            $json = \wp_json_encode($bundle, JSON_UNESCAPED_SLASHES);
+        }
         return \is_string($json) && \strlen($json) <= self::MAX_BYTES ? $json : '';
     }
 

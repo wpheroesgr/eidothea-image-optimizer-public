@@ -179,6 +179,16 @@
 
             if (errors) {
                 errors.textContent = payload.errorText;
+                const panel = consoleNode.querySelector("[data-helios-failures]");
+                const rows = consoleNode.querySelector("[data-helios-failure-rows]");
+                if (panel && rows && typeof payload.failureHtml === "string") {
+                    panel.hidden = !payload.errorsTotal;
+                    if (panel.hidden) panel.open = false;
+                    if (rows.dataset.html !== payload.failureHtml) {
+                        rows.dataset.html = payload.failureHtml;
+                        rows.innerHTML = payload.failureHtml;
+                    }
+                }
             }
         }
 
@@ -323,6 +333,41 @@
                 refreshBulkMetrics(true);
             }
         }).catch(() => {});
+
+        const selected = () => Array.from(consoleNode.querySelectorAll("[data-helios-retry-id]:checked"), input => input.value);
+        consoleNode.addEventListener("change", event => {
+            if (!event.target.matches("[data-helios-retry-id]")) return;
+            const button = consoleNode.querySelector("[data-helios-retry-selected]");
+            if (button) button.disabled = !selected().length || state.retrying;
+        });
+        consoleNode.addEventListener("click", async event => {
+            const button = event.target.closest("[data-helios-retry-selected]");
+            if (!button || state.retrying || state.processing) return;
+            const ids = selected();
+            if (!ids.length) return;
+            if (state.dirty) {
+                showView("helios-settings");
+                return;
+            }
+            button.disabled = state.retrying = true;
+            try {
+                const payload = await post("helios_bulk_retry_selected", {
+                    ids: ids.join(","), revision: button.dataset.heliosRetrySelected,
+                });
+                state.paused = false;
+                state.failures = 0;
+                renderBulkState(payload);
+                await processBulkQueue();
+            } catch (error) {
+                const notice = consoleNode.querySelector("[data-helios-bulk-error-list]");
+                notice.classList.remove("is-hidden");
+                notice.textContent = error.message;
+                delete notice.dataset.messages;
+            } finally {
+                state.retrying = false;
+                button.disabled = !selected().length;
+            }
+        });
 
         if (startButton) {
             startButton.addEventListener("click", async () => {

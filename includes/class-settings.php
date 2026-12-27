@@ -43,6 +43,7 @@ class Settings
         \add_action('admin_enqueue_scripts', [$this, 'enqueue_assets']);
         \add_action('wp_enqueue_media', [$this, 'enqueue_media_assets']);
         \add_action('admin_notices', [$this, 'render_notices']);
+        \add_action('wp_ajax_helios_bulk_retry_selected', [$this, 'ajax_bulk_retry_selected']);
         \add_action('wp_ajax_helios_bulk_start', [$this, 'ajax_bulk_start']);
         \add_action('wp_ajax_helios_bulk_process', [$this, 'ajax_bulk_process']);
         \add_action('wp_ajax_helios_bulk_pause', [$this, 'ajax_bulk_pause']);
@@ -567,9 +568,16 @@ class Settings
                         </div>
                         <div class="helios-progress__meta">
                             <span data-helios-bulk-counts><?php echo \esc_html($this->get_bulk_counts_text($state)); ?></span>
-                            <span data-helios-bulk-errors><?php echo \esc_html($this->get_bulk_error_text($state)); ?></span>
                         </div>
                     </div>
+                    <details data-helios-failures <?php echo empty($state['errors_total']) ? 'hidden' : ''; ?>>
+                        <summary data-helios-bulk-errors><?php echo \esc_html($this->get_bulk_error_text($state)); ?></summary>
+                        <div data-helios-failure-rows><?php echo \wp_kses(self::failure_html($state), [
+                            'p' => [], 'strong' => [], 'br' => [], 'a' => ['href' => true],
+                            'label' => [], 'input' => ['type' => true, 'value' => true, 'data-helios-retry-id' => true],
+                            'button' => ['type' => true, 'class' => true, 'data-helios-retry-selected' => true, 'disabled' => true],
+                        ]); ?></div>
+                    </details>
                     <div class="helios-bulk-errors is-hidden" data-helios-bulk-error-list role="alert"></div>
                     <div class="helios-queue__actions">
                         <button type="button" class="button button-primary button-hero" data-helios-bulk-start <?php echo \in_array($status, ['running', 'paused'], true) || 0 === $this->get_remaining($counts) ? 'hidden' : ''; ?>><?php echo \esc_html__('Start bulk optimization', 'eidothea-image-optimizer'); ?></button>
@@ -1191,6 +1199,63 @@ class Settings
         }
     }
 
+    /** Include the last known IDs of pre-upgrade failures without inventing their causes. */
+    private static function visible_failure_ids(array $state): array
+    {
+        $ids = \array_merge(\array_keys(self::bulk_evidence($state)),
+            \array_reverse(\array_slice((array) ($state['error_ids'] ?? []), -self::BULK_ERROR_LIMIT)));
+        return \array_slice(\array_unique(\array_map('intval', $ids)), 0, self::BULK_ERROR_LIMIT);
+    }
+
+    private static function can_retry(int $id, int $user): bool
+    {
+        $post = \get_post($id);
+        return $id > 0 && $post && 'attachment' === $post->post_type && 'inherit' === $post->post_status
+            && \in_array($post->post_mime_type, Converter::MIME_TYPES, true)
+            && \user_can($user, 'manage_options') && \user_can($user, 'edit_post', $id)
+            && !\get_post_meta($id, self::MIGRATION_SKIP_META, true)
+            && self::profile_marker($id) !== \get_post_meta($id, Converter::PROFILE_META_KEY, true);
+    }
+
+    private static function retry_action(array $state): string
+    {
+        return 'eidothea_retry_' . ($state['revision'] ?? $state['started_at'] ?? 0)
+            . '_' . \implode('_', self::visible_failure_ids($state));
+    }
+
+    public function ajax_bulk_retry_selected(): void
+    {
+        $this->authorize_ajax();
+        $this->acquire_bulk_request_lock();
+        $state = $this->get_bulk_state();
+        $raw = isset($_POST['ids']) && \is_string($_POST['ids']) ? \sanitize_text_field(\wp_unslash($_POST['ids'])) : '';
+        $token = isset($_POST['revision']) && \is_string($_POST['revision']) ? \sanitize_key(\wp_unslash($_POST['revision'])) : '';
+        $ids = \explode(',', $raw);
+        $user = \get_current_user_id();
+        $allowed = self::visible_failure_ids($state);
+        $valid = 'completed-with-errors' === $state['status'] && !empty($state['errors_total'])
+            && \count($ids) <= self::BULK_ERROR_LIMIT && \count($ids) === \count(\array_unique($ids))
+            && \wp_verify_nonce($token, self::retry_action($state));
+        foreach ($ids as $id) {
+            if (!$valid || (string) (int) $id !== $id || !\in_array((int) $id, $allowed, true)
+                || !\in_array((int) $id, (array) ($state['error_ids'] ?? []), true)
+                || !self::can_retry((int) $id, $user)) {
+                \wp_send_json_error(['message' => __('The selection is no longer available. Reload and select failed images again.', 'eidothea-image-optimizer')], 409);
+            }
+        }
+        // Preserve the original counters and unselected failures. Never reopen the library cursor.
+        $state['retry_ids'] = \array_map('intval', $ids);
+        $state['retry_user'] = $user;
+        $state['retry_total'] = \count($ids);
+        $state['revision'] = \wp_generate_uuid4();
+        $state['status'] = 'running';
+        $state['started_at'] = \time();
+        \delete_option(self::BULK_PAUSE_OPTION);
+        $this->set_bulk_state($state);
+        $this->schedule_background_batch(60, $state);
+        \wp_send_json_success($this->prepare_bulk_response($state));
+    }
+
     public function ajax_bulk_start(): void
     {
         $this->authorize_ajax();
@@ -1273,7 +1338,10 @@ class Settings
 
         $size = (int) self::get_option('queue_batch_size');
         $cursorRun = isset($state['upper_id'], $state['profile']);
-        if ($cursorRun) {
+        $retry = isset($state['retry_ids']);
+        if ($retry) {
+            $page = \array_slice($state['retry_ids'], 0, $size);
+        } elseif ($cursorRun) {
             $page = (array) ($state['page_ids'] ?? []);
             if (!$page) {
                 $page = $this->bulk_candidate_page((int) $state['upper_id'], (int) $state['cursor'], $state['profile'], $size);
@@ -1302,6 +1370,11 @@ class Settings
             }
 
             $attachmentId = (int) $attachmentId;
+            if ($retry && !self::can_retry($attachmentId, (int) $state['retry_user'])) {
+                \array_shift($state['retry_ids']);
+                $this->set_bulk_state($state);
+                continue;
+            }
             $post = \get_post($attachmentId);
             $removed = !$post || 'attachment' !== $post->post_type || 'inherit' !== $post->post_status
                 || !\in_array($post->post_mime_type, Converter::MIME_TYPES, true);
@@ -1318,8 +1391,18 @@ class Settings
                 break; // The same attachment resumes at its next uncommitted encoding operation.
             }
 
-            ++$state['processed'];
-            if ($cursorRun) {
+            if ($retry) {
+                \array_shift($state['retry_ids']);
+                --$state['errors_total'];
+                unset($state['failures'][$attachmentId]);
+                $state['error_ids'] = \array_values(\array_diff($state['error_ids'], [$attachmentId]));
+                $state['errors'] = \array_values(\array_filter($state['errors'], static function ($error) use ($attachmentId): bool {
+                    return !\preg_match('/#' . $attachmentId . '(?![0-9])/', $error);
+                }));
+            } else {
+                ++$state['processed'];
+            }
+            if (!$retry && $cursorRun) {
                 $state['cursor'] = $attachmentId;
                 \array_shift($state['page_ids']);
                 $state['total'] = \max($state['processed'], $state['total']);
@@ -1331,7 +1414,17 @@ class Settings
                     ++$state['skipped'];
                 }
             } else {
+                $state['event_number'] = 1 + (int) ($state['event_number'] ?? $state['errors_total']);
+                $state['revision'] = \wp_generate_uuid4();
                 ++$state['errors_total'];
+                $state['failures'][$attachmentId] = [
+                    'number' => $state['event_number'],
+                    'size' => \sanitize_key($this->converter->get_processing_size()),
+                    'file' => \wp_basename((string) \get_post_meta($attachmentId, '_wp_attached_file', true)),
+                    'reason' => $this->converter->get_last_reason(),
+                    'time' => \time(),
+                ];
+                $state['failures'] = \array_slice($state['failures'], -self::BULK_ERROR_LIMIT, null, true);
                 $state['error_ids'][] = $attachmentId;
                 $state['errors'][] = \trim(sprintf(
                     /* translators: 1: attachment ID, 2: reason. */
@@ -1353,14 +1446,14 @@ class Settings
             }
         }
 
-        $exhausted = $cursorRun
+        $exhausted = $retry ? empty($state['retry_ids']) && 'running' === $state['status'] : ($cursorRun
             ? empty($state['page_ids']) && !empty($state['last_page']) && 'running' === $state['status']
-            : $state['processed'] >= $state['total'];
+            : $state['processed'] >= $state['total']);
         if ($exhausted) {
             // Removals and images updated outside the run may reduce the final plan.
             $state['total'] = $state['processed'];
             $state['status'] = 0 === (int) $state['errors_total'] ? 'completed' : 'completed-with-errors';
-            unset($state['queue_ids'], $state['page_ids'], $state['last_page']);
+            unset($state['retry_ids'], $state['retry_total'], $state['retry_user'], $state['queue_ids'], $state['page_ids'], $state['last_page']);
             $this->set_bulk_state($state);
             \delete_option(self::BULK_QUEUE_OPTION);
             if ((int) $state['success'] > (int) $state['skipped']) {
@@ -1811,7 +1904,7 @@ class Settings
             <div class="helios-attention__head">
                 <?php /* translators: %s: number of images. */ ?>
                 <h2><?php echo \esc_html(sprintf(_n('%s image needs attention', '%s images need attention', $total, 'eidothea-image-optimizer'), \number_format_i18n($total))); ?></h2>
-                <button type="button" class="button button-secondary" data-helios-bulk-retry><?php \esc_html_e('Try again', 'eidothea-image-optimizer'); ?></button>
+                <button type="button" class="button button-secondary" data-helios-bulk-retry><?php \esc_html_e('Start bulk optimization', 'eidothea-image-optimizer'); ?></button>
             </div>
             <?php foreach ($groups as $reason => $ids) : ?>
                 <p><?php echo \esc_html(Converter::reason_label($reason) ?: __('Eidothea could not optimize these images.', 'eidothea-image-optimizer')); ?></p>
@@ -1952,6 +2045,7 @@ class Settings
                 if ('' === (string) \get_post_meta((int) $id, Converter::ERROR_META_KEY, true)
                     && self::profile_marker((int) $id) === \get_post_meta((int) $id, Converter::PROFILE_META_KEY, true)) {
                     $state['errors_total'] = \max(0, $state['errors_total'] - 1);
+                    unset($state['failures'][$id]);
                     $state['success']++;
                     $state['errors'] = \array_values(\array_filter((array) $state['errors'], static function ($error) use ($id): bool {
                         return !\preg_match('/#' . (int) $id . '(?![0-9])/', $error);
@@ -1977,6 +2071,71 @@ class Settings
     private function set_bulk_state(array $state): void
     {
         \update_option(self::BULK_STATE_OPTION, $state, false);
+    }
+
+    /** Newest first. Never send attachment IDs, filenames or raw messages to support. */
+    public static function bulk_evidence(array $state): array
+    {
+        $rows = [];
+        if (empty($state['errors_total'])) {
+            return [];
+        }
+        foreach (\array_slice((array) ($state['failures'] ?? []), -self::BULK_ERROR_LIMIT, null, true) as $id => $event) {
+            if (!\is_array($event) || (int) $id < 1) {
+                continue;
+            }
+            $reason = $event['reason'] ?? '';
+            $rows[$id] = [
+                'bulk_event' => (int) ($event['number'] ?? 0),
+                'action' => 'optimize',
+                'outcome' => 'failed',
+                'reason' => \is_string($reason) && Converter::reason_label($reason) ? $reason : 'unknown',
+                'time' => (int) ($event['time'] ?? 0),
+            ];
+        }
+        return \array_reverse($rows, true);
+    }
+
+    private static function failure_html(array $state): string
+    {
+        $rows = self::bulk_evidence($state);
+        if (empty($state['errors_total'])) {
+            return '';
+        }
+        $html = '';
+        $selectable = false;
+        foreach (self::visible_failure_ids($state) as $id) {
+            if (!\current_user_can('edit_post', $id)) {
+                continue;
+            }
+            $row = $rows[$id] ?? null;
+            $name = '#' . (int) $id . ' ' . (string) ($state['failures'][$id]['file'] ?? \wp_basename((string) \get_post_meta($id, '_wp_attached_file', true)));
+            $size = (string) ($state['failures'][$id]['size'] ?? '');
+            $url = \get_edit_post_link((int) $id, 'raw');
+            $reason = $row ? Converter::reason_label($row['reason']) : '';
+            $html .= '<p>';
+            if ('completed-with-errors' === $state['status'] && self::can_retry($id, \get_current_user_id())) {
+                $selectable = true;
+                $html .= '<label><input type="checkbox" data-helios-retry-id value="' . (int) $id . '"> '
+                    . \esc_html__('Retry image', 'eidothea-image-optimizer') . ' #' . (int) $id . '</label> · ';
+            }
+            $html .= '<strong>' . ($url ? '<a href="' . \esc_url($url) . '">' . \esc_html($name) . '</a>' : \esc_html($name))
+                . '</strong><br>' . ($row ? \esc_html__('Bulk optimization', 'eidothea-image-optimizer') . ' #' . $row['bulk_event']
+                . ('' !== $size ? ' · ' . \esc_html($size) : '')
+                . ' · ' . \esc_html(\wp_date('Y-m-d H:i:s T', $row['time'])) . '<br>' : '')
+                . \esc_html($reason ?: __('No reason was recorded.', 'eidothea-image-optimizer')) . '</p>';
+        }
+        if ($selectable) {
+            $html .= '<button type="button" class="button button-secondary" disabled data-helios-retry-selected="'
+                . \esc_attr(\wp_create_nonce(self::retry_action($state))) . '">'
+                . \esc_html__('Retry selected images', 'eidothea-image-optimizer') . '</button>';
+        }
+        $missing = (int) ($state['errors_total'] ?? 0) - \count($rows);
+        if ($missing > 0) {
+            /* translators: %d: number of failures without retained details. */
+            $html .= '<p>' . \esc_html(\sprintf(__('Failures without details: %d. Only the last eight are kept. Older versions did not record these details.', 'eidothea-image-optimizer'), $missing)) . '</p>';
+        }
+        return $html;
     }
 
     /** Read the last saved queue state without reconciling errors or updating it. */
@@ -2030,6 +2189,7 @@ class Settings
             'summary'         => $summary ?? (null !== $counts || 'running' === $status || 'paused' === $status
                 ? $this->get_bulk_summary_text($state, $counts ?? []) : null),
             'countsText'      => $this->get_bulk_counts_text($state),
+            'failureHtml'     => self::failure_html($state),
             'errorText'       => $this->get_bulk_error_text($state),
             'progressPercent' => $this->get_bulk_progress_percent($state),
             'processed'       => (int) $state['processed'],
@@ -2065,6 +2225,10 @@ class Settings
      */
     private function get_bulk_progress_percent(array $state): float
     {
+        if (isset($state['retry_ids'])) {
+            $state['total'] = $state['retry_total'];
+            $state['processed'] = $state['total'] - \count($state['retry_ids']);
+        }
         $total = isset($state['total']) ? (int) $state['total'] : 0;
         $processed = isset($state['processed']) ? (int) $state['processed'] : 0;
 
@@ -2180,6 +2344,10 @@ class Settings
      */
     private function get_bulk_counts_text(array $state): string
     {
+        if (isset($state['retry_ids'])) {
+            $state['total'] = $state['retry_total'];
+            $state['processed'] = $state['total'] - \count($state['retry_ids']);
+        }
         return sprintf(
             /* translators: 1: processed image count, 2: total image count. */
             __('%1$d of %2$d processed', 'eidothea-image-optimizer'),

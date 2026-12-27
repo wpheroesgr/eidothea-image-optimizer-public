@@ -36,6 +36,12 @@ class Converter
 
     private int $encodingAttachment = 0;
     private string $reason = '';
+    private string $processingSize = '';
+
+    public function get_processing_size(): string
+    {
+        return $this->processingSize;
+    }
     private string $outcome = '';
 
     /** Set while a trusted background or CLI process, not a web request, owns the work. */
@@ -269,6 +275,7 @@ class Converter
 
     private function optimize(int $attachmentId, ?array $metadata, bool $adopt): bool
     {
+        $this->processingSize = '';
         $attemptStarted = \microtime(true);
         $track = \class_exists(Library_History::class);
         $before = $track ? $this->safe_filesize((string) \get_attached_file($attachmentId)) : 0;
@@ -547,7 +554,8 @@ class Converter
         } else {
             $summary[$result]++;
         }
-        if ('done' !== $result && '' === $summary['reason']) {
+        // A real failure takes precedence over an earlier skip or optional format.
+        if ('failed' === $result || ('done' !== $result && '' === $summary['reason'])) {
             $summary['reason'] = '' !== $this->reason ? $this->reason : 'encoder';
         }
     }
@@ -1324,6 +1332,7 @@ class Converter
             if (\in_array((string) $sizeName, $excluded, true)) {
                 continue;
             }
+            $this->processingSize = (string) $sizeName;
             $name = \is_array($sizeData) ? ($sizeData['file'] ?? '') : '';
             $sizeFile = \is_string($name) ? \dirname($fullSizeFile) . '/' . $name : '';
             if (! \is_string($name) || '' === $name || \basename($name) !== $name || false !== \strpos($name, '\\') || ! $this->is_processable_file($sizeFile)) {

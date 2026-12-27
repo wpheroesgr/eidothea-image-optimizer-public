@@ -92,6 +92,10 @@ class Worker
         }
         if (''!==$watchdog) $command=\array_merge([$watchdog,'-s','KILL',\sprintf('%.3f',$seconds)],$command);
         $job['seconds']=$seconds;
+        $input = \json_encode($job);
+        if (false === $input || \strlen($input) > 65536) {
+            return ['data'=>[], 'timeout'=>false, 'elapsed'=>0.0];
+        }
         $descriptors=[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']];
         if (\is_resource($lock)) $descriptors[3]=$lock; // Keep the site lock alive even if the web parent is killed.
         // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- Fixed matching PHP worker, shell-free argv and bounded stdin; required watchdog/resource isolation, no user commands.
@@ -102,7 +106,13 @@ class Worker
         $output='';$timedOut=false;
         try {
             // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose,WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- Native lock/pipe handles are required for inherited encoder isolation; WP_Filesystem cannot represent OS handles.
-            \fwrite($pipes[0],(string)\json_encode($job));\fclose($pipes[0]);
+            $written = @\fwrite($pipes[0], $input);
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Signal EOF to the worker.
+            \fclose($pipes[0]);
+            if ($written !== \strlen($input)) {
+                self::stop();
+                return ['data'=>[], 'timeout'=>false, 'elapsed'=>\microtime(true)-$started];
+            }
             \stream_set_blocking($pipes[1],false);\stream_set_blocking($pipes[2],false);
             do {
                 $output.=\stream_get_contents($pipes[1]);\stream_get_contents($pipes[2]);

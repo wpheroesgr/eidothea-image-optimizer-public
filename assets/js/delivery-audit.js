@@ -153,7 +153,7 @@
         if (!value) return '';
         try { return new URL(value, base).href; } catch (_) { return ''; }
     };
-    const sample = (url, width, height) => new Promise(resolve => {
+    const sample = (url, width, height, images = null) => new Promise(resolve => {
         const frame = document.createElement('iframe');
         frame.title = cfg.frameTitle;
         frame.style.cssText = `display:block;width:${width}px;height:${height}px;max-width:none;border:0`;
@@ -162,14 +162,14 @@
         const finish = () => {
             if (done) return;
             done = true;
-            let evidence = { rows: [], coverage: 'unavailable', lcp: { kind: 'unknown' } };
+            let evidence = images ? { error: cfg.unknown } : { rows: [], coverage: 'unavailable', lcp: { kind: 'unknown' } };
             try {
                 if (frame.contentWindow.location.href === url && frame.contentWindow.innerWidth === width && frame.contentWindow.innerHeight === height) {
                     const records = observer?.takeRecords() || [];
                     candidate = records[records.length - 1] || candidate;
                     frame.contentWindow.stop();
-                    evidence = observe(frame.contentWindow, candidate);
-                    if (!loaded) evidence.coverage = 'partial';
+                    evidence = images ? trialObservation(frame.contentWindow, images) : observe(frame.contentWindow, candidate);
+                    if (!loaded) evidence = images ? { error: cfg.unknown } : { ...evidence, coverage: 'partial' };
                 }
             } catch (_) { /* Inaccessible or navigated documents remain untested. */ }
             observer?.disconnect();
@@ -193,8 +193,134 @@
             settle = setTimeout(finish, 1600);
         }, { once: true });
         frame.src = url;
-        host.replaceChildren(frame);
+        (images ? trialFrame : host).replaceChildren(frame);
     });
+    // Match the exact attachment family, including registered thumbnails and modern copies.
+    const sourceKey = url => {
+        const parsed = new URL(url, location.href);
+        return parsed.origin + parsed.pathname.replace(/\.helios\.(webp|avif)$/i, '');
+    };
+    const trialObservation = (win, images) => {
+        const sources = new Set(images.map(sourceKey));
+        const image = Array.from(win.document.images).find(item =>
+            item.currentSrc && sources.has(sourceKey(item.currentSrc)) &&
+            item.getClientRects().length && item.clientWidth && win.getComputedStyle(item).visibility === 'visible'
+        );
+        if (!image) return { error: cfg.absent };
+        const url = image.currentSrc;
+        if (!image.complete || !image.naturalWidth) return { url, error: cfg.unknown };
+        const entries = win.performance.getEntriesByName(url, 'resource');
+        const entry = entries.length === 1 ? entries[0] : null;
+        const mime = entry?.contentType || '';
+        // A 304 only measures revalidation. A memory hit can have a nonzero body size.
+        const measured = entry && entry.transferSize > 0 && entry.encodedBodySize > 0 &&
+            entry.transferSize >= entry.encodedBodySize && entry.responseStatus !== 304 &&
+            !entry.deliveryType && !entry.workerStart;
+        return {
+            url, mime, duplicate: entries.length > 1, bytes: measured ? entry.transferSize : null,
+            naturalWidth: image.naturalWidth, naturalHeight: image.naturalHeight,
+            dpr: win.devicePixelRatio, width: image.clientWidth, height: image.clientHeight,
+        };
+    };
+    const trialReport = document.getElementById('helios-trial-report');
+    const trialInput = document.getElementById('helios-trial-page');
+    const trialFrame = document.getElementById('helios-trial-frame');
+    const viewports = [[390, 844], [1366, 768]];
+    const measureTrial = async page => {
+        trialReport.textContent = cfg.working;
+        const validated = await post('helios_trial_page', {page, helios_trial: trialReport.dataset.trial});
+        if (new URL(validated.page).origin !== location.origin) throw new Error(cfg.unknown);
+        const measurements = [];
+        for (const [width, height] of viewports) {
+            measurements.push(await sample(validated.page, width, height, validated.images));
+        }
+        return {page: validated.page, measurements};
+    };
+    const transferLabel = row => {
+        if (row.error) return row.error;
+        const bytes = row.bytes ? row.bytes.toLocaleString() + ' B' : (row.duplicate ? cfg.multiple : cfg.cache);
+        const format = row.mime || cfg.mime;
+        const original = ['image/jpeg', 'image/png'].includes(row.mime) ? ' · ' + cfg.original : '';
+        return format + ' · ' + bytes + original;
+    };
+    const savings = (before, after) => {
+        if (before.error || after.error) return '';
+        if (sourceKey(before.url) !== sourceKey(after.url) || before.dpr !== after.dpr ||
+            new URL(before.url).search !== new URL(after.url).search ||
+            before.naturalWidth !== after.naturalWidth || before.naturalHeight !== after.naturalHeight ||
+            before.width !== after.width || before.height !== after.height) return cfg.changed;
+        if (!before.bytes || !after.bytes) return '';
+        const delta = before.bytes - after.bytes;
+        if (!delta) return cfg.same;
+        return (delta > 0 ? cfg.savedBytes : cfg.extraBytes) + ' · ' + Math.abs(delta).toLocaleString() +
+            ' B (' + Math.abs(100 * delta / before.bytes).toFixed(1) + '%)';
+    };
+    const compareTrial = async baseline => {
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'button';
+        retry.textContent = cfg.retry;
+        retry.onclick = () => compareTrial(baseline);
+        try {
+            const result = await measureTrial(baseline.page);
+            if (result.page !== baseline.page) throw new Error(cfg.unknown);
+            trialReport.textContent = result.page;
+            result.measurements.forEach((after, index) => {
+                const before = baseline.measurements[index];
+                const title = document.createElement('h4');
+                title.textContent = index ? cfg.devicesDesktop : cfg.devicesMobile;
+                trialReport.append(title);
+                for (const [label, row] of [[cfg.prev, before], [cfg.next, after]]) {
+                    const line = document.createElement('p');
+                    line.textContent = label + ' · ' + transferLabel(row);
+                    if (row.url) {
+                        const path = document.createElement('code');
+                        path.textContent = row.url;
+                        line.append(document.createElement('br'), path);
+                    }
+                    trialReport.append(line);
+                }
+                const change = document.createElement('strong');
+                change.textContent = savings(before, after);
+                trialReport.append(change);
+            });
+        } catch (error) {
+            trialReport.textContent = error.message || cfg.failed;
+        }
+        trialReport.append(document.createElement('br'), retry);
+    };
+    if (trialReport) {
+        const key = 'eidothea.trial.' + trialReport.dataset.trial;
+        // Keep evidence in this tab only across the existing authenticated form redirect.
+        if (trialReport.dataset.complete === '1') {
+            try {
+                const saved = sessionStorage.getItem(key);
+                if (saved) {
+                    sessionStorage.removeItem(key);
+                    compareTrial(JSON.parse(saved));
+                }
+            } catch (_) { trialReport.textContent = cfg.storage; }
+        }
+        trialInput?.form.addEventListener('submit', async event => {
+            if (!trialInput.value) return;
+            event.preventDefault();
+            const form = trialInput.form;
+            const submit = form.querySelector('button[type=submit]');
+            if (submit.disabled) return;
+            submit.disabled = true;
+            trialInput.readOnly = true;
+            try {
+                const before = await measureTrial(trialInput.value);
+                try { sessionStorage.setItem(key, JSON.stringify(before)); }
+                catch (_) { throw new Error(cfg.storage); }
+                HTMLFormElement.prototype.submit.call(form);
+            } catch (error) {
+                trialReport.textContent = error.message || cfg.failed;
+                submit.disabled = false;
+                trialInput.readOnly = false;
+            }
+        });
+    }
     results.addEventListener('click', async event => {
         const control = event.target.closest('[data-helios-size]');
         if (!control) return;
@@ -233,7 +359,7 @@
             for (const page of run.pages) {
                 message.textContent=cfg.working+' '+page;
                 const observations = [];
-                for (const [width, height] of [[390, 844], [1366, 768]]) {
+                for (const [width, height] of viewports) {
                     observations.push(await sample(page, width, height));
                 }
                 const report=await post('helios_audit_record',{token:run.token,page,observations:JSON.stringify(observations)});

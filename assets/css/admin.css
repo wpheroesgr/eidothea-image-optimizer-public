@@ -394,3 +394,8 @@ body.stoa-workspace .wrap.helios-admin .helios-toggle input:checked + span { box
 .helios-resize-action label, .helios-resize-action button { margin: 4px 4px 4px 0; }
 .helios-resize-results > li { border-top: 1px solid var(--helios-line); padding: 10px 0; overflow-wrap: anywhere; }
 .helios-resize-results > li p { margin: 4px 0 0; }
+
+#helios-trial-frame { max-height: 360px; overflow: auto; }
+#helios-trial-report { overflow-wrap: anywhere; }
+#helios-trial-report:not(:empty) { margin: 1em 0; }
+#helios-trial-page { max-width: 100%; }

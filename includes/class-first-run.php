@@ -22,7 +22,32 @@ final class First_Run
 
     public function register(): void
     {
+        \add_action('wp_ajax_helios_trial_page', [$this, 'trial_page']);
         \add_action('admin_post_' . self::ACTION, [$this, 'handle']);
+    }
+
+    public function trial_page(): void
+    {
+        \check_ajax_referer('helios_audit', 'nonce');
+        $postedTrial = isset($_POST['helios_trial']) && \is_string($_POST['helios_trial'])
+            ? \sanitize_key(\wp_unslash($_POST['helios_trial'])) : '';
+        $state = self::state();
+        $id = (int) ($state['id'] ?? 0);
+        if (!\current_user_can('manage_options') || !empty($state['dismissed']) || !self::eligible($id)
+            || empty($state['trial']) || $state['trial'] !== $postedTrial) {
+            \wp_send_json_error([], 403);
+        }
+        $input = isset($_POST['page']) && \is_string($_POST['page']) ? \esc_url_raw(\wp_unslash($_POST['page']), ['http', 'https']) : '';
+        $url = \strlen($input) <= 2048 ? Delivery_Audit::page($input) : '';
+        if (!$url) {
+            \wp_send_json_error(['message' => __('Use canonical published page URLs on this site, without queries or passwords.', 'eidothea-image-optimizer')], 400);
+        }
+        $metadata = \wp_get_attachment_metadata($id);
+        $urls = [\wp_get_attachment_url($id)];
+        foreach (\array_keys($metadata['sizes'] ?? []) as $size) {
+            $urls[] = \wp_get_attachment_image_url($id, $size);
+        }
+        \wp_send_json_success(['page' => $url, 'images' => \array_values(\array_unique(\array_filter($urls)))]);
     }
 
     private static function state(): array
@@ -148,6 +173,8 @@ final class First_Run
             \wp_die('', '', ['response' => 405]);
         }
         \check_admin_referer(self::ACTION);
+        $postedTrial = isset($_POST['helios_trial']) && \is_string($_POST['helios_trial'])
+            ? \sanitize_key(\wp_unslash($_POST['helios_trial'])) : '';
 
         $state = self::state();
         $step = isset($_POST['helios_step']) && \is_string($_POST['helios_step']) ? \sanitize_key(\wp_unslash($_POST['helios_step'])) : '';
@@ -160,13 +187,18 @@ final class First_Run
             $state = [];
         } elseif ('choose' === $step) {
             $choice = isset($_POST['helios_sample']) && \is_string($_POST['helios_sample']) ? \absint(\wp_unslash($_POST['helios_sample'])) : 0;
-            $state = self::eligible($choice) ? ['id' => $choice] : ['outcome' => 'unavailable'];
+            $state = self::eligible($choice) ? ['id' => $choice, 'trial' => \wp_generate_uuid4()] : ['outcome' => 'unavailable'];
         } elseif ('run' === $step && $id && empty($state['dismissed'])) {
+            $trial = $state['trial'] ?? '';
+            if ($trial && $trial !== $postedTrial) {
+                \wp_die('', '', ['response' => 409]);
+            }
             $backup_mode = isset($_POST['helios_sample_backups']) && \is_string($_POST['helios_sample_backups'])
                 ? \sanitize_key(\wp_unslash($_POST['helios_sample_backups'])) : '';
             $state = $backup_mode === (Settings::is_enabled('keep_original') ? 'on' : 'off')
                 ? $this->run_sample($id)
                 : ['id' => $id, 'outcome' => 'settings_changed'];
+            $state['trial'] = $trial;
         } else {
             \wp_die('', '', ['response' => 400]);
         }
@@ -323,8 +355,21 @@ final class First_Run
                     <?php if ($id && self::eligible($id)) : ?>
                         <p><strong><?php echo \esc_html(\get_the_title($id)); ?></strong></p>
                         <?php self::render_result($id, $state); ?>
+                        <?php if (!empty($state['trial'])) : ?>
+                            <div id="helios-trial-report" role="status" aria-live="polite"
+                                data-trial="<?php echo \esc_attr($state['trial']); ?>"
+                                data-complete="<?php echo isset($state['outcome']) ? '1' : '0'; ?>"></div>
+                            <div id="helios-trial-frame"></div>
+                        <?php endif; ?>
                         <?php if ($ready && !self::current($id)) : ?>
                             <?php self::form_start('run'); ?>
+                                <?php if (!empty($state['trial'])) : ?>
+                                    <input type="hidden" name="helios_trial" value="<?php echo \esc_attr($state['trial']); ?>">
+                                    <p class="hide-if-no-js">
+                                        <label for="helios-trial-page"><?php \esc_html_e('Compare delivery on a published page (optional)', 'eidothea-image-optimizer'); ?></label><br>
+                                        <input type="url" class="regular-text" id="helios-trial-page" maxlength="2048" placeholder="<?php echo \esc_attr(\home_url('/')); ?>">
+                                    </p>
+                                <?php endif; ?>
                                 <input type="hidden" name="helios_sample_backups" value="<?php echo $backups ? 'on' : 'off'; ?>">
                                 <p><button class="button button-primary" type="submit"><?php \esc_html_e('Optimize only this image', 'eidothea-image-optimizer'); ?></button></p>
                             </form>

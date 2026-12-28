@@ -4,7 +4,7 @@ Tags: image optimization, webp, avif, compress images, performance
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.22.0
+Stable tag: 1.23.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -118,6 +118,9 @@ The existing Eidothea REST API and WP-CLI commands still work on WordPress 6.8.
 3. Server checks with detected image formats, hosting requirements, and diagnostics.
 
 == Changelog ==
+
+= 1.23.0 =
+* Rank oversized image requests for mobile and desktop by excess pixels. Preview target dimensions and check existing responsive candidates before adding sizes.
 
 = 1.22.0 =
 * Check original backups and thumbnails, interrupted operations, the last privacy check and estimated restore space from Settings without modifying files.

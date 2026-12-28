@@ -122,6 +122,7 @@
                 image: image.length <= 2048 ? image : '', slot: el.id.slice(0, 101),
                 contentType: (resource?.contentType || '').slice(0, 32),
                 candidates: [...new Set(candidates.filter(Boolean))].slice(0, 4).filter(url => url.length <= 330),
+                loaded: isImage && el.complete && el.naturalWidth > 0 && el.naturalHeight > 0,
                 requested: !!resource, encodedBytes: resource?.encodedBodySize || null,
                 rendered: [Math.round(rect.width), Math.round(rect.height)],
                 intrinsic: isImage ? [el.naturalWidth, el.naturalHeight] : [],

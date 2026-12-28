@@ -294,7 +294,9 @@ class Delivery_Audit
                 if ($id) $ids[] = $id;
                 $row['attachment'] = $id;
                 $row['viewport'] = $width;
-                $row['sizing'] = self::sizing($observation, self::dimensions($safe), $target, $row['browser_encoded_bytes']);
+                $row['loaded'] = true === ($observation['loaded'] ?? false);
+                $row['sizing'] = !$row['browser_requested'] || ('img' === $row['kind'] && !$row['loaded'])
+                    ? [] : self::sizing($observation, self::dimensions($safe), $target, $row['browser_encoded_bytes']);
                 if ($viewports[$width]['lcp'] === 'image' && (true === ($observation['lcp'] ?? false))) {
                     $row['lcp'] = [
                         'measured' => isset($observation['download']) && \is_numeric($observation['download']),
@@ -428,17 +430,94 @@ class Delivery_Audit
     {
         return \array_map(static function($n){return \is_numeric($n)?\max(0,\min(100000,(float)$n)):0;},\array_pad(\array_slice(\is_array($pair)?$pair:[],0,2),2,0));
     }
+    /** One request per viewport. A second use can require the larger file. */
+    public static function ranked_images(array $rows, int $viewport): array
+    {
+        $groups = [];
+        foreach ($rows as $row) {
+            if (($row['viewport'] ?? 0) !== $viewport || empty($row['browser_url'])) continue;
+            $groups[$row['browser_url']][] = $row;
+        }
+        $ranked = [];
+        foreach ($groups as $url => $uses) {
+            $largest = null;
+            foreach ($uses as $row) {
+                if (empty($row['loaded']) || empty($row['browser_requested']) || empty($row['sizing']) || $row['kind'] !== 'img') continue 2;
+                if (!$largest || $row['sizing']['target'][0] > $largest['sizing']['target'][0]) $largest = $row;
+            }
+            $size = $largest['sizing'];
+            [$width, $height] = $size['pixels'];
+            [$target, $high] = $size['target'];
+            $excess = $width * $height - $target * $high;
+            if ($excess <= 0) continue;
+            $ranked[] = [
+                'url' => $url, 'pixels' => $size['pixels'], 'target' => $size['target'],
+                'rendered' => $largest['rendered'], 'excess' => $excess,
+                'candidate' => $size['candidate'], 'sizes' => $size['sizes'],
+                'bytes' => $largest['browser_encoded_bytes'],
+            ];
+        }
+        usort($ranked, static function ($a, $b) {
+            return ($b['excess'] <=> $a['excess']) ?: strcmp($a['url'], $b['url']);
+        });
+        return $ranked;
+    }
+
+    private static function advisor(array $ranked, array $sample): string
+    {
+        $html = '<section class="eidothea-advisor" data-viewport="' . (int) $sample['width'] . '">';
+        $html .= '<h4>' . \esc_html__('Responsive Image Advisor', 'eidothea-image-optimizer') . '</h4>';
+        /* translators: 1: frame width, 2: measured pixel density, 3: sizing density including the mobile minimum. */
+        $html .= '<p>' . \esc_html(sprintf(__('%1$d px viewport · browser DPR %2$s× · sizing at %3$s×', 'eidothea-image-optimizer'),
+            $sample['width'], \number_format_i18n($sample['dpr'], 2), \number_format_i18n($sample['target_dpr'], 2))) . '</p>';
+        if (!$ranked) {
+            $html .= '<p>' . \esc_html__('No oversized requests to rank in this sample. Unmeasured images are excluded.', 'eidothea-image-optimizer') . '</p>';
+            return $html . '</section>';
+        }
+        $html .= '<p>' . \esc_html__('Ranked by excess pixels using the largest observed use of each file. Mobile targets allow at least 2× density. Preview only. Original URLs stay unchanged.', 'eidothea-image-optimizer') . '</p><ol>';
+        foreach ($ranked as $item) {
+            $html .= '<li><strong>' . \esc_html(\wp_basename($item['url'])) . '</strong>';
+            /* translators: 1–2: selected file dimensions, 3–4: suggested dimensions, 5: excess pixels. */
+            $html .= '<p class="eidothea-target">' . \esc_html(sprintf(__('%1$d × %2$d → %3$d × %4$d px · %5$s excess pixels', 'eidothea-image-optimizer'),
+                $item['pixels'][0], $item['pixels'][1], $item['target'][0], $item['target'][1], \number_format_i18n($item['excess']))) . '</p>';
+            /* translators: 1–2: measured CSS dimensions, 3: encoded size or unknown. */
+            $html .= '<p>' . \esc_html(sprintf(__('Displayed at %1$d × %2$d CSS px · browser response %3$s', 'eidothea-image-optimizer'),
+                $item['rendered'][0], $item['rendered'][1], $item['bytes'] ? \size_format($item['bytes'], 1) : __('unknown', 'eidothea-image-optimizer'))) . '</p>';
+            if ($item['candidate']) {
+                /* translators: %d: width descriptor already present in the selected source set. */
+                $hint = sprintf(__('Review sizes first. The selected srcset already lists a %d px alternative.', 'eidothea-image-optimizer'), $item['candidate']);
+            } else {
+                $hint = __('Review the theme srcset for a smaller size. Keep the full image for larger layouts.', 'eidothea-image-optimizer');
+            }
+            $html .= '<p>' . \esc_html($hint) . '</p>';
+            if ('' !== $item['sizes']) $html .= '<code>sizes="' . \esc_html($item['sizes']) . '"</code>';
+            $html .= '</li>';
+        }
+        return $html . '</ol></section>';
+    }
+
     private static function html(array $report): string
     {
         $html='<details open><summary>'.\esc_html($report['page'].' · '.\wp_date('Y-m-d H:i:s',$report['time'])).'</summary><p>'.\esc_html($report['scope']).'</p>';
         foreach (($report['viewports'] ?? [0 => []]) as $viewport => $sample) {
             if ($sample) {
+                $ranked = self::ranked_images($report['rows'], (int) $viewport);
+                $html .= self::advisor($ranked, $sample);
+                $eligible = \array_column($ranked, 'target', 'url');
                 /* translators: 1: sample viewport width in CSS pixels, 2: pixel density used for the size recommendation. */
                 $html .= '<h4>' . \esc_html(\sprintf(__('Viewport: %1$d px · sizing at %2$s× density', 'eidothea-image-optimizer'), $viewport, \number_format_i18n($sample['target_dpr'], 1))) . '</h4>';
                 $html .= '<p>' . self::lcp_html($sample) . '</p>';
             }
             foreach ($report['rows'] as $row) {
                 if ((int) ($row['viewport'] ?? 0) !== $viewport) continue;
+                if ($sample && 'img' === $row['kind']) {
+                    $url = $row['browser_url'];
+                    if (isset($eligible[$url]) && $eligible[$url] === ($row['sizing']['target'] ?? null)) {
+                        unset($eligible[$url]);
+                    } else {
+                        $row['sizing'] = [];
+                    }
+                }
                 $http=$row['http'];
                 $bytes=$row['browser_encoded_bytes']===null?__('unknown','eidothea-image-optimizer'):\size_format($row['browser_encoded_bytes']);
                 $response=isset($http['body_bytes'])?\size_format($http['body_bytes']):__('untested','eidothea-image-optimizer');
@@ -511,6 +590,7 @@ class Delivery_Audit
         <details class="helios-note helios-help helios-delivery-diagnostics" id="helios-page-audit">
             <summary><?php \esc_html_e('Check delivery on selected pages', 'eidothea-image-optimizer'); ?></summary>
             <p><?php \esc_html_e('See which images this browser selects and compare them with a separate public check. Review image sizes and LCP at mobile and desktop widths.', 'eidothea-image-optimizer'); ?></p>
+            <p><strong><?php \esc_html_e('Responsive Image Advisor', 'eidothea-image-optimizer'); ?></strong> · <?php \esc_html_e('Run the page check to compare image requests at mobile and desktop widths.', 'eidothea-image-optimizer'); ?></p>
             <ol class="helios-steps">
                 <li><?php \esc_html_e('Enter up to 3 published page URLs from this site, one per line.', 'eidothea-image-optimizer'); ?></li>
                 <li><?php \esc_html_e('Click Check selected pages and wait for the results.', 'eidothea-image-optimizer'); ?></li>

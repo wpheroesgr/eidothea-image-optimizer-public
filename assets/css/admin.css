@@ -404,3 +404,18 @@ body.stoa-workspace .wrap.helios-admin .helios-toggle input:checked + span { box
 #eidothea-cache-result:not(:empty) { border-inline-start: 3px solid var(--helios-line); padding-inline-start: 14px; }
 #eidothea-cache-result code { display: block; margin-block: 4px; overflow-wrap: anywhere; }
 #eidothea-cache-recheck[hidden] { display: none; }
+
+.eidothea-advisor {
+    margin: 18px 0;
+    padding: 14px 16px;
+    background: #f3f8fa;
+    border: 1px solid #c8dce2;
+    border-radius: 8px;
+    color: #1d3440;
+    overflow-wrap: anywhere;
+}
+.eidothea-advisor h4, .eidothea-advisor ol { margin-block: 0 6px; }
+.eidothea-advisor ol { margin-inline: 1.4em 0; }
+.eidothea-advisor li { padding: 10px 0; border-top: 1px solid #c8dce2; }
+.eidothea-advisor li::marker, .eidothea-advisor .eidothea-target { color: #075d62; font-weight: 600; }
+.eidothea-advisor li p { margin: 4px 0; }

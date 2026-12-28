@@ -699,6 +699,7 @@ class Settings
                         $this->render_delivery_notes();
                         Delivery_Diagnostics::render();
                         Delivery_Audit::render();
+                        Recovery_Readiness::render();
                         Page_Cache::render();
                         ?>
                     </div>

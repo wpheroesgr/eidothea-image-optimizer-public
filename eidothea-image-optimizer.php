@@ -3,7 +3,7 @@
  * Plugin Name: Eidothea Image Optimizer
  * Plugin URI: https://github.com/wpheroesgr/eidothea-image-optimizer-public
  * Description: Advanced WordPress image optimization plugin. Converts images to modern formats (WebP/AVIF), compresses and optimizes media automatically on upload.
- * Version: 1.21.0
+ * Version: 1.22.0
  * Requires at least: 6.8
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -18,7 +18,7 @@ namespace WPHeroes\Eidothea;
 
 const LEGACY_PLUGINS = ['helios-images/helios-images.php', 'kirke-image-optimizer/kirke-image-optimizer.php'];
 
-const PLUGIN_VERSION = '1.21.0';
+const PLUGIN_VERSION = '1.22.0';
 const PLUGIN_FILE = __FILE__;
 const PLUGIN_PATH = __DIR__ . '/';
 \define(__NAMESPACE__ . '\\PLUGIN_URL', \plugin_dir_url(__FILE__));
@@ -41,6 +41,7 @@ require_once PLUGIN_PATH . 'includes/class-converter.php';
 require_once PLUGIN_PATH . 'includes/class-background-delivery.php';
 require_once PLUGIN_PATH . 'includes/class-delivery-diagnostics.php';
 require_once PLUGIN_PATH . 'includes/class-delivery-audit.php';
+require_once PLUGIN_PATH . 'includes/class-recovery-readiness.php';
 require_once PLUGIN_PATH . 'includes/class-delivery-baseline.php';
 require_once PLUGIN_PATH . 'includes/class-responsive-cleanup.php';
 require_once PLUGIN_PATH . 'includes/class-delivery.php';
@@ -138,6 +139,7 @@ function bootstrap(): void
     Page_Cache::register();
     Queue_Policy::register();
     (new Delivery_Audit())->register();
+    \add_action('wp_ajax_eidothea_recovery', [Recovery_Readiness::class, 'check']);
     Responsive_Cleanup::register();
     (new Backup_Access($converter))->register_hooks();
     (new Site_Health())->register_hooks();

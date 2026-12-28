@@ -1068,6 +1068,71 @@ class Converter
         return $found;
     }
 
+    /** Read-only snapshot for an ordinary attachment restore. Never initialize keys or migrate records. */
+    public function recovery_snapshot(int $id): array
+    {
+        $result = ['status' => 'unavailable', 'verified' => 0, 'required' => null, 'free' => null];
+        if (!Existing_Resize::permitted($id)) return $result;
+        if (\get_post_meta($id, '_helios_replace_journal', true)) {
+            return ['status' => 'pending'] + $result;
+        }
+        if (Existing_Resize::marked($id) || Replacement::format_changed($id)) return ['status' => 'resize'] + $result;
+        $file = (string) \get_attached_file($id);
+        if (!$this->is_supported_mime((string) \get_post_mime_type($id)) || !$this->is_processable_file($file)) return $result;
+        $dir = dirname($file);
+        $free = function_exists('disk_free_space') ? @disk_free_space($dir) : false;
+        $result['free'] = false === $free ? null : $free;
+        $work = self::work_directory($file, false);
+        if ('' === $work || realpath($dir) !== $dir) return $result;
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- Atomic local restore requires writable directories.
+        if (!is_writable($dir) || !is_writable($work)) return $result;
+        if (!\get_option('helios_images_record_key', '')) return ['status' => 'records'] + $result;
+        $meta = \wp_get_attachment_metadata($id);
+        $sizes = $meta['sizes'] ?? [];
+        if (!is_array($sizes) || count($sizes) > 64) return ['status' => 'limit'] + $result;
+        $targets = [$file => true];
+        foreach ($sizes as $size) {
+            $name = $size['file'] ?? '';
+            if (!is_string($name) || '' === $name || basename($name) !== $name || false !== strpos($name, '\\')) return $result;
+            $targets[$dir . '/' . $name] = true;
+        }
+        $bytes = 0;
+        foreach ($targets as $target => $_) {
+            if (!$this->is_processable_file($target) || is_link($target . '.helios-lock')) return $result;
+            $paths = self::record_paths($target, true, false);
+            $states = self::record_paths($target, false, false);
+            if (!$paths || !$states) return ['status' => 'records'] + $result;
+            foreach ([$paths, $states] as $set) {
+                if (is_link($set[1]) || (file_exists($set[0]) && file_exists($set[1]))) return ['status' => 'records'] + $result;
+                if (is_link($set[2]) || file_exists($set[2])) return ['status' => 'legacy'] + $result;
+            }
+            $backup = self::existing_record($paths);
+            $record = self::existing_record($states);
+            $state = $this->read_file_state($target, false);
+            if (!$state && (is_link($record) || file_exists($record))) return ['status' => 'records'] + $result;
+            if (!empty($state['restore_pending']) || !empty($state['replacement_pending'])) return ['status' => 'pending'] + $result;
+            if (!file_exists($backup) && !is_link($backup)) {
+                if ($target !== $file && empty($state['backup_sha256'])) continue;
+                return ['status' => 'missing'] + $result;
+            }
+            if (!$this->is_processable_file($backup)) return $result;
+            $bytes += filesize($target) + filesize($backup);
+            if ($bytes > 64 * 1048576) return ['status' => 'limit'] + $result;
+            $hash = $state['backup_sha256'] ?? '';
+            if (!is_string($hash) || '' === $hash || $hash !== hash_file('sha256', $backup)) return ['status' => 'invalid'] + $result;
+            $current = Encoder::image_info($target);
+            $original = Encoder::image_info($backup);
+            if (!$current || !$original || $current[0] !== $original[0] || $current[1] !== $original[1] || $current['mime'] !== $original['mime']) {
+                return ['status' => 'invalid'] + $result;
+            }
+            ++$result['verified'];
+        }
+        // Allow for rollback copies, staging and a 64 MiB reserve. No disk space is allocated.
+        $result['required'] = 64 * 1048576 + $bytes;
+        $result['status'] = false === $free ? 'unknown' : ($free < $result['required'] ? 'low' : 'verified');
+        return $result;
+    }
+
     public function restore_interrupted(int $attachmentId): bool
     {
         return ! empty($this->read_file_state((string) \get_attached_file($attachmentId))['restore_pending']);
@@ -1416,7 +1481,7 @@ class Converter
     }
 
     /** Return the private work directory on the same filesystem as a local destination. */
-    public static function work_directory(string $target): string
+    public static function work_directory(string $target, bool $create = true): string
     {
         $uploads = \wp_get_upload_dir();
         $base = \realpath((string) ($uploads['basedir'] ?? ''));
@@ -1425,7 +1490,7 @@ class Converter
         }
         $work = $base . '/helios-work';
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- The work directory must be private and use the local filesystem.
-        if (\is_link($work) || (!\is_dir($work) && !@\mkdir($work, 0700) && !\is_dir($work))) {
+        if (\is_link($work) || (!\is_dir($work) && (!$create || (!@\mkdir($work, 0700) && !\is_dir($work))))) {
             return '';
         }
         $directory = @\lstat($work);
@@ -1901,9 +1966,9 @@ class Converter
         }
     }
 
-    private function read_file_state(string $file): array
+    private function read_file_state(string $file, bool $initialize = true): array
     {
-        $path = self::state_path($file);
+        $path = self::existing_record(self::record_paths($file, false, $initialize));
         if (! $this->is_processable_file($path) || filesize($path) > 16384) {
             return [];
         }
@@ -2050,9 +2115,9 @@ class Converter
      *
      * @return string[]
      */
-    public static function record_paths(string $file, bool $backup): array
+    public static function record_paths(string $file, bool $backup, bool $initialize = true): array
     {
-        $stems = self::record_stems($file, !$backup);
+        $stems = self::record_stems($file, !$backup, $initialize);
         if (!$stems) {
             return [];
         }
@@ -2065,7 +2130,7 @@ class Converter
     }
 
     /** @return string[] */
-    private static function record_stems(string $file, bool $state = false): array
+    private static function record_stems(string $file, bool $state = false, bool $initialize = true): array
     {
         $uploads = \wp_get_upload_dir();
         $root = \rtrim((string) ($uploads['basedir'] ?? ''), '/');
@@ -2075,7 +2140,7 @@ class Converter
         // Persist independently of WordPress salts, which may be rotated.
         $option = 'helios_images_record_key';
         $key = \get_option($option, '');
-        if ('' === $key) {
+        if ($initialize && '' === $key) {
             global $wpdb;
             // WordPress add_option() uses an upsert. Only the first request may set this key.
             $candidate = \bin2hex(\random_bytes(32));

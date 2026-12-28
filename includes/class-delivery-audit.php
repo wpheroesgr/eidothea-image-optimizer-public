@@ -12,6 +12,7 @@ class Delivery_Audit
 
     public function register(): void
     {
+        \add_action('wp_ajax_eidothea_cache_page', [$this, 'cache_page']);
         \add_action('wp_ajax_helios_audit_start',[$this,'start']);
         \add_action('wp_ajax_helios_audit_record',[$this,'record']);
         \add_action('wp_ajax_helios_baseline_remove',[$this,'remove_baseline']);
@@ -23,6 +24,28 @@ class Delivery_Audit
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin screen selection, no mutation.
         if (!\current_user_can('manage_options') || \sanitize_key(\wp_unslash($_GET['page']??''))!==Settings::PAGE_SLUG) return;
         \wp_enqueue_script('helios-audit',PLUGIN_URL.'assets/js/delivery-audit.js',[],PLUGIN_VERSION,true);
+        \wp_enqueue_script('eidothea-cache', PLUGIN_URL.'assets/js/cache-intelligence.js', ['helios-audit'], PLUGIN_VERSION, true);
+        \wp_localize_script('eidothea-cache', 'EidotheaCache', [
+            'bad' => __('Use a published page on this site without a query. Cart, checkout and account pages are excluded.', 'eidothea-image-optimizer'),
+            'error' => __('Could not compare both HTML responses. Check for redirects, blocked requests or pages over 2 MB.', 'eidothea-image-optimizer'),
+            'comingSoon' => __('Visitors see the WooCommerce coming soon page. Image delivery cannot be compared until the store is visible.', 'eidothea-image-optimizer'),
+            'guest' => __('Visitor without cookies', 'eidothea-image-optimizer'),
+            'admin' => __('Signed in', 'eidothea-image-optimizer'),
+            'unknown' => __('No cache status reported', 'eidothea-image-optimizer'),
+            'age' => __('Age in seconds', 'eidothea-image-optimizer'),
+            'count' => __('Local image files', 'eidothea-image-optimizer'),
+            'same' => __('The local image references match. This does not confirm the format actually served.', 'eidothea-image-optimizer'),
+            'empty' => __('No comparable local image references found.', 'eidothea-image-optimizer'),
+            'different' => __('Image references differ. Personalized content can also cause this. Purge this page in your cache tool, then recheck here.', 'eidothea-image-optimizer'),
+            'stale' => __('Possible stale visitor HTML. The cache reports a hit and the visitor page lacks modern copies found in the signed-in page.', 'eidothea-image-optimizer'),
+            'guestOnly' => __('Only for visitors', 'eidothea-image-optimizer'),
+            'adminOnly' => __('Only when signed in', 'eidothea-image-optimizer'),
+            'resolved' => __('The previous differences have cleared.', 'eidothea-image-optimizer'),
+            'persists' => __('The same differences remain. Check the hosting cache, CDN and theme rules.', 'eidothea-image-optimizer'),
+            'limit' => __('Comparison limit reached. Try a smaller page.', 'eidothea-image-optimizer'),
+            'list' => __('Showing up to 10 filenames per group.', 'eidothea-image-optimizer'),
+            'working' => __('Comparing page responses…', 'eidothea-image-optimizer'),
+        ]);
         \wp_localize_script('helios-audit', 'HeliosAudit', [
             'url'=>\admin_url('admin-ajax.php'), 'nonce'=>\wp_create_nonce('helios_audit'),
             'frameTitle'=>__('Eidothea delivery sample','eidothea-image-optimizer'), 'working'=>__('Checking selected pages…','eidothea-image-optimizer'),
@@ -50,6 +73,26 @@ class Delivery_Audit
         ]);
     }
 
+
+    /** Validate the page only. Both HTML responses stay in the administrator's tab. */
+    public function cache_page(): void
+    {
+        if (!\current_user_can('manage_options')) \wp_send_json_error([], 403);
+        \check_ajax_referer('helios_audit', 'nonce');
+        $url = isset($_POST['page']) && \is_string($_POST['page']) ? \esc_url_raw(\wp_unslash($_POST['page']), ['http', 'https']) : '';
+        $page = \strlen($url) <= 2048 ? self::page($url) : '';
+        if (!$page || !Page_Cache::public_url($page)) \wp_send_json_error([], 400);
+        if (\function_exists('wc_get_page_id')) {
+            $id = (int) \url_to_postid($page);
+            foreach (['cart', 'checkout', 'myaccount'] as $name) {
+                $private = (int) \wc_get_page_id($name);
+                if ($private > 0 && ($private === $id || \untrailingslashit((string) \get_permalink($private)) === \untrailingslashit($page))) {
+                    \wp_send_json_error([], 400);
+                }
+            }
+        }
+        \wp_send_json_success(['page' => $page, 'uploads' => \wp_get_upload_dir()['baseurl']]);
+    }
 
     public function create_size(): void
     {
@@ -456,6 +499,15 @@ class Delivery_Audit
         if (!\current_user_can('manage_options')) return;
         $baseline = Delivery_Baseline::get();
         ?>
+        <details class="helios-note helios-help helios-delivery-diagnostics" id="eidothea-cache">
+            <summary><?php \esc_html_e('Cache Intelligence', 'eidothea-image-optimizer'); ?></summary>
+            <p><?php \esc_html_e('Compare a published page with and without sign-in cookies. This checks local image references in HTML, ignoring query strings, scripts and CSS. No cache is purged.', 'eidothea-image-optimizer'); ?></p>
+            <label for="eidothea-cache-url"><?php \esc_html_e('Page to compare', 'eidothea-image-optimizer'); ?></label>
+            <input id="eidothea-cache-url" class="large-text" type="text" inputmode="url" maxlength="2048" value="<?php echo \esc_attr(\home_url('/')); ?>">
+            <p><button id="eidothea-cache-check" type="button" class="button"><?php \esc_html_e('Compare image references', 'eidothea-image-optimizer'); ?></button>
+                <button id="eidothea-cache-recheck" type="button" class="button" hidden><?php \esc_html_e('Recheck after purge', 'eidothea-image-optimizer'); ?></button></p>
+            <div id="eidothea-cache-result" role="status" aria-live="polite"></div>
+        </details>
         <details class="helios-note helios-help helios-delivery-diagnostics" id="helios-page-audit">
             <summary><?php \esc_html_e('Check delivery on selected pages', 'eidothea-image-optimizer'); ?></summary>
             <p><?php \esc_html_e('See which images this browser selects and compare them with a separate public check. Review image sizes and LCP at mobile and desktop widths.', 'eidothea-image-optimizer'); ?></p>

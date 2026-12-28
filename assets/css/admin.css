@@ -399,3 +399,8 @@ body.stoa-workspace .wrap.helios-admin .helios-toggle input:checked + span { box
 #helios-trial-report { overflow-wrap: anywhere; }
 #helios-trial-report:not(:empty) { margin: 1em 0; }
 #helios-trial-page { max-width: 100%; }
+
+#eidothea-cache-url { box-sizing: border-box; max-width: 100%; }
+#eidothea-cache-result:not(:empty) { border-inline-start: 3px solid var(--helios-line); padding-inline-start: 14px; }
+#eidothea-cache-result code { display: block; margin-block: 4px; overflow-wrap: anywhere; }
+#eidothea-cache-recheck[hidden] { display: none; }

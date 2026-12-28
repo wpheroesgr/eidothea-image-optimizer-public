@@ -3,7 +3,7 @@
  * Plugin Name: Eidothea Image Optimizer
  * Plugin URI: https://github.com/wpheroesgr/eidothea-image-optimizer-public
  * Description: Advanced WordPress image optimization plugin. Converts images to modern formats (WebP/AVIF), compresses and optimizes media automatically on upload.
- * Version: 1.20.0
+ * Version: 1.21.0
  * Requires at least: 6.8
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -18,7 +18,7 @@ namespace WPHeroes\Eidothea;
 
 const LEGACY_PLUGINS = ['helios-images/helios-images.php', 'kirke-image-optimizer/kirke-image-optimizer.php'];
 
-const PLUGIN_VERSION = '1.20.0';
+const PLUGIN_VERSION = '1.21.0';
 const PLUGIN_FILE = __FILE__;
 const PLUGIN_PATH = __DIR__ . '/';
 \define(__NAMESPACE__ . '\\PLUGIN_URL', \plugin_dir_url(__FILE__));

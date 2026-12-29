@@ -4,53 +4,73 @@ Tags: image optimization, webp, avif, compress images, performance
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.23.0
+Stable tag: 1.24.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Compress images and serve WebP and AVIF from your own server. No account needed. Keep verified originals for byte-for-byte recovery.
+Compress JPEG, PNG and WebP on your server. Create WebP and AVIF copies, check what browsers load and restore verified originals. No account needed.
 
 == Description ==
 
-Eidothea Image Optimizer was previously named Kirke and Helios Image Optimizer. To switch, deactivate the older plugin and activate Eidothea. The same settings, backups, and image URLs carry over.
+Eidothea Image Optimizer helps you make images smaller and check what visitors actually download. Start with one Media Library image, compare the result on a published page, then decide whether to optimize the rest of your library.
 
-Eidothea makes the images on your site smaller without sending them anywhere. Everything runs on your own server, so there is no account, no API key, no monthly quota and no size limit set by a subscription.
+Compression runs on your WordPress server. There is no signup, API key, monthly image quota or external optimization service. Your hosting resources and installed encoders determine which formats and workloads are available.
 
-= Image optimization and delivery =
+= Start with one image =
 
-* Compresses JPEG, PNG and WebP files. A file is replaced only when the result is smaller.
-* Creates WebP and AVIF copies with compatible image fallbacks.
-* Works with WordPress images, WooCommerce galleries and variations, and page builders such as Elementor.
-* Optimizes new uploads in the background and existing images in bulk, with a time limit per image. Large images that exceed the limit can be replaced from the Media Library.
-* Keeps a verified original and restores it byte for byte.
-* Preserves wide-gamut colour profiles when the selected format is supported by Imagick.
-* Removes its backups and copies when you delete an image.
+* Try a JPEG or PNG before starting a bulk run. Compare file sizes and review the result.
+* Optionally check a page that uses the image. See which file your browser selected and how many bytes it received when the browser reports them.
+* Choose lossless, balanced, maximum or custom quality. Exclude individual files, folders or thumbnail sizes.
 
-= Control =
+= Optimize your Media Library =
 
-* Lossless, balanced, maximum or custom quality.
-* Compare the source and a temporary optimized sample before choosing settings.
-* Inspect what your signed-in browser loaded and compare it with a separate public HTTP sample.
-* Exclude thumbnail sizes, folders or single files.
-* Picture tags, Apache rules, nginx rules, or file creation only.
-* Bulk actions in the Media Library, Site Health checks and WP-CLI commands.
-* Redacted support report with an administrator preview and local download.
+* Compress JPEG, PNG and WebP files. During compression, Eidothea replaces a file only when the result is smaller.
+* Generate WebP and AVIF copies on supported hosts. Use picture tags with fallback images, configure Apache or nginx rules, or just create the files.
+* Process new uploads in the background and existing images in bulk.
+* Since 1.20.0, you can open the bulk error count to review up to eight recent failures, match event numbers to the support report and retry selected images after the run finishes.
+* On single sites, scan additional image folders and spot large files. Optimize independent images in uploads/eidothea-images or restore an original at the same URL.
+* Use WordPress images in posts, WooCommerce galleries and variations, and page builders such as Elementor.
+* Manage images with Media Library actions and WP-CLI. Check server capabilities in Site Health and preview a redacted support report before downloading it.
 
-= What it does not do =
+= Find out why a page still loads a large image =
 
-Eidothea has no CDN and no cloud service. Supported GIF animations can get a smaller WebP copy. Eidothea can compress animated WebP with an original backup. It verifies every frame and keeps unsupported animations, CMYK images and EXIF-rotated JPEG originals unchanged. Network filesystems and plugins that move media to remote storage are not supported.
+A product card can display an image at 180 CSS pixels while the browser downloads a 1600-pixel file. Compressing that file only solves part of the problem.
 
-Heavy images can be replaced while keeping the attachment ID and existing source/thumbnail URLs. Choose a replacement in the same format, or replace a PNG with WebP. Replacement uploads must fit within 10 MB and 10 megapixels. With PNG-to-WebP replacement, WordPress uses new WebP URLs and the existing PNG URLs continue to serve PNG. Every size is staged first; previous files remain private and interrupted commits can be recovered. External CDN/browser image caches may need invalidation.
+**Responsive Image Advisor** ranks oversized image requests for mobile and desktop. It shows the selected file, displayed dimensions and a suggested size based on pixel density. If the page already offers a suitable smaller file, check the theme’s `sizes` attribute before generating another thumbnail.
+
+**Cache Intelligence** compares local image references in the HTML returned to a visitor and a signed-in browser. Check for differences, clear the page cache with your usual tool, then run the comparison again.
+
+**Page delivery checks** show browser selections alongside separate public HTTP samples where available. Save a baseline for up to three published pages and recheck after changing your settings.
+
+= Keep a way back =
+
+Enable **Keep original backup** to retain verified originals for byte-for-byte recovery. **Recovery Readiness** checks recorded backups and thumbnails, flags interrupted operations, shows the last server protection result and estimates space for a restore. The check leaves your files unchanged.
+
+You can also replace a large image while keeping its attachment ID. A same-format replacement keeps the existing image and thumbnail URLs. When replacing PNG with WebP, WordPress uses new WebP URLs and the old PNG URLs continue to serve PNG. Replacement uploads are limited to 10 MB and 10 megapixels. You may need to clear browser or CDN caches.
+
+= Compatibility and limits =
+
+Eidothea works with local uploads. Network filesystems and media offloaded to remote storage are unsupported. Eidothea does not include a CDN.
+
+Compatible Imagick installations can preserve wide-gamut colour profiles, create smaller WebP copies of supported animated GIFs and compress animated WebP with an original backup. Eidothea verifies animation frames and leaves unsupported animations, CMYK images and EXIF-rotated JPEG originals unchanged.
+
+= Who was Eidothea? =
+
+In Homer's Odyssey, Eidothea is a sea nymph and the daughter of Proteus, the shape-shifting Old Man of the Sea. She meets Menelaus on the island of Pharos, off Egypt, where he is stranded without wind on the way home from Troy.
+
+Only Proteus can tell him how to leave, and Proteus avoids questions by turning into animals, water and fire. Eidothea hides Menelaus and three companions under seal skins and tells them to hold on through every change, until her father returns to his own shape.
+
+The plugin carries her name because it works with the same idea. Your images can take a lighter form, as WebP or AVIF, and the original is there to return to while its backup exists.
 
 == Installation ==
 
-1. Install and activate the plugin.
-2. Open Stoa, then Eidothea Image Optimizer. The recommended settings are already selected.
-3. Try one image and review the results. Start bulk optimization when your settings are ready.
+1. Install and activate Eidothea Image Optimizer. If you previously used Helios or Kirke, follow the migration instructions below first.
+2. Open **Stoa → Eidothea Image Optimizer → Server checks**. Confirm that your host supports the formats you want and that original backups are protected.
+3. Try one image from the Media Library and review its size and quality.
+4. In **Settings**, open **Check delivery on selected pages** and enter a published page URL to see what your browser loads.
+5. Make an independent site backup before starting bulk optimization. Review any errors on the Overview screen.
 
 On WordPress 6.9 or later, picture mode also checks the rendered template for images printed directly by page builders. On WordPress 6.8, picture mode uses the standard attachment and content filters.
-
-Make an independent backup of your site before optimizing a large library.
 
 = Moving from Helios or Kirke =
 
@@ -70,9 +90,39 @@ Londrina Solid by the Londrina Solid Authors is bundled under the SIL Open Font 
 
 Image processing runs on your server. Eidothea requests two small test files to verify backup privacy. When you run delivery or image-size checks, it requests pages or public image URLs from your site, including URLs served by your configured CDN. Browser-based checks load your selected pages and their usual resources. Eidothea does not send files to an image optimization service.
 
-= Can I undo everything? =
+= Do I need an account or paid image credits? =
 
-You can restore an optimized Media Library image while its verified backup is still available. Use the Media Library to restore selected images or WP-CLI to restore in bulk.
+No. Your server processes the images. Check CPU, memory, disk space and encoder support with your host before optimizing a large library.
+
+= Why does the browser choose a large file when a smaller one exists? =
+
+The browser uses the available `srcset` candidates, the layout width described by `sizes` and the screen density. For a 180-pixel slot, a 480-pixel candidate can cover a 2× screen. A 3× screen needs about 540 pixels, so the browser may choose a larger file. Review the theme at several widths before changing its markup.
+
+= Does Responsive Image Advisor change my images or theme? =
+
+No. The preview ranks measured requests by excess pixels. It samples up to six images per viewport at 390 and 1366 pixels and allows at least 2× density for mobile. Zoom images, art-directed pictures and uncertain crops are excluded from the ranking. Adding an eligible responsive size is a separate action.
+
+= Can I check whether visitors see old image URLs? =
+
+Open **Settings → Cache Intelligence** and compare a published page on your site. Differences can come from caching or personalized content. The comparison does not purge caches or verify the image bytes served by a CDN. WooCommerce cart, checkout and account pages are excluded.
+
+= Can I optimize images outside the Media Library? =
+
+On a single site, open **Image folders outside Media Library** from Overview. Approve up to five existing folders relative to wp-content. For optimization, create uploads/eidothea-images under wp-content and place independent images there. Use the standard uploads location and keep registered attachments out of this folder. Scan in batches and review JPEG, PNG and WebP files up to 4 MiB and 12 megapixels. Other eligible folders outside uploads are read-only. Protected directories, other uploads folders and linked files are skipped.
+
+Exclude a path to prevent optimization or optimize one file at its existing URL. Eidothea stores up to 64 MiB of originals in the database across all approved folders. Encoded backups need additional space. Exclusion still allows restoration. Removing a folder blocks access but keeps originals. Approve the folder again to restore them.
+
+= Can I retry only the images that failed? =
+
+After the bulk run finishes, open the error count on **Overview**. Review the file and reason, fix the underlying problem, select eligible images and click **Retry selected images**. The report keeps details for up to eight recent failures. A notice explains when older runs lack details.
+
+= How do I check an original before restoring it? =
+
+Open **Settings → Recovery Readiness**. Enter an attachment ID or leave it blank to review recorded images three at a time. The check compares checksums, image dimensions and formats. It includes a 64 MiB reserve in the space estimate. Check hosting quotas separately and run **Server checks** again if access rules have changed.
+
+= Can I restore an optimized image? =
+
+You can restore an optimized Media Library image while its verified backup is still available. Use the Media Library for selected images or WP-CLI for bulk restores. Keep an independent site backup. Deleting a Media Library image also removes its associated copies and backups.
 
 = How much disk space do backups use? =
 
@@ -113,11 +163,18 @@ The existing Eidothea REST API and WP-CLI commands still work on WordPress 6.8.
 
 == Screenshots ==
 
-1. Overview of image optimization, download estimates, and library progress.
-2. One-image trial with the result, file sizes, and the next step for the library.
-3. Server checks with detected image formats, hosting requirements, and diagnostics.
+1. Overview shows library progress and estimated download savings.
+2. Try one image and compare file sizes before optimizing the library.
+3. Server checks show available image formats and hosting requirements.
+4. Responsive Image Advisor ranks oversized requests and highlights a smaller candidate already available in the page markup.
+5. Cache Intelligence compares image references for visitors and signed-in users on a sample page.
+6. Recovery Readiness verifies an original backup and estimates the disk space needed to restore it.
+7. Select individual images to retry after reviewing two example failures in a bulk run.
 
 == Changelog ==
+
+= 1.24.0 =
+* Scan approved local image folders on single sites. Optimize, exclude and restore independent files in uploads/eidothea-images. Other eligible folders are read-only in the Directory build.
 
 = 1.23.0 =
 * Rank oversized image requests for mobile and desktop by excess pixels. Preview target dimensions and check existing responsive candidates before adding sizes.
@@ -129,7 +186,7 @@ The existing Eidothea REST API and WP-CLI commands still work on WordPress 6.8.
 * Compare local image references and cache signals on the same published page with and without sign-in cookies. Recheck after clearing your page cache to see whether differences remain.
 
 = 1.20.0 =
-* Open the error count to inspect up to eight recent failures and match their event numbers to the support report. Older runs can lack details.
+* Open the error count to inspect up to eight recent failures and match their event numbers to the support report. A notice explains when older runs lack details.
 * Retry selected failed images after a run finishes. Other failures remain listed and completed images stay untouched.
 * Show the failed thumbnail size when known and reject invalid or oversized encoder jobs before launch.
 
